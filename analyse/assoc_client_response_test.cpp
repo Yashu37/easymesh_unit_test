@@ -47,8 +47,13 @@ int test_assoc_client_response(const em_acr_test_case_t *tc)
     __asan_unpoison_memory_region(&acr_mgr_buf[sizeof(wifi_mgr_t)], ACR_PAD);
     __asan_unpoison_memory_region(&acr_resp_buf[sizeof(wifi_provider_response_t)], ACR_PAD);
 
-    printf("    ret=%d ready_calls=%d (want %d)\n", ret, acr_ready_calls, tc->want_ret);
-    return ret == tc->want_ret;
+    printf("    ret=%d ready_calls=%d pushed_count=%d (want ret %d)\n", ret, acr_ready_calls, acr_last_sta_sze, tc->want_ret);
+    int ok = ret == tc->want_ret;
+    if (tc->want_count > 0) {
+        ok = ok && acr_last_sta_sze == tc->want_count &&
+             client_assoc_stats[r].client_assoc_data[v].stat_array_size == tc->want_count;
+    }
+    return ok;
 }
 
 void run_all_tests_assoc_client_response(void)

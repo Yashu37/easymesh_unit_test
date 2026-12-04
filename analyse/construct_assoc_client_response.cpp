@@ -25,6 +25,7 @@ void *acr_stat_pointer;
 int   acr_vap_array_index;
 int   acr_convert_name_ok;
 int   acr_ready_calls;
+int   acr_last_sta_sze = -1;
 
 em_acr_test_case_t assoc_client_response_suite[] = {
     /* name            radio vap stat_sz conv_ok vap_arr req_mask want_ret crash */
@@ -34,6 +35,11 @@ em_acr_test_case_t assoc_client_response_suite[] = {
     { "zero_stats",      0,  0,   0,      1,      0,      0,      -1,      0 },
     { "convert_fail",    0,  0,   5,      0,      0,      0,      -1,      0 },
     { "vap_not_found",   0,  0,   5,      1,     -1,      0,      -1,      0 },
+    { "bad_radio_index", MAX_NUM_RADIOS, 0, 5, 1, 0,      0,      -1,      0 },  /* radio_index >= MAX_NUM_RADIOS rejected */
+    { "push_count_3",    0,  1,   3,      1,      1,      1,       0,      0,   3 },
+    { "push_count_100",  0,  1,  100,     1,      1,      1,       0,      0, 100 },
+    { "push_count_101",  0,  1,  101,     1,      1,      1,       0,      0, 100 },  /* clamped count is what is stored and pushed */
+    { "push_count_200",  0,  1,  200,     1,      1,      1,       0,      0, 100 },
     { "overflow_200",    0,  0,  200,     1,      0,      0,       0,      1 },  /* OOB write */
     { NULL, 0, 0, 0, 0, 0, 0, 0, 0 }  /* sentinel */
 };
@@ -61,4 +67,5 @@ void construct_assoc_client_response_input(const em_acr_test_case_t *tc)
     acr_convert_name_ok = tc->convert_name_ok;
     acr_vap_array_index = tc->vap_array_index;
     acr_ready_calls = 0;
+    acr_last_sta_sze = -1;
 }

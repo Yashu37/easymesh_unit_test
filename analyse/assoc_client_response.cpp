@@ -56,7 +56,8 @@ static int handle_ready_client_stats(wifi_app_t *app, client_assoc_data_t *stats
     unsigned int app_info, unsigned int stat_array_size)
 {
     (void)app; (void)stats; (void)stats_num; (void)presence_mask; (void)radio_index;
-    (void)vap_index; (void)app_info; (void)stat_array_size;
+    (void)vap_index; (void)app_info;
+    acr_last_sta_sze = (int)stat_array_size;
     acr_ready_calls++;
     return RETURN_OK;
 }
@@ -116,7 +117,7 @@ int assoc_client_response(wifi_app_t *app, wifi_provider_response_t *provider_re
     client_assoc_stats[radio_index].assoc_stats_vap_presence_mask |= (1 << vap_index);
 
     wifi_util_dbg_print(WIFI_EM, "%s:%d: vap_index : %d client array size : %d \r\n", __func__,
-        __LINE__, vap_index, provider_response->stat_array_size);
+        __LINE__, vap_index, num_stats);
 
     if (client_assoc_stats[radio_index].assoc_stats_vap_presence_mask ==
             (client_assoc_stats[radio_index].req_stats_vap_mask & client_assoc_stats[radio_index].assoc_stats_vap_presence_mask)) {
@@ -125,7 +126,7 @@ int assoc_client_response(wifi_app_t *app, wifi_provider_response_t *provider_re
         handle_ready_client_stats(app, client_assoc_stats[radio_index].client_assoc_data,
             MAX_NUM_VAP_PER_RADIO, client_assoc_stats[radio_index].assoc_stats_vap_presence_mask,
             radio_index, vap_index, provider_response->args.app_info,
-            provider_response->stat_array_size);
+            num_stats);
         client_assoc_stats[radio_index].assoc_stats_vap_presence_mask = 0;
     }
 

@@ -1912,7 +1912,8 @@ extern void *acr_stat_pointer;
 extern int   acr_vap_array_index;   /* convert_vap_name_to_array_index returns this */
 extern int   acr_convert_name_ok;   /* convert_vap_index_to_name success */
 extern int   acr_ready_calls;
-struct em_acr_test_case { const char *test_name; unsigned int radio_index; unsigned int vap_index; int stat_array_size; int convert_name_ok; int vap_array_index; int req_mask_set; int want_ret; int expect_crash; };
+extern int   acr_last_sta_sze;      /* sta_sze handed to handle_ready_client_stats (-1 = not called) */
+struct em_acr_test_case { const char *test_name; unsigned int radio_index; unsigned int vap_index; int stat_array_size; int convert_name_ok; int vap_array_index; int req_mask_set; int want_ret; int expect_crash; int want_count; /* >0: expected stored count and count passed to handle_ready_client_stats */ };
 typedef struct em_acr_test_case em_acr_test_case_t;
 extern em_acr_test_case_t assoc_client_response_suite[];
 void construct_assoc_client_response_input(const em_acr_test_case_t *tc);
