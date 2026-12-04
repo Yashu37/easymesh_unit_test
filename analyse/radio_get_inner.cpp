@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
+#include <errno.h>
 #include <string>
 #include <type_traits>
 #include "radio_get_inner.h"
@@ -121,12 +122,16 @@ bus_error_t dm_easy_mesh_ctrl_t::radio_get_inner(char *event_name, raw_data_t *p
         return bus_error_invalid_input;
     }
 /* end fix 2 */
-    radio_instance = is_num ? atoi(instance) : 0;
 /* start fix 3 */
-    if (radio_instance < 1 || radio_instance > EM_MAX_BANDS) {
-        em_printfout("radio instance %d out of range", radio_instance);
+    char *end = NULL;
+    errno = 0;
+    long parsed_instance = is_num ? strtol(instance, &end, 10) : 0;
+    if (!is_num || end == instance || *end != '\0' || errno == ERANGE ||
+        parsed_instance < 1 || parsed_instance > EM_MAX_BANDS) {
+        em_printfout("invalid radio instance '%s'", instance);
         return bus_error_invalid_input;
     }
+    radio_instance = static_cast<int>(parsed_instance);
 /* end fix 3 */
     dm_radio_t *radio = &dm->m_radio[radio_instance - 1];
     if (radio == NULL) {

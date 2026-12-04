@@ -54,6 +54,8 @@ test_case_t suite[] = {
  /* ---- were CRASH cases on the original handler (now rejected, rc 2) ---- */
  {"rej_method_short", "X.MLDMACAddress", false, false, false, true, true, 0, 2, NULL, false},
  {"rej_path_without_device", "Device.WiFi.DataElements.Network.MLDMACAddress", false, false, false, true, true, 0, 2, NULL, false},
+ {"rej_prefix_then_empty_device", "Device.WiFi.DataElements.Network.x.", false, false, false, true, true, 0, 25, NULL, false},
+ {"rej_prefix_only_dot_param", "Device.WiFi.DataElements.Network.ID", false, false, false, true, true, 0, 2, NULL, false},
 
  { NULL, NULL, false, false, false, false, false, 0, 0, NULL, false }  /* sentinel */
 };

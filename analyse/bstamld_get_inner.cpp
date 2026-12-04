@@ -123,6 +123,11 @@ bus_error_t dm_easy_mesh_ctrl_t::bstamld_get_inner(char *event_name, raw_data_t 
     }
 /* end fix 1 */
     name += sizeof(DATAELEMS_NETWORK);
+/* start fix 2 */
+    if (strchr(name, '.') == NULL) {
+        return bus_error_invalid_input;
+    }
+/* end fix 2 */
     name = dm_ctrl->get_table_instance(name, instance, MAX_INSTANCE_LEN, &is_num);
 /* start fix 2 */
     if (name == NULL) {

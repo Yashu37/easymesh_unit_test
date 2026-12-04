@@ -70,9 +70,18 @@ test_case_t suite[] = {
  {"rej_event_null", NULL, false, false, 2, NULL, 0, false},
  {"rej_pdata_null", EV("1", "ID"), true, false, 2, NULL, 0, false},
  RJ("rej_no_dot", "ID"),
- /* ---- [spec]: wrong behaviour, no abort (atoi reads the leading digits) ---- */
- {"rej_radio_1abc [spec]", EV("1abc", "ID"), false, false, 2, NULL, 0, false},
- {"rej_radio_2x [spec]", EV("2x", "ID"), false, false, 2, NULL, 0, false},
+ /* ---- malformed radio token: the whole token must be a number (strtol, fix 3) ---- */
+ RJ("rej_radio_1abc", EV("1abc", "ID")),
+ RJ("rej_radio_2x", EV("2x", "ID")),
+ RJ("rej_radio_1junk", EV("1junk", "ID")),
+ RJ("rej_radio_trailing_space", EV("1 ", "ID")),
+ RJ("rej_radio_empty", EV("", "ID")),
+ RJ("rej_radio_overflow_long", EV("99999999999999999999", "ID")),
+ RJ("rej_radio_wraps_to_1_if_32bit", EV("4294967297", "ID")),
+ RJ("rej_radio_alias_mac", EV("[02:00:00:00:00:01]", "ID")),
+ /* ---- Network.ID / Device.1.ID: the helper must not read past a missing '.' ---- */
+ RJ("rej_network_id_no_device", N "ID"),
+ RJ("rej_device_id_no_radio", N "Device.1.ID"),
  /* ---- CRASH cases on the original handler (rejected, rc 2, after the fix) ---- */
  CR("rej_method_short", "X.ID"),
  CR("rej_path_without_device", N "ID"),
