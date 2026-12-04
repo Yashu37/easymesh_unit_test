@@ -55,6 +55,8 @@ public:
     em_data_model_t m_data_model;
     wifi_bus_desc_t *get_bus_descriptor() { return g_no_desc ? NULL : &g_desc; }
     void handle_failed_conn_msg(unsigned char *data, unsigned int len);
+    static bool parse_failed_conn_tlvs(unsigned char *tmp, unsigned int remaining, mac_address_t bssid, mac_address_t sta_mac,
+        unsigned short *status_code, unsigned short *reason_code);
 };
 
 

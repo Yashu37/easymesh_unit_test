@@ -2665,6 +2665,7 @@ typedef struct {
 	unsigned int  variant;      // wifi_ieee80211Variant_t value
 	const char   *expect;       // expected str (valid cases)
 	int           underflow;    // 1 = str[-1] underflow expected (bug)
+	const char   *prefill;      // NULL = str starts empty, else stale content the caller's buffer already holds
 } convert_variant_to_str_test_case_t;
 
 extern char cvs_str_buf[CVS_GUARD + CVS_STR_SZ + CVS_PAD];

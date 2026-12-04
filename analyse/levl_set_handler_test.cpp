@@ -21,9 +21,6 @@
 #include <sanitizer/asan_interface.h>
 #include "common.h"
 
-typedef enum { bus_error_success = 0, bus_error_general = 1, bus_error_invalid_input = 2, bus_error_out_of_resources = 3 } bus_error_t;
-typedef struct { int data_type; union { uint32_t u32; void *bytes; } raw_data; size_t raw_data_len; } raw_data_t;
-typedef struct { int unused; } bus_user_data_t;
 bus_error_t levl_set_handler(char *event_name, raw_data_t *p_data, bus_user_data_t *user_data);
 
 int test_levl_set_handler(const lv_lsh_test_case_t *tc)

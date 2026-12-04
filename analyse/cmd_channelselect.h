@@ -115,6 +115,7 @@ public:
     static bus_data_prop_t *tr181_set_status_output_prop(const char *status)
     {   /* stand-in for tr181_alloc_string_prop("Status", status) */
         bus_data_prop_t *p = (bus_data_prop_t *)calloc(1, sizeof(*p));
+        snprintf(p->name, sizeof(p->name), "Status");   /* as tr181_alloc_string_prop("Status", status) */
         snprintf(last_status, sizeof(last_status), "%s", status);
         p->value.data_type = bus_data_type_string;
         p->value.raw_data.bytes = strdup(status);

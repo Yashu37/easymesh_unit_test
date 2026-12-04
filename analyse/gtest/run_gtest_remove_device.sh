@@ -8,7 +8,7 @@ F="-g -O0 -fpermissive -fsanitize=address -w -I."
 sed -E \
  -e 's/#include "em_ctrl.h"/#include "analyze_remove_device.h"/' \
  -e 's#/\* HARNESS_SETUP \*/#ard::g_chain = 3;   /* the real em_cmd_remove_device_t has 3 orchestration steps */#' \
- -e 's/\b(em_ctrl_t|dm_easy_mesh_ctrl_t|dm_device_t|em_bus_event_t|em_cmd_t|em_interface_t|em_profile_type_1)\b/ard::\1/g' \
+ -e 's/\b(em_ctrl_t|dm_easy_mesh_ctrl_t|dm_device_t|em_bus_event_t|em_cmd_t|em_device_info_t|em_profile_type_1|db_client_type_local)\b/ard::\1/g' \
  gtest/test_l1_analyze_remove_device.cpp > $out/test_shim.cpp
 for f in analyze_remove_device construct_analyze_remove_device analyze_remove_device_test quick_stubs; do
   g++ $F -c $f.cpp -o $out/$f.o || exit 1

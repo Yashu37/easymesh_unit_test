@@ -21,11 +21,13 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <unistd.h>
 #include "em_ctrl.h"
 
 /*
  * em_ctrl_t::cmd_channelselect() method name and path validation. The handler uses the controller singleton
- * (em_ctrl_t::get_em_ctrl_instance()), so its data model is initialised once for the suite with in-memory SQLite
+ * (em_ctrl_t::get_em_ctrl_instance()), so its data model is initialised once for the suite with in-memory SQLite (skipped on a machine that has the on-box
+ * database setup script, which init() would run for an empty database)
  * (no certificate-backed command listener) and one agent device added with put_device() (em_ctrl_t::create_data_model()
  * creates a controller model, which writes /nvram/EasymeshCfg.json and never assigns an instance id). The device has
  * radios 1..EM_MAX_BANDS. Every rejected request must return its error and set the "Failure" status output.
@@ -35,11 +37,24 @@
 
 class cmd_channelselect_Test : public ::testing::Test {
 protected:
+    static bool usable_;
     static std::string dev;                       /* device instance (the data model id) */
+
+    void SetUp() override {
+        if (!usable_) {
+            GTEST_SKIP() << "the on-box EasyMesh database setup script is installed";
+        }
+    }
 
     /* REAL_SETUP_BEGIN */
     static void SetUpTestSuite() {
         __lsan_disable();
+        /* init() of an empty local database runs this on-box recovery script when it is installed, and the script
+         * seeds the real database: such a machine skips these tests */
+        if (access("/usr/ccsp/EasyMesh/setup_sqlite_db_post.sh", X_OK) == 0) {
+            usable_ = false;
+            return;
+        }
         em_ctrl_t *ctrl = em_ctrl_t::get_em_ctrl_instance();
         ASSERT_EQ(ctrl->get_dm_ctrl()->init(":memory:", ctrl, db_client_type_local), 0);
         unsigned char mac[6] = { 0x02, 0x00, 0x00, 0x00, 0x00, 0x0a };
@@ -82,6 +97,15 @@ protected:
         free(name);
         if (expect_status) {
             EXPECT_NE(out, nullptr) << "no status output for " << (ev ? ev : "(null)");
+            if (out != nullptr) {
+                /* the output must be the Status property carrying "Failure", not just any property */
+                EXPECT_STREQ(out->name, "Status") << (ev ? ev : "(null)");
+                EXPECT_EQ(out->value.data_type, bus_data_type_string) << (ev ? ev : "(null)");
+                EXPECT_NE(out->value.raw_data.bytes, nullptr) << (ev ? ev : "(null)");
+                if (out->value.raw_data.bytes != nullptr) {
+                    EXPECT_STREQ(static_cast<const char *>(out->value.raw_data.bytes), "Failure") << (ev ? ev : "(null)");
+                }
+            }
         }
         if (out != nullptr) {
             free(out->value.raw_data.bytes);
@@ -92,6 +116,7 @@ protected:
     static bus_error_t call(const std::string &ev) { return call(ev.c_str()); }
 };
 
+bool cmd_channelselect_Test::usable_ = true;
 std::string cmd_channelselect_Test::dev;
 
 TEST_F(cmd_channelselect_Test, NullMethodNameIsRejected) {

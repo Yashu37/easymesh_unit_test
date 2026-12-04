@@ -1,8 +1,8 @@
 /*
  * HANDLER: dm_op_class_list_t::update_db (fixes 1-2 applied, start fix n / end fix n markers: clamp num_channels to 64, reject NULL data)
  *
- * Copied verbatim from unified-wifi-mesh (develop @ 1ba9529): dm_op_class_list_t::update_db (src/dm/dm_op_class_list.cpp) and
- * dm_easy_mesh_t::macbytes_to_string (src/dm/dm_easy_mesh.cpp). Local arrays: mac_str[18], id[128], channels_str[256], pref_str[256],
+ * Copied verbatim from unified-wifi-mesh (develop @ aee6c47): dm_op_class_list_t::update_db (src/dm/dm_op_class_list.cpp) and
+ * dm_easy_mesh_t::macbytes_to_string (src/dm/dm_easy_mesh.cpp) and db_easy_mesh_t::prepare_db_operation (src/db/db_easy_mesh.cpp). Local arrays: mac_str[18], id[128], channels_str[256], pref_str[256],
  * tmp[8]. insert_row / update_row / delete_row are stand-ins that record the id, the channel list and the preference list they
  * receive (the real ones build and run an SQL statement).
  */
@@ -39,6 +39,15 @@ char *dm_easy_mesh_t::macbytes_to_string(mac_address_t mac, char* string)
     return const_cast<char *> (string);
 }
 
+/* copied verbatim from src/db/db_easy_mesh.cpp (member of db_easy_mesh_t, the base of dm_op_class_list_t) */
+int dm_op_class_list_t::prepare_db_operation(db_client_t &db_client, dm_orch_type_t &op)
+{
+    if (!db_client.is_persistent()) {
+        op = dm_orch_type_none;
+    }
+    return 0;
+}
+
 int dm_op_class_list_t::update_db(db_client_t& db_client, dm_orch_type_t op, void *data)
 {
     mac_addr_str_t mac_str;
@@ -58,12 +67,15 @@ int dm_op_class_list_t::update_db(db_client_t& db_client, dm_orch_type_t op, voi
 
     dm_easy_mesh_t::macbytes_to_string(info->id.ruid, mac_str);
     snprintf(id, sizeof(id), "%s@%d@%d", mac_str, info->id.type, info->id.op_class);
+    if (prepare_db_operation(db_client, op) != 0) {
+        return -1;
+    }
     //printf("%s:%d: Operation:%d, id:%s\tClass: %d Channel:%d\n", __func__, __LINE__, op, id, info->op_class, info->channel);
     //Storing channels and its preferences as comma separated string in db.
 /* start fix 1 */
     unsigned int num_channels = info->num_channels > EM_MAX_CHANNELS_IN_LIST ? EM_MAX_CHANNELS_IN_LIST : info->num_channels;
-/* end fix 1 */
 	for (i = 0; i < num_channels; i++) {
+/* end fix 1 */
 		snprintf(tmp, sizeof(tmp), "%d,", info->channels[i]);
 		snprintf(channels_str + strlen(channels_str), sizeof(channels_str) - strlen(channels_str), "%s", tmp);
         if (info->id.type == em_op_class_type_preference || info->id.type == em_op_class_type_anticipated) {

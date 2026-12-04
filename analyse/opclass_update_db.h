@@ -30,13 +30,14 @@ typedef struct { unsigned char before[OUD_GUARD]; em_op_class_info_t info; unsig
 typedef enum { dm_orch_type_none = 0, dm_orch_type_db_insert = 1, dm_orch_type_db_update = 2, dm_orch_type_db_delete = 3 } dm_orch_type_t;
 
 class dm_easy_mesh_t { public: static char *macbytes_to_string(mac_address_t mac, char *string); };
-class db_client_t { public: int unused; };
+class db_client_t { public: bool persistent = true; bool is_persistent() { return persistent; } };
 extern char g_id[512]; extern char g_channels[512]; extern char g_pref[512]; extern int g_calls;
 class dm_op_class_list_t { public:
     int insert_row(db_client_t &db, ...);
     int update_row(db_client_t &db, ...);
     int delete_row(db_client_t &db, ...);
-    int update_db(db_client_t &db_client, dm_orch_type_t op, void *data); };
+    int update_db(db_client_t &db_client, dm_orch_type_t op, void *data);
+    int prepare_db_operation(db_client_t &db_client, dm_orch_type_t &op); };
 
 typedef struct {
     const char *test_name;

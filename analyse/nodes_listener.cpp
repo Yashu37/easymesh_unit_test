@@ -17,6 +17,7 @@
 namespace nls {
 em_mgr_t *g_mgr = NULL;
 std::vector<em_t *> g_ems;
+std::vector<unsigned int> g_lens;
 int g_calls = 0; long g_len0 = -1; int g_nfds0 = -1; int g_sel_calls = 0;
 
 /* scripted results, set by construct_input() */
@@ -53,6 +54,7 @@ void em_mgr_t::proto_process(unsigned char *data, unsigned int len, em_t *em)
 {
     (void)em;
     if (g_calls++ == 0) g_len0 = (long)len;
+    g_lens.push_back(len);
     volatile unsigned char sum = 0;
     for (unsigned int i = 0; i < len; i++) sum ^= data[i];     /* the real parser walks the frame: a bad len runs off the buffer */
 }

@@ -10,7 +10,7 @@ import re
 s=open('gtest/test_l1_cmd_channelselect.cpp').read()
 s=s.replace('#include <sanitizer/lsan_interface.h>\n','')
 s=s.replace('#include "em_ctrl.h"','#include "cmd_channelselect.h"')
-s=re.sub(r'\b(bus_error_t|bus_data_prop_t|bus_error_invalid_input|bus_error_invalid_method|bus_error_invalid_namespace|em_ctrl_t)\b',r'ccs::\1',s)
+s=re.sub(r'\b(bus_error_t|bus_data_prop_t|bus_data_type_string|bus_error_invalid_input|bus_error_invalid_method|bus_error_invalid_namespace|em_ctrl_t)\b',r'ccs::\1',s)
 s=re.sub(r'/\* REAL_SETUP_BEGIN \*/.*?/\* REAL_SETUP_END \*/','    static void SetUpTestSuite() { static ccs::em_ctrl_t ctrl; memset(&ctrl.m_data_model.dm, 0, sizeof(ctrl.m_data_model.dm)); ccs::ctrl_instance_ptr = &ctrl; dev = "1"; }',s,flags=re.S)
 print(s)
 P

@@ -710,6 +710,89 @@ void construct_handle_unassoc_sta_link_metrics_tlv_truncated_k1(void)
      */
 }
 
+void construct_handle_unassoc_sta_link_metrics_tlv_k1_extra_byte(void)
+{
+        // ---- Unassociated STA Link Metrics Response TLV ----
+        *ptr++ = 0x98;                    // TLV Type
+        *(uint16_t*)ptr = htons(15);      // 2 + (1 * 12) + 1 extra byte
+        ptr += 2;
+
+        // Operating Class
+        *ptr++ = 0x51;
+
+        // Number of STA entries: k = 1
+        *ptr++ = 0x01;
+
+        // STA MAC - 6 octets
+        *ptr++ = 0x00;
+        *ptr++ = 0x11;
+        *ptr++ = 0x22;
+        *ptr++ = 0x33;
+        *ptr++ = 0x44;
+        *ptr++ = 0x55;
+
+        // Channel Number
+        *ptr++ = 0x06;
+
+        // Time Delta - 4 octets
+        *(uint32_t*)ptr = htonl(1000);
+        ptr += 4;
+
+        // Uplink RCPI
+        *ptr++ = 0x96;
+
+        // Trailing byte after the one complete STA entry
+        *ptr++ = 0x00;
+}
+
+void construct_handle_unassoc_sta_link_metrics_tlv_k2_extra_byte(void)
+{
+        // ---- Unassociated STA Link Metrics Response TLV ----
+        *ptr++ = 0x98;                    // TLV Type
+        *(uint16_t*)ptr = htons(27);      // 2 + (2 * 12) + 1 extra byte
+        ptr += 2;
+
+        // Operating Class
+        *ptr++ = 0x51;
+
+        // Number of STA entries: k = 2
+        *ptr++ = 0x02;
+
+        // STA 1
+        *ptr++ = 0x00; *ptr++ = 0x11; *ptr++ = 0x22;
+        *ptr++ = 0x33; *ptr++ = 0x44; *ptr++ = 0x55;
+        *ptr++ = 0x06;
+        *(uint32_t*)ptr = htonl(1000);
+        ptr += 4;
+        *ptr++ = 0x96;
+
+        // STA 2
+        *ptr++ = 0x00; *ptr++ = 0xAA; *ptr++ = 0xBB;
+        *ptr++ = 0xCC; *ptr++ = 0xDD; *ptr++ = 0xEE;
+        *ptr++ = 0x06;
+        *(uint32_t*)ptr = htonl(2000);
+        ptr += 4;
+        *ptr++ = 0x96;
+
+        // Trailing byte after the two complete STA entries
+        *ptr++ = 0x00;
+}
+
+void construct_handle_unassoc_sta_link_metrics_tlv_k255_short(void)
+{
+        // num_sta = 255 would need 2 + 255*12 = 3062 bytes, but only 2 are present.
+        // Must be rejected up front, without reading 255 entries past the buffer.
+        *ptr++ = 0x98;                    // TLV Type
+        *(uint16_t*)ptr = htons(2);       // TLV Length = 2
+        ptr += 2;
+
+        // Operating Class
+        *ptr++ = 0x51;
+
+        // Number of STA entries: k = 255
+        *ptr++ = 0xFF;
+}
+
 pkt_test_case_t handle_unassoc_sta_link_metrics_suite[] = {
 
 	{"handle_unassoc_sta_link_metrics_tlv_header_len1_no_eom", "pkt_header_len1_no_eom.pcap", construct_handle_unassoc_sta_link_metrics_tlv_header_len1_no_eom, -1},
@@ -737,6 +820,9 @@ pkt_test_case_t handle_unassoc_sta_link_metrics_suite[] = {
 	{"handle_unassoc_sta_link_metrics_tlv_k2_mac_5_bytes", "pkt27.pcap", construct_handle_unassoc_sta_link_metrics_tlv_k2_mac_5_bytes, -1},
 	{"handle_unassoc_sta_link_metrics_tlv_k2_time_delta_3_bytes", "pkt28.pcap", construct_handle_unassoc_sta_link_metrics_tlv_k2_time_delta_3_bytes, -1},	
 	{"handle_unassoc_sta_link_metrics_tlv_truncated_k1", "pkt29.pcap", construct_handle_unassoc_sta_link_metrics_tlv_truncated_k1, -1},
+	{"handle_unassoc_sta_link_metrics_tlv_k1_extra_byte", "pkt30.pcap", construct_handle_unassoc_sta_link_metrics_tlv_k1_extra_byte, -1},
+	{"handle_unassoc_sta_link_metrics_tlv_k2_extra_byte", "pkt31.pcap", construct_handle_unassoc_sta_link_metrics_tlv_k2_extra_byte, -1},
+	{"handle_unassoc_sta_link_metrics_tlv_k255_short", "pkt32.pcap", construct_handle_unassoc_sta_link_metrics_tlv_k255_short, -1},
 	{NULL, NULL, NULL, 0} // Null terminator to mark the end of the array
 
 };

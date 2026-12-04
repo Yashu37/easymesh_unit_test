@@ -24,25 +24,10 @@
 #include <stdint.h>
 #include "common.h"
 
-#define WIFI_APPS 0
-#define WIFI_CTRL 0
-#define WIFI_WEBCONFIG 0
 #ifndef wifi_util_dbg_print
 #define wifi_util_dbg_print(m, ...) do {} while (0)
 #endif
 #define wifi_util_error_print(m, ...) do {} while (0)
-#define MAX_LEVL_CSI_CLIENTS 5
-#define DEFAULT_SOUNDING_DURATION_MS 2000
-#define MIN_LEVL_PUBLISH_INTERVAL_MS 100
-#define MIN_LEVL_SOUNDING_DURATION_MS 1000
-#ifndef MIN_MAC_LEN
-#define MIN_MAC_LEN 12
-#endif
-
-typedef enum { bus_error_success = 0, bus_error_general = 1, bus_error_invalid_input = 2, bus_error_out_of_resources = 3 } bus_error_t;
-typedef enum { bus_data_type_string = 3, bus_data_type_uint32 = 7 } raw_data_type_t;
-typedef struct { int data_type; union { uint32_t u32; void *bytes; } raw_data; size_t raw_data_len; } raw_data_t;
-typedef struct { int unused; } bus_user_data_t;
 
 /* ---- VERBATIM from source/utils/wifi_util.c ---- */
 void string_mac_to_uint8_mac(uint8_t *mac, char *s_mac)

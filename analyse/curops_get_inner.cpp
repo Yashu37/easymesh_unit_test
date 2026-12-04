@@ -1,7 +1,7 @@
 /*
  * HANDLER: curops_get_inner
  *
- * Function copied (fixes 1-3 applied, start fix n / end fix n markers) from unified-wifi-mesh src/ctrl/dm_easy_mesh_ctrl.cpp
+ * Function copied (fixes 1-3 applied (fix 3 = checked strtol radio parse, as in PR 881 after the 17 Nov Copilot review), start fix n / end fix n markers) from unified-wifi-mesh src/ctrl/dm_easy_mesh_ctrl.cpp
  * (develop @ 1ba9529), dm_easy_mesh_ctrl_t::curops_get_inner, with get_table_instance() and
  * get_dm_curop() (same file). Local arrays: instance[32], time[24], zone[8], buffer[64], and the
  * array access dm->m_radio[radio_instance - 1] (EM_MAX_BANDS = 3).
@@ -11,6 +11,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <errno.h>
 #include <string.h>
 #include <stdint.h>
 #include <time.h>
@@ -147,12 +148,19 @@ bus_error_t dm_easy_mesh_ctrl_t::curops_get_inner(char *event_name, raw_data_t *
         return bus_error_invalid_input;
     }
 /* end fix 2 */
-    radio_instance = is_num ? atoi(instance) : 0;
 /* start fix 3 */
-    if (radio_instance < 1 || radio_instance > EM_MAX_BANDS) {
-        em_printfout("radio instance %d out of range", radio_instance);
+    if (!is_num) {
         return bus_error_invalid_input;
     }
+    char *end = NULL;
+    errno = 0;
+    long parsed_radio_instance = strtol(instance, &end, 10);
+    if (end == instance || *end != '\0' || errno == ERANGE ||
+        parsed_radio_instance < 1 || parsed_radio_instance > EM_MAX_BANDS) {
+        em_printfout("invalid radio instance: %s", instance);
+        return bus_error_invalid_input;
+    }
+    radio_instance = static_cast<int>(parsed_radio_instance);
 /* end fix 3 */
     dm_radio_t *radio = &dm->m_radio[radio_instance - 1];
     if (radio == NULL) {

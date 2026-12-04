@@ -42,12 +42,12 @@ static int check(const hwr_wrf_case_t *t)
 {
 	unsigned n = t->start_n;
 
-	if (n > MAX_APPS) n = MAX_APPS;     /* the correct code never lets num_hooks exceed the table */
+	if (n > MAX_APPS) n = MAX_APPS;
 	unsigned want_n = t->start_n;
 	wifi_hal_frame_hook_fn_t want[MAX_APPS];
 	for (unsigned i = 0; i < MAX_APPS; i++) want[i] = i < t->start_n ? hwr_wrf_hook_a : NULL;
 	for (int k = 0; k < t->calls; k++) if (want_n < MAX_APPS) want[want_n++] = fn_for(k);
-	if (t->start_n > MAX_APPS) want_n = MAX_APPS;      /* an impossible start state is clamped by the model */
+	/* an impossible start state (num_hooks > MAX_APPS) is left as it is: the call must not register or write anything */
 
 	if (hwr_wrf_hooks.num_hooks != want_n) { snprintf(why, sizeof(why), "num_hooks is %u, expected %u", hwr_wrf_hooks.num_hooks, want_n); return 0; }
 	for (unsigned i = 0; i < MAX_APPS; i++)

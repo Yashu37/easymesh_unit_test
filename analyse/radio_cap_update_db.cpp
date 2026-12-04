@@ -2,8 +2,8 @@
  * HANDLER: dm_radio_cap_list_t::update_db (fixes 1-2 applied, start fix n / end fix n markers: reject NULL data, size wifi7_str for the
  * whole 2 * sizeof(wifi7_cap) + 1 hex string)
  *
- * Copied verbatim from unified-wifi-mesh (develop @ 1ba9529): dm_radio_cap_list_t::update_db (src/dm/dm_radio_cap_list.cpp) and
- * dm_easy_mesh_t::macbytes_to_string (src/dm/dm_easy_mesh.cpp). Local arrays: mac_str[18], wifi7_str[256]. The radio cap info is the real
+ * Copied verbatim from unified-wifi-mesh (develop @ aee6c47): dm_radio_cap_list_t::update_db (src/dm/dm_radio_cap_list.cpp) and
+ * dm_easy_mesh_t::macbytes_to_string (src/dm/dm_easy_mesh.cpp) and db_easy_mesh_t::prepare_db_operation (src/db/db_easy_mesh.cpp). Local arrays: mac_str[18], wifi7_str[256]. The radio cap info is the real
  * em_wifi7_agent_cap_t (488 bytes -> 976 hex characters). insert_row / update_row / delete_row are stand-ins that record the key and the
  * wifi7 string they receive (the real ones build and run an SQL statement).
  */
@@ -37,17 +37,30 @@ char *dm_easy_mesh_t::macbytes_to_string(mac_address_t mac, char* string)
     return const_cast<char *> (string);
 }
 
+/* copied verbatim from src/db/db_easy_mesh.cpp (member of db_easy_mesh_t, the base of dm_radio_cap_list_t) */
+int dm_radio_cap_list_t::prepare_db_operation(db_client_t &db_client, dm_orch_type_t &op)
+{
+    if (!db_client.is_persistent()) {
+        op = dm_orch_type_none;
+    }
+    return 0;
+}
+
 int dm_radio_cap_list_t::update_db(db_client_t& db_client, dm_orch_type_t op, void *data)
 {
     mac_addr_str_t mac_str;
     em_radio_cap_info_t *info = static_cast<em_radio_cap_info_t *>(data);
-    int ret = 0;
-
 /* start fix 1 */
     if (info == NULL) {
         return -1;
     }
 /* end fix 1 */
+    dm_easy_mesh_t::macbytes_to_string(info->ruid.mac, mac_str);
+    if (prepare_db_operation(db_client, op) != 0) {
+        return -1;
+    }
+    int ret = 0;
+
 /* start fix 2 */
     char wifi7_str[sizeof(info->wifi7_cap) * 2 + 1] = {0};
 /* end fix 2 */

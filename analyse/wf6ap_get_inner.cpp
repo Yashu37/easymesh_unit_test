@@ -11,6 +11,7 @@
  */
 
 #include <stdio.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
@@ -74,6 +75,28 @@ const char* dm_easy_mesh_ctrl_t::get_table_instance(const char *src, char *insta
 	return src;
 }
 
+/* start fix 3 */
+bool dm_easy_mesh_ctrl_t::parse_radio_instance(const char *instance, bool is_num, int *radio_instance)
+{
+    char *end = NULL;
+    errno = 0;
+    long parsed = is_num ? strtol(instance, &end, 10) : 0;
+    if (!is_num || end == instance || *end != '\0' || errno == ERANGE ||
+        parsed < 1 || parsed > EM_MAX_BANDS) {
+        return false;
+    }
+    *radio_instance = static_cast<int>(parsed);
+    return true;
+}
+/* end fix 3 */
+
+/* start fix 4 */
+unsigned int dm_easy_mesh_ctrl_t::wifi6_role_count(unsigned int num_role)
+{
+    return (num_role > MAP_AP_ROLE_MAX) ? MAP_AP_ROLE_MAX : num_role;
+}
+/* end fix 4 */
+
 bus_error_t dm_easy_mesh_ctrl_t::wf6ap_get_inner(char *event_name, raw_data_t *p_data, bus_user_data_t *user_data)
 {
     (void) user_data;
@@ -127,10 +150,9 @@ bus_error_t dm_easy_mesh_ctrl_t::wf6ap_get_inner(char *event_name, raw_data_t *p
         return bus_error_invalid_input;
     }
 /* end fix 2 */
-    radio_instance = is_num ? atoi(instance) : 0;
 /* start fix 3 */
-    if (radio_instance < 1 || radio_instance > EM_MAX_BANDS) {
-        em_printfout("radio instance %d out of range", radio_instance);
+    if (!parse_radio_instance(instance, is_num, &radio_instance)) {
+        em_printfout("invalid radio instance: %s", instance);
         return bus_error_invalid_input;
     }
 /* end fix 3 */
@@ -151,10 +173,7 @@ bus_error_t dm_easy_mesh_ctrl_t::wf6ap_get_inner(char *event_name, raw_data_t *p
     unsigned int i;
 
 /* start fix 4 */
-    unsigned int num_role = rci->wifi6_cap.num_role;
-    if (num_role > MAP_AP_ROLE_MAX) {
-        num_role = MAP_AP_ROLE_MAX;
-    }
+    unsigned int num_role = wifi6_role_count(rci->wifi6_cap.num_role);
     for (i = 0; i < num_role; i++) {
 /* end fix 4 */
         char mcsnss_str[256] = { 0 };

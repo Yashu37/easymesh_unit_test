@@ -2,7 +2,7 @@
  * HANDLER: convert_variant_to_str
  *
  * Function copied VERBATIM from OneWifi source/apps/blaster/wifi_blaster.c
- * ("static" dropped so the runner can call it) plus one FIX.
+ * ("static" dropped so the runner can call it) plus two FIXes (markers fix 1 / fix 2; fix 1 clears str before the loop).
  * Local static arrays arr_str[][8] / arr_enum[] (parallel). For each set
  * bit it does snprintf(str, len, "%s,", arr_str[i]); afterwards it trims the
  * trailing comma with:  str[strlen(str) - 1] = '\0';
@@ -62,13 +62,19 @@ void convert_variant_to_str(wifi_ieee80211Variant_t variant, char *str, size_t l
 #endif /* CONFIG_IEEE80211BE */
     };
 
+/* start fix 1 */
+    str[0] = '\0';   /* the output buffer is not cleared by the caller: an unmatched variant must leave an empty string */
+/* end fix 1 */
     for (size_t i = 0; i < ARRAY_SIZE(arr_enum); i++) {
         if ((arr_enum[i] & variant) == arr_enum[i]) {
             snprintf(str, len, "%s,", arr_str[i]);
         }
     }
 
+/* start fix 2 */
+    /* remove the trailing comma left by the last matched variant */
     size_t _l = strlen(str);
-    if (_l > 0) str[_l - 1] = '\0';   /* FIX: guard the trailing-comma trim (was str[strlen(str)-1], str[-1] when empty) */
+    if (_l > 0) str[_l - 1] = '\0';
+/* end fix 2 */
     wifi_util_dbg_print(WIFI_BLASTER, "%s:%d 0x%X converted to %s\n",__func__,__LINE__, variant, str);
 }

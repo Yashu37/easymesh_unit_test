@@ -119,6 +119,7 @@ extern "C" void run_all_tests_sg_wifi_dppCancel(void)
 			test_sg_wifi_dppCancel(test);
 
 			int ok = check(test);
+			if (test->nul == 1) hwr_sg_wifi_dppCancel(&g_ctx);   /* NULL-ctx case: the function (correctly) freed nothing, release the runner's own instance */
 			cleanup();
 			if (ok && !g_leaked && __lsan_do_recoverable_leak_check()) { g_leaked = 1; snprintf(why, sizeof(why), "memory leaked (LeakSanitizer)"); ok = 0; }
 			if (ok) {

@@ -18,19 +18,9 @@
 #include <pthread.h>
 #include "common.h"
 
-#define WIFI_APPS 0
 #ifndef wifi_util_dbg_print
 #define wifi_util_dbg_print(m, ...) do {} while (0)
 #endif
-#ifndef RETURN_OK
-#define RETURN_OK  0
-#endif
-#ifndef RETURN_ERR
-#define RETURN_ERR (-1)
-#endif
-#define MAX_LEVL_CSI_CLIENTS 5
-#define webconfig_subdoc_type_levl 5
-typedef int wifi_event_subtype_t;
 
 static int lse_get_ap(unsigned char *mac) { (void)mac; return lse_ap_ret; }
 static int lse_schedule(int ap, unsigned char *mac, int dur, int interval)

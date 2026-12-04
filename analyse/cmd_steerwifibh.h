@@ -102,6 +102,7 @@ public:
         return strcmp(instance, str) == 0;
     }
     const char* get_table_instance(const char *src, char *instance, size_t max_len, bool *is_num);
+    static bool is_valid_instance_token(const char *instance, bool is_num);
     dm_easy_mesh_t *get_dm_easy_mesh(char *instance, bool is_num) { return match(dm.device.info.intf.mac, instance, is_num) ? &dm : NULL; }
     dm_bss_t *get_dm_bss(dm_easy_mesh_t *d, em_radio_info_t *r, char *instance, bool is_num) { (void)r; return match(d->bss.info.bssid.mac, instance, is_num) ? &d->bss : NULL; }
     dm_sta_t *get_dm_sta(dm_easy_mesh_t *d, em_bss_info_t *b, char *instance, bool is_num) { (void)b; return match(d->sta.info.id, instance, is_num) ? &d->sta : NULL; }

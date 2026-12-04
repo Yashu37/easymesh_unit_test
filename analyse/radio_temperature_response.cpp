@@ -20,23 +20,10 @@
 #include <stdint.h>
 #include "common.h"
 
-#define WIFI_APPS 0
-#ifndef RETURN_OK
-#define RETURN_OK  0
-#endif
-#ifndef RETURN_ERR
-#define RETURN_ERR (-1)
-#endif
 #ifndef wifi_util_dbg_print
 #define wifi_util_dbg_print(m, ...) do {} while (0)
 #endif
 #define wifi_util_error_print(m, ...) do {} while (0)
-#define wifi_app_inst_levl 5
-
-typedef enum { bus_error_success = 0, bus_error_general = 1 } bus_error_t;
-typedef enum { bus_data_type_uint32 = 7 } raw_data_type_t;
-typedef struct { int data_type; union { uint32_t u32; void *bytes; } raw_data; size_t raw_data_len; } raw_data_t;
-typedef struct { bus_error_t (*bus_event_publish_fn)(void *handle, const char *name, raw_data_t *data); } wifi_bus_desc_t;
 
 static wifi_ctrl_t *get_wifictrl_obj(void) { return lrt_null_ctrl ? NULL : (wifi_ctrl_t *)lrt_ctrl_buf; }
 static wifi_app_t *get_app_by_inst(wifi_apps_mgr_t *m, int inst) { (void)m; (void)inst; return lrt_null_app ? NULL : (wifi_app_t *)lrt_app_buf; }
@@ -49,7 +36,7 @@ static bus_error_t lrt_publish(void *handle, const char *name, raw_data_t *data)
     lrt_pub_calls++;
     return lrt_publish_fail ? bus_error_general : bus_error_success;
 }
-static wifi_bus_desc_t lrt_desc = { lrt_publish };
+static wifi_bus_desc_t lrt_desc = { NULL, NULL, lrt_publish };
 static wifi_bus_desc_t *get_bus_descriptor(void) { return &lrt_desc; }
 
 /* ================= VERBATIM from wifi_levl.c ================= */

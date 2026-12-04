@@ -28,7 +28,7 @@ int test_convert_variant_to_str(const convert_variant_to_str_test_case_t *tc)
     /* POISON: guard BEFORE str (catches str[-1]) and the tail after str+len */
     __asan_poison_memory_region(&cvs_str_buf[0], CVS_GUARD);
     __asan_poison_memory_region(&str[len], CVS_PAD);
-    printf("    (calling with variant=0x%x, str empty)\n", tc->variant);
+    printf("    (calling with variant=0x%x, str %s)\n", tc->variant, tc->prefill ? "holds stale content" : "empty");
     fflush(stdout);
 
     convert_variant_to_str((wifi_ieee80211Variant_t)tc->variant, str, len);

@@ -38,6 +38,13 @@ public:
     unsigned char after[COG_GUARD];     /* stands for the members after m_radio[] */
     dm_op_class_t *ocs[COG_MAXOC];
     unsigned int noc;
+    /* accessors used by gtest/test_l1_curops_get_inner.cpp (written for the official tree) */
+    dm_op_class_t oc_store[COG_MAXOC];
+    int get_id() const { return 1; }
+    void set_num_radios(unsigned int n) { (void)n; }
+    dm_radio_t &get_radio_by_ref(unsigned int i) { return m_radio[i]; }
+    void set_num_op_class(unsigned int n) { noc = n; }
+    dm_op_class_t &get_op_class_by_ref(unsigned int i) { ocs[i] = &oc_store[i]; return oc_store[i]; }
     unsigned int get_num_op_class() { return noc; }
     dm_op_class_t *get_op_class(unsigned int i) { return i < noc ? ocs[i] : NULL; }
 };
@@ -53,8 +60,17 @@ extern char g_val[64];
 extern int g_nset;
 
 /* stand-ins for the controller classes (handler body is in curops_get_inner.cpp) */
+typedef enum { em_profile_type_1 = 1 } em_profile_type_t;
+typedef enum { db_client_type_local = 0, db_client_type_none = 1 } db_client_type_t;
+typedef struct { struct { unsigned char mac[6]; } intf; struct { char net_id[16]; } id; int profile; } em_device_info_t;
+class dm_device_t { public: em_device_info_t m_device_info; };
+class em_ctrl_t;
 class dm_easy_mesh_ctrl_t {
 public:
+    struct { unsigned char mac[6]; } intf_;
+    decltype(intf_) *get_dev_interface() { return &intf_; }   /* stand-in: the real init() bootstraps the network from this AL MAC */
+    void put_device(const char *key, const dm_device_t *dev) { (void)key; (void)dev; g_dm = new dm_easy_mesh_t; memset((void *)g_dm, 0, sizeof(*g_dm)); }
+    int init(const char *path, em_ctrl_t *ctrl, int type) { (void)path; (void)ctrl; (void)type; g_dm = NULL; return 0; }
     const char* get_table_instance(const char *src, char *instance, size_t max_len, bool *is_num);
     dm_op_class_t *get_dm_curop(dm_easy_mesh_t *dm, dm_radio_t *radio, int instance);
     dm_easy_mesh_t *get_dm_easy_mesh(char *instance, bool is_num)
@@ -72,6 +88,7 @@ public:
     dm_easy_mesh_ctrl_t m_data_model;
     static em_ctrl_t *get_em_ctrl_instance();
     dm_easy_mesh_ctrl_t *get_dm_ctrl() { return &m_data_model; }
+    dm_easy_mesh_t *get_data_model(const char *net_id, const unsigned char *al_mac) { (void)net_id; (void)al_mac; return g_dm; }
 };
 typedef struct {
     const char *test_name;

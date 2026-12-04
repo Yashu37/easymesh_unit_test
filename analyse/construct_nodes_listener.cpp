@@ -50,7 +50,7 @@ void construct_input(const test_case_t *tc)
     for (int i = 0; i < tc->nems; i++) { em_t *e = new em_t; e->m_fd = tc->ems[i].fd; e->m_al = tc->ems[i].al; g_ems.push_back(e); g_mgr->m_em_map->v.push_back(e); }
     g_nsel = tc->nsel; g_sel_i = 0; for (int i = 0; i < tc->nsel; i++) g_sel[i] = tc->sel[i];
     g_nrd = tc->nrd; g_rd_i = 0; for (int i = 0; i < tc->nrd; i++) g_rd[i] = tc->rd[i];
-    g_calls = 0; g_len0 = -1; g_nfds0 = -1; g_sel_calls = 0;
+    g_calls = 0; g_len0 = -1; g_nfds0 = -1; g_sel_calls = 0; g_lens.clear();
 }
 void teardown(void)
 {

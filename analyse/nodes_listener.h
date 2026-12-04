@@ -59,6 +59,7 @@ typedef struct {
 extern test_case_t suite[];
 extern em_mgr_t *g_mgr;
 extern std::vector<em_t *> g_ems;
+extern std::vector<unsigned int> g_lens;   /* every proto_process() length */
 extern int g_calls; extern long g_len0; extern int g_nfds0; extern int g_sel_calls;
 void construct_input(const test_case_t *tc);
 void invoke(void);

@@ -99,9 +99,11 @@ test_case_t suite[] = {
  /* ---- [spec] ---- */
  RJ("rej_channel_plus_sign [spec]", I32("Class.1.OpClass", 115), S("Class.1.Channel.1.Channel", "+36"), I32("Class.1.Channel.1.Preference", 1)),
  RJ("rej_class_index_plus [spec]", I32("Class.+1.OpClass", 115), S("Class.+1.Channel.1.Channel", "36"), I32("Class.+1.Channel.1.Preference", 1)),
- /* ---- were CRASH cases on the original handler (CCS_FIX 0): now rejected cleanly ---- */
+ /* ---- were CRASH cases on the original handler (unfixed): now rejected cleanly ---- */
  {"rej_method_name_short", "X.ChannelSelectionRequest()", 0, 0, false, {C1, E0}, 25, NULL, false},
  {"rej_path_without_radio", "Device.WiFi.DataElements.Network.Device.1.ChannelSelectionRequest()", 0, 0, false, {C1, E0}, 25, NULL, false},
+ {"rej_radio_alias_unterminated", "Device.WiFi.DataElements.Network.Device.1.Radio.[bad.ChannelSelectionRequest()", 0, 0, false, {C1, E0}, 25, NULL, false},
+ {"rej_device_alias_unterminated", "Device.WiFi.DataElements.Network.Device.[bad.Radio.1.ChannelSelectionRequest()", 0, 0, false, {C1, E0}, 25, NULL, false},
  {"rej_method_name_null", NULL, 0, 0, false, {C1, E0}, 2, NULL, false},
 
  { NULL, NULL, 0, 0, false, {E0}, 0, NULL, false }  /* sentinel */

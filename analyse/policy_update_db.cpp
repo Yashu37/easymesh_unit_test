@@ -1,8 +1,8 @@
 /*
  * HANDLER: dm_policy_list_t::update_db (fixes 1-2 applied, start fix n / end fix n markers: clamp num_sta to 16, reject NULL data)
  *
- * Copied verbatim from unified-wifi-mesh (develop @ 1ba9529): dm_policy_list_t::update_db (src/dm/dm_policy_list.cpp) and
- * dm_easy_mesh_t::macbytes_to_string (src/dm/dm_easy_mesh.cpp). Local arrays: dev_mac_str[18], radio_mac_str[18], key[256],
+ * Copied verbatim from unified-wifi-mesh (develop @ aee6c47): dm_policy_list_t::update_db (src/dm/dm_policy_list.cpp) and
+ * dm_easy_mesh_t::macbytes_to_string (src/dm/dm_easy_mesh.cpp) and db_easy_mesh_t::prepare_db_operation (src/db/db_easy_mesh.cpp). Local arrays: dev_mac_str[18], radio_mac_str[18], key[256],
  * sta_mac_str[18], sta_mac_list_str[1024]. insert_row / update_row / delete_row are stand-ins that record the key and the STA list
  * they receive (the real ones build and run an SQL statement).
  */
@@ -39,6 +39,15 @@ char *dm_easy_mesh_t::macbytes_to_string(mac_address_t mac, char* string)
     return const_cast<char *> (string);
 }
 
+/* copied verbatim from src/db/db_easy_mesh.cpp (member of db_easy_mesh_t, the base of dm_policy_list_t) */
+int dm_policy_list_t::prepare_db_operation(db_client_t &db_client, dm_orch_type_t &op)
+{
+    if (!db_client.is_persistent()) {
+        op = dm_orch_type_none;
+    }
+    return 0;
+}
+
 int dm_policy_list_t::update_db(db_client_t& db_client, dm_orch_type_t op, void *data)
 {
     mac_addr_str_t dev_mac_str, radio_mac_str;
@@ -59,12 +68,15 @@ int dm_policy_list_t::update_db(db_client_t& db_client, dm_orch_type_t op, void 
     dm_easy_mesh_t::macbytes_to_string(policy->id.radio_mac, radio_mac_str);
 
 	snprintf(key, sizeof(key), "%s@%s@%s@%d", policy->id.net_id, dev_mac_str, radio_mac_str, policy->id.type);
+    if (prepare_db_operation(db_client, op) != 0) {
+        return -1;
+    }
 
 	memset(sta_mac_list_str, 0, sizeof(sta_mac_list_str));
 /* start fix 1 */
     unsigned int num_sta = policy->num_sta > EM_MAX_STA_PER_STEER_POLICY ? EM_MAX_STA_PER_STEER_POLICY : policy->num_sta;
-/* end fix 1 */
     for (i = 0; i < num_sta; i++) {
+/* end fix 1 */
 		dm_easy_mesh_t::macbytes_to_string(policy->sta_mac[i], sta_mac_str);
         snprintf(sta_mac_list_str + strlen(sta_mac_list_str), sizeof(sta_mac_list_str) - strlen(sta_mac_list_str) - 1,"%s,", sta_mac_str);
     }

@@ -16,6 +16,15 @@ class test_em_metrics_t : public em_metrics_t {
                 em_profile_type_t get_profile_type() override {
                         return em_profile_type_1;
                 }
+
+                /* pure virtuals in em_metrics_t; unused by the handler under test */
+                int send_frame(unsigned char *, unsigned int, bool = false) override {
+                        return 0;
+                }
+
+                em_mgr_t *get_mgr() override {
+                        return NULL;
+                }
 };
 
 int test_handle_unassoc_sta_link_metrics_tlv(void)

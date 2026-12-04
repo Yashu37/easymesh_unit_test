@@ -23,11 +23,15 @@ convert_variant_to_str_test_case_t convert_variant_to_str_suite[] = {
     { "variant_ax",    0x80,    "ax",     0 },
     { "no_match_empty",0x10,    "",       0 },   /* after fix: str stays empty, no underflow */
 
-    { NULL, 0, NULL, 0 }  /* sentinel */
+    /* the caller's Operating_standard buffer is not cleared between samples: stale content must not survive an unmatched variant */
+    { "no_match_stale", 0x10,   "",       0, "ac,b" },
+    { "variant_a_stale",0x01,   "a",      0, "ac,b" },
+
+    { NULL, 0, NULL, 0, NULL }  /* sentinel */
 };
 
 void construct_convert_variant_to_str_input(const convert_variant_to_str_test_case_t *tc)
 {
     memset(cvs_str_buf, 0, sizeof(cvs_str_buf));   /* str starts empty */
-    (void)tc;
+    if (tc->prefill) snprintf(&cvs_str_buf[CVS_GUARD], CVS_STR_SZ, "%s", tc->prefill);
 }

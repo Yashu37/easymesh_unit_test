@@ -30,7 +30,7 @@ typedef struct { unsigned char before[PUD_GUARD]; em_policy_t p; unsigned char a
 typedef enum { dm_orch_type_none = 0, dm_orch_type_db_insert = 1, dm_orch_type_db_update = 2, dm_orch_type_db_delete = 3 } dm_orch_type_t;
 
 class dm_easy_mesh_t { public: static char *macbytes_to_string(mac_address_t mac, char *string); };
-class db_client_t { public: int unused; };
+class db_client_t { public: bool persistent = true; bool is_persistent() { return persistent; } };
 
 /* the row functions only record what update_db hands them (key and STA list) */
 extern char g_key[512]; extern char g_list[2048]; extern int g_calls;
@@ -40,6 +40,7 @@ public:
     int update_row(db_client_t &db, ...);
     int delete_row(db_client_t &db, ...);
     int update_db(db_client_t &db_client, dm_orch_type_t op, void *data);
+    int prepare_db_operation(db_client_t &db_client, dm_orch_type_t &op);
 };
 
 typedef struct {

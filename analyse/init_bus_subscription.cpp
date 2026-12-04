@@ -18,6 +18,7 @@
 #include <string.h>
 #include <stdarg.h>
 #include <stdint.h>
+#define LV_OWN_BUS_TYPES   /* this file keeps its own local bus types (see common.h) */
 #include "common.h"
 
 #define WIFI_APPS 0

@@ -27,72 +27,11 @@
 #include <pthread.h>
 #include "common.h"
 
-#ifndef RETURN_OK
-#define RETURN_OK  0
-#endif
-#ifndef RETURN_ERR
-#define RETURN_ERR (-1)
-#endif
-#ifndef FALSE
-#define FALSE 0
-#endif
-#ifndef TRUE
-#define TRUE 1
-#endif
-#define WIFI_APPS 0
-#define ZERO_TABLE 0
-#define wifi_app_inst_csi 4096
-#define MAX_LEVL_CSI_CLIENTS 5
-#define DEFAULT_SOUNDING_DURATION_MS 2000
-#define APPS_FRAME_EXEC_TIMEOUT_PERIOD (30 * 60)
-#define CSI_LEVL_PIPE "/tmp/csi_levl_pipe"
-#define WIFI_EVENTS_VAP_TABLE               "Device.WiFi.Events.VAP.{i}."
-#define WIFI_ANALYTICS_FRAME_EVENTS         "Device.WiFi.Events.VAP.{i}.Frames.Mgmt"
-#define WIFI_ANALYTICS_DATA_EVENTS          "Device.WiFi.Events.VAP.{i}.Frames.Data"
-#define WIFI_LEVL_CLIENTMAC                 "Device.WiFi.X_RDK_CSI_LEVL.clientMac"
-#define WIFI_LEVL_NUMBEROFENTRIES           "Device.WiFi.X_RDK_CSI_LEVL.maxNumberCSIClients"
-#define WIFI_LEVL_CSI_DATA                  "Device.WiFi.X_RDK_CSI_LEVL.data"
-#define WIFI_LEVL_CSI_DATAFIFO              "Device.WiFi.X_RDK_CSI_LEVL.datafifo"
-#define WIFI_LEVL_SOUNDING_DURATION         "Device.WiFi.X_RDK_CSI_LEVL.Duration"
-#define WIFI_LEVL_CSI_STATUS                "Device.WiFi.X_RDK_CSI_LEVL.soundingStatus"
-#define WIFI_LEVL_CSI_MAC_DATA              "Device.WiFi.X_RDK_CSI_LEVL.clientMacData"
-#define RADIO_LEVL_TEMPERATURE_TABLE        "Device.WiFi.Events.Radio.{i}."
-#define RADIO_LEVL_TEMPERATURE_EVENT        "Device.WiFi.Events.Radio.{i}.Temperature"
 #ifndef wifi_util_dbg_print
 #define wifi_util_dbg_print(m, ...)   do {} while (0)
 #endif
 #define wifi_util_info_print(m, ...)  do {} while (0)
 #define wifi_util_error_print(m, ...) do {} while (0)
-
-/* --- bus types (local to this TU; shapes mirror bus_common.h) --- */
-typedef enum { bus_error_success = 0, bus_error_general = 1 } bus_error_t;
-typedef enum { bus_element_type_table = 1, bus_element_type_method = 2, bus_element_type_event = 3, bus_element_type_property = 4 } bus_element_type_t;
-typedef enum { slow_speed = 0 } bus_speed_t;
-typedef enum { bus_data_type_none = 0, bus_data_type_string = 3, bus_data_type_uint32 = 7, bus_data_type_bytes = 10, bus_data_type_object = 11 } bus_data_type_t;
-typedef struct {
-    void *get_handler, *set_handler, *table_add_row_handler,
-         *table_remove_row_handler, *event_sub_handler, *method_handler;
-} bus_callback_table_t;
-typedef struct {
-    bus_data_type_t data_format;
-    bool            data_permission;
-    long int        min_data_range;
-    long int        max_data_range;
-    uint32_t        num_of_str_validation;
-    char          **str_validation;
-} data_model_properties_t;
-typedef struct bus_data_element {
-    char                   *full_name;
-    bus_element_type_t      type;
-    bus_callback_table_t    cb_table;
-    bus_speed_t             bus_speed;
-    uint32_t                num_of_table_row;
-    data_model_properties_t data_model_prop;
-} bus_data_element_t;
-typedef struct {
-    bus_error_t (*bus_open_fn)(void *handle, const char *component);
-    bus_error_t (*bus_reg_data_element_fn)(void *handle, bus_data_element_t *elems, uint32_t num);
-} wifi_bus_desc_t;
 
 /* --- stubs --- */
 static int getNumberRadios(void) { return lli_radios; }
@@ -123,7 +62,7 @@ static bus_error_t lli_reg(void *handle, bus_data_element_t *elems, uint32_t num
     if (num >= 12) { snprintf(lli_reg_last, sizeof(lli_reg_last), "%s", elems[11].full_name); lli_reg_rows10 = (int)elems[10].num_of_table_row; }
     return lli_bus_reg_ret ? bus_error_general : bus_error_success;
 }
-static wifi_bus_desc_t lli_desc = { lli_open, lli_reg };
+static wifi_bus_desc_t lli_desc = { lli_open, lli_reg, NULL };
 static wifi_bus_desc_t *get_bus_descriptor(void) { return &lli_desc; }
 /* callbacks referenced by the table / assigned into the app (real ones live in wifi_levl.c) */
 static bus_error_t levl_vap_addrowhandler(char const *t, char const *a, uint32_t *i) { (void)t; (void)a; (void)i; return bus_error_success; }

@@ -23,27 +23,24 @@ alignas(16) char lgh_name_buf[LGH_NAME_MAX + LGH_PAD];
 size_t lgh_name_len;
 int lgh_null_ctrl, lgh_null_app, lgh_malloc_fail, lgh_null_name;
 
-#define P "Device.WiFi.X_RDK_CSI_LEVL."
-#define L199 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-#define L250 L199 "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 /* bus_error: 0 success, 1 general, 2 invalid_input, 3 out_of_resources; data_type: 3 string, 7 uint32 */
 lv_lgh_test_case_t levl_get_handler_suite[] = {
     /* name              nc na nn mf  event_name             max dur | ret type u32  str */
-    { "client_mac",       0, 0, 0, 0, P "clientMac",           0,   0,   0,  3,   0, "00:00:00:00:00:00" },
-    { "max_zero",         0, 0, 0, 0, P "maxNumberCSIClients", 0,   0,   0,  7,   5, NULL },
-    { "max_set",          0, 0, 0, 0, P "maxNumberCSIClients", 9,   0,   0,  7,   9, NULL },
-    { "duration_zero",    0, 0, 0, 0, P "Duration",            0,   0,   0,  7,2000, NULL },
-    { "duration_set",     0, 0, 0, 0, P "Duration",            0, 750,   0,  7, 750, NULL },
-    { "client_mac_data",  0, 0, 0, 0, P "clientMacData",       0,   0,   0,  3,   0, " " },
-    { "unknown_param",    0, 0, 0, 0, P "somethingElse",       0,   0,   0, -1,   0, NULL },
-    { "param_199",        0, 0, 0, 0, P L199,                  0,   0,   0, -1,   0, NULL },
-    { "param_250",        0, 0, 0, 0, P L250,                  0,   0,   0, -1,   0, NULL },
+    { "client_mac",       0, 0, 0, 0, LGH_P "clientMac",           0,   0,   0,  3,   0, "00:00:00:00:00:00" },
+    { "max_zero",         0, 0, 0, 0, LGH_P "maxNumberCSIClients", 0,   0,   0,  7,   5, NULL },
+    { "max_set",          0, 0, 0, 0, LGH_P "maxNumberCSIClients", 9,   0,   0,  7,   9, NULL },
+    { "duration_zero",    0, 0, 0, 0, LGH_P "Duration",            0,   0,   0,  7,2000, NULL },
+    { "duration_set",     0, 0, 0, 0, LGH_P "Duration",            0, 750,   0,  7, 750, NULL },
+    { "client_mac_data",  0, 0, 0, 0, LGH_P "clientMacData",       0,   0,   0,  3,   0, " " },
+    { "unknown_param",    0, 0, 0, 0, LGH_P "somethingElse",       0,   0,   0, -1,   0, NULL },
+    { "param_199",        0, 0, 0, 0, LGH_P LGH_L199,                  0,   0,   0, -1,   0, NULL },
+    { "param_250",        0, 0, 0, 0, LGH_P LGH_L250,                  0,   0,   0, -1,   0, NULL },
     { "no_prefix",        0, 0, 0, 0, "Other.Thing",           0,   0,   0, -1,   0, NULL },
     { "null_name",        0, 0, 1, 0, NULL,                    0,   0,   2, -1,   0, NULL },
-    { "null_ctrl",        1, 0, 0, 0, P "clientMac",           0,   0,   1, -1,   0, NULL },
-    { "null_app",         0, 1, 0, 0, P "clientMac",           0,   0,   1, -1,   0, NULL },
-    { "malloc_fail_mac",  0, 0, 0, 1, P "clientMac",           0,   0,   3, -1,   0, NULL },
-    { "malloc_fail_data", 0, 0, 0, 1, P "clientMacData",       0,   0,   3, -1,   0, NULL },
+    { "null_ctrl",        1, 0, 0, 0, LGH_P "clientMac",           0,   0,   1, -1,   0, NULL },
+    { "null_app",         0, 1, 0, 0, LGH_P "clientMac",           0,   0,   1, -1,   0, NULL },
+    { "malloc_fail_mac",  0, 0, 0, 1, LGH_P "clientMac",           0,   0,   3, -1,   0, NULL },
+    { "malloc_fail_data", 0, 0, 0, 1, LGH_P "clientMacData",       0,   0,   3, -1,   0, NULL },
     { NULL, 0,0,0,0, NULL, 0,0,0,0,0, NULL }  /* sentinel */
 };
 

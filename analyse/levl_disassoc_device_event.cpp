@@ -19,12 +19,10 @@
 #include <pthread.h>
 #include "common.h"
 
-#define WIFI_APPS 0
 #ifndef wifi_util_dbg_print
 #define wifi_util_dbg_print(m, ...) do {} while (0)
 #endif
 #define wifi_util_error_print(m, ...) do {} while (0)
-#define wifi_app_inst_levl 5
 
 static char *to_mac_str(mac_address_t mac, mac_addr_str_t key)
 {

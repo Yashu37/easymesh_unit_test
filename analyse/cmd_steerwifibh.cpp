@@ -1,7 +1,7 @@
 /*
  * HANDLER: cmd_steerwifibh
  *
- * Function copied (fixes 1-2 applied, start fix n / end fix n markers) from unified-wifi-mesh src/ctrl/dm_easy_mesh_ctrl.cpp
+ * Function copied (fixes 1-3 applied, start fix n / end fix n markers) from unified-wifi-mesh src/ctrl/dm_easy_mesh_ctrl.cpp
  * (develop @ 1ba9529), em_ctrl_t::cmd_steerwifibh, with get_table_instance() (same file),
  * the tr_181_t helpers it calls (tr_181_helper.cpp) and util::split_by_delim (src/utils/util.cpp).
  * Local arrays: instance[32], target[33], buff[sizeof(em_subdoc_info_t)+EM_IO_BUFF_SZ].
@@ -11,6 +11,8 @@
  */
 
 #include <stdio.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
@@ -155,6 +157,26 @@ const char* dm_easy_mesh_ctrl_t::get_table_instance(const char *src, char *insta
 	return src;
 }
 
+/* start fix 3 */
+bool dm_easy_mesh_ctrl_t::is_valid_instance_token(const char *instance, bool is_num)
+{
+    if (!is_num) {
+        return true;    /* alias token: looked up by MAC string */
+    }
+    if (instance == NULL || *instance == '\0') {
+        return false;
+    }
+    for (const char *p = instance; *p != '\0'; p++) {
+        if (*p < '0' || *p > '9') {
+            return false;
+        }
+    }
+    errno = 0;
+    long v = strtol(instance, NULL, 10);
+    return errno != ERANGE && v >= 1 && v <= INT_MAX;
+}
+/* end fix 3 */
+
 bus_error_t em_ctrl_t::cmd_steerwifibh(const char *method_name, const bus_data_prop_t *input_params, bus_data_prop_t **output_params, void *async_handle)
 {
     (void)async_handle;
@@ -214,7 +236,8 @@ bus_error_t em_ctrl_t::cmd_steerwifibh(const char *method_name, const bus_data_p
     /* Extract device instance (numeric or alias) and find the dm object for
      * that device instance */
 /* start fix 2 */
-    if (strlen(name) < sizeof(DATAELEMS_NETWORK)) {
+    if (strlen(name) < sizeof(DATAELEMS_NETWORK) ||
+        strchr(name + sizeof(DATAELEMS_NETWORK), '.') == NULL) {
         if (output_params) {
             *output_params = tr_181_t::tr181_set_status_output_prop("Failure");
         }
@@ -231,6 +254,14 @@ bus_error_t em_ctrl_t::cmd_steerwifibh(const char *method_name, const bus_data_p
         return bus_error_invalid_input;
     }
 /* end fix 2 */
+/* start fix 3 */
+    if (!dm_easy_mesh_ctrl_t::is_valid_instance_token(instance, is_num)) {
+        if (output_params) {
+            *output_params = tr_181_t::tr181_set_status_output_prop("Failure");
+        }
+        return bus_error_invalid_input;
+    }
+/* end fix 3 */
     dm_easy_mesh_t *dm = dm_ctrl->get_dm_easy_mesh(instance, is_num);
     if (dm == NULL) {
         em_printfout("Device not found");

@@ -64,7 +64,6 @@ test_case_t suite[] = {
  RJ("rej_no_dot", "Class"),
  /* ---- [spec]: wrong behaviour, no abort (atoi reads the leading digits) ---- */
  {"rej_curop_1abc [spec]", EV("1", "1abc", "Class"), false, false, 2, NULL, false},
- {"rej_radio_1abc [spec]", EV("1abc", "1", "Class"), false, false, 2, NULL, false},
  /* ---- were CRASH cases on the original handler (now rejected, rc 2) ---- */
  RJC("rej_method_short", "X.Class"),
  RJC("rej_path_without_device", N "Class"),
@@ -75,7 +74,12 @@ test_case_t suite[] = {
  RJC("rej_radio_huge", EV("1000000", "1", "Class")),
  RJC("rej_radio_alias", EV("[x]", "1", "Class")),
  RJC("rej_radio_negative", EV("-1", "1", "Class")),
-
+ /* ---- checked radio parse (strtol): trailing text, overflow, empty ---- */
+ RJC("rej_radio_1abc", EV("1abc", "1", "Class")),
+ RJC("rej_radio_trailing_space", EV("1 ", "1", "Class")),
+ RJC("rej_radio_overflow_20_digits", EV("99999999999999999999", "1", "Class")),
+ RJC("rej_radio_wraps_to_1_in_32_bit", EV("4294967297", "1", "Class")),
+ RJC("rej_radio_empty", EV("", "1", "Class")),
  { NULL, NULL, false, false, 0, NULL, false }  /* sentinel */
 };
 

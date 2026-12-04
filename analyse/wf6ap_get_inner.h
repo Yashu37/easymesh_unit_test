@@ -114,7 +114,9 @@ public:
     template <typename T>
     typename std::enable_if<std::is_arithmetic<T>::value, bus_error_t>::type
     raw_data_set(raw_data_t *p, T v) { (void)p; g_nset++; snprintf(g_val, sizeof(g_val), "%lld", (long long)v); return bus_error_success; }
-    bus_error_t wf6ap_get_inner(char *event_name, raw_data_t *p_data, bus_user_data_t *user_data);
+    static bus_error_t wf6ap_get_inner(char *event_name, raw_data_t *p_data, bus_user_data_t *user_data);
+    static bool parse_radio_instance(const char *instance, bool is_num, int *radio_instance);
+    static unsigned int wifi6_role_count(unsigned int num_role);
 };
 class em_ctrl_t {
 public:

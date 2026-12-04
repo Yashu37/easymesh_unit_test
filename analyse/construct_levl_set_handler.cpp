@@ -24,36 +24,32 @@ size_t lsh_name_len, lsh_str_len;
 int lsh_malloc_fail, lsh_push_calls;
 levl_config_t lsh_pushed;
 
-#define P "Device.WiFi.X_RDK_CSI_LEVL."
-#define L250 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-#define STR 3
-#define U32 7
 /* mac check flag: 1 -> pushed clientMac must be AA:BB:CC:DD:EE:01, 2 -> must be all zero */
 lv_lsh_test_case_t levl_set_handler_suite[] = {
     /* name              event_name              type  str                          u32 mf | ret push mac max dur int */
-    { "mac_colon",        P "clientMac",           STR, "AA:BB:CC:DD:EE:01",          0, 0,   0, 1, 1, 0,   0,   0 },
-    { "mac_plain12",      P "clientMac",           STR, "aabbccddee01",               0, 0,   0, 1, 1, 0,   0,   0 },
-    { "mac_empty",        P "clientMac",           STR, "",                           0, 0,   0, 1, 2, 0,   0,   0 },
-    { "mac_wrong_type",   P "clientMac",           U32, NULL,                         5, 0,   2, 0, 0, 0,   0,   0 },
-    { "mac_null_bytes",   P "clientMac",           STR, NULL,                         0, 0,   2, 0, 0, 0,   0,   0 },
-    { "max_ok",           P "maxNumberCSIClients", U32, NULL,                         3, 0,   0, 1, 0, 3,   0,   0 },
-    { "max_over",         P "maxNumberCSIClients", U32, NULL,                         6, 0,   2, 0, 0, 0,   0,   0 },
-    { "max_wrong_type",   P "maxNumberCSIClients", STR, "3",                          0, 0,   2, 0, 0, 0,   0,   0 },
-    { "dur_zero",         P "Duration",            U32, NULL,                         0, 0,   0, 1, 0, 0,2000,   0 },
-    { "dur_set",          P "Duration",            U32, NULL,                      5000, 0,   0, 1, 0, 0,5000,   0 },
-    { "dur_wrong_type",   P "Duration",            STR, "5000",                       0, 0,   2, 0, 0, 0,   0,   0 },
-    { "data_full",        P "clientMacData",       STR, "AA:BB:CC:DD:EE:01;200;1500", 0, 0,   0, 1, 1, 0,1500, 200 },
-    { "data_mac_only",    P "clientMacData",       STR, "AA:BB:CC:DD:EE:01",          0, 0,   0, 1, 1, 0,   0,   0 },
-    { "data_int_low",     P "clientMacData",       STR, "AA:BB:CC:DD:EE:01;50;1500",  0, 0,   2, 0, 0, 0,   0,   0 },
-    { "data_dur_low",     P "clientMacData",       STR, "AA:BB:CC:DD:EE:01;200;500",  0, 0,   2, 0, 0, 0,   0,   0 },
-    { "data_empty",       P "clientMacData",       STR, "",                           0, 0,   0, 1, 2, 0,   0,   0 },
-    { "data_separators",  P "clientMacData",       STR, ";;;",                        0, 0,   0, 1, 2, 0,   0,   0 },
-    { "data_wrong_type",  P "clientMacData",       U32, NULL,                         7, 0,   2, 0, 0, 0,   0,   0 },
-    { "data_null_bytes",  P "clientMacData",       STR, NULL,                         0, 0,   2, 0, 0, 0,   0,   0 },
-    { "unknown_param",    P "somethingElse",       U32, NULL,                         1, 0,   0, 1, 2, 0,   0,   0 },
-    { "param_250",        P L250,                  U32, NULL,                         1, 0,   0, 1, 2, 0,   0,   0 },
-    { "null_name",        NULL,                    U32, NULL,                         0, 0,   2, 0, 0, 0,   0,   0 },
-    { "malloc_fail",      P "Duration",            U32, NULL,                      5000, 1,   1, 0, 0, 0,   0,   0 },
+    { "mac_colon",        LGH_P "clientMac",           LGH_STR, "AA:BB:CC:DD:EE:01",          0, 0,   0, 1, 1, 0,   0,   0 },
+    { "mac_plain12",      LGH_P "clientMac",           LGH_STR, "aabbccddee01",               0, 0,   0, 1, 1, 0,   0,   0 },
+    { "mac_empty",        LGH_P "clientMac",           LGH_STR, "",                           0, 0,   0, 1, 2, 0,   0,   0 },
+    { "mac_wrong_type",   LGH_P "clientMac",           LGH_U32, NULL,                         5, 0,   2, 0, 0, 0,   0,   0 },
+    { "mac_null_bytes",   LGH_P "clientMac",           LGH_STR, NULL,                         0, 0,   2, 0, 0, 0,   0,   0 },
+    { "max_ok",           LGH_P "maxNumberCSIClients", LGH_U32, NULL,                         3, 0,   0, 1, 0, 3,   0,   0 },
+    { "max_over",         LGH_P "maxNumberCSIClients", LGH_U32, NULL,                         6, 0,   2, 0, 0, 0,   0,   0 },
+    { "max_wrong_type",   LGH_P "maxNumberCSIClients", LGH_STR, "3",                          0, 0,   2, 0, 0, 0,   0,   0 },
+    { "dur_zero",         LGH_P "Duration",            LGH_U32, NULL,                         0, 0,   0, 1, 0, 0,2000,   0 },
+    { "dur_set",          LGH_P "Duration",            LGH_U32, NULL,                      5000, 0,   0, 1, 0, 0,5000,   0 },
+    { "dur_wrong_type",   LGH_P "Duration",            LGH_STR, "5000",                       0, 0,   2, 0, 0, 0,   0,   0 },
+    { "data_full",        LGH_P "clientMacData",       LGH_STR, "AA:BB:CC:DD:EE:01;200;1500", 0, 0,   0, 1, 1, 0,1500, 200 },
+    { "data_mac_only",    LGH_P "clientMacData",       LGH_STR, "AA:BB:CC:DD:EE:01",          0, 0,   0, 1, 1, 0,   0,   0 },
+    { "data_int_low",     LGH_P "clientMacData",       LGH_STR, "AA:BB:CC:DD:EE:01;50;1500",  0, 0,   2, 0, 0, 0,   0,   0 },
+    { "data_dur_low",     LGH_P "clientMacData",       LGH_STR, "AA:BB:CC:DD:EE:01;200;500",  0, 0,   2, 0, 0, 0,   0,   0 },
+    { "data_empty",       LGH_P "clientMacData",       LGH_STR, "",                           0, 0,   0, 1, 2, 0,   0,   0 },
+    { "data_separators",  LGH_P "clientMacData",       LGH_STR, ";;;",                        0, 0,   0, 1, 2, 0,   0,   0 },
+    { "data_wrong_type",  LGH_P "clientMacData",       LGH_U32, NULL,                         7, 0,   2, 0, 0, 0,   0,   0 },
+    { "data_null_bytes",  LGH_P "clientMacData",       LGH_STR, NULL,                         0, 0,   2, 0, 0, 0,   0,   0 },
+    { "unknown_param",    LGH_P "somethingElse",       LGH_U32, NULL,                         1, 0,   0, 1, 2, 0,   0,   0 },
+    { "param_250",        LGH_P LGH_L250,                  LGH_U32, NULL,                         1, 0,   0, 1, 2, 0,   0,   0 },
+    { "null_name",        NULL,                    LGH_U32, NULL,                         0, 0,   2, 0, 0, 0,   0,   0 },
+    { "malloc_fail",      LGH_P "Duration",            LGH_U32, NULL,                      5000, 1,   1, 0, 0, 0,   0,   0 },
     { NULL, NULL, 0, NULL, 0, 0, 0, 0, 0, 0, 0, 0 }  /* sentinel */
 };
 

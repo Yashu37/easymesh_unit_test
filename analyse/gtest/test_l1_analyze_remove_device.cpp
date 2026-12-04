@@ -34,17 +34,26 @@
  * removed returns 0.
  */
 
+/* Initialises only the data model (in-memory SQLite). em_ctrl_t::data_model_init() also sets up the
+ * certificate-backed command listener, which needs /nvram/test_cert.crt and /nvram/test_cert.key. */
+class RemoveDeviceTestController : public em_ctrl_t {
+public:
+    int data_model_init(const char *path) override {
+        return get_dm_ctrl()->init(path, this, db_client_type_local);
+    }
+};
+
 class analyze_remove_device_Test : public ::testing::Test {
 protected:
-    em_ctrl_t ctrl;
+    RemoveDeviceTestController ctrl;
     dm_easy_mesh_ctrl_t *dm_ctrl = NULL;
     int next_mac = 0;
 
     void SetUp() override {
         __lsan_disable();
-        ctrl.init("/tmp/test_config.db");
-        ctrl.orch_init();
+        ASSERT_EQ(ctrl.init(":memory:"), 0);
         dm_ctrl = ctrl.get_dm_ctrl();
+        ASSERT_NE(dm_ctrl, nullptr);
         /* HARNESS_SETUP */
     }
     void TearDown() override {
@@ -61,14 +70,18 @@ protected:
     std::vector<std::string> add_devices(int n) {
         std::vector<std::string> macs;
         for (int i = 0; i < n; i++) {
-            em_interface_t intf;
-            memset(&intf, 0, sizeof(intf));
-            snprintf(intf.name, sizeof(intf.name), "eth%d", next_mac);
             unsigned char m[6] = { 0x02, 0x00, 0x00, 0x00, static_cast<unsigned char>((next_mac + 1) >> 8),
                                    static_cast<unsigned char>((next_mac + 1) & 0xff) };
-            memcpy(intf.mac, m, sizeof(m));
             next_mac++;
-            EXPECT_NE(ctrl.create_data_model("Network1", &intf, em_profile_type_1), nullptr);
+            /* agent model through put_device(): em_ctrl_t::create_data_model() creates a controller model,
+             * which writes /nvram/EasymeshCfg.json */
+            dm_device_t device;
+            memcpy(device.m_device_info.intf.mac, m, sizeof(m));
+            snprintf(device.m_device_info.id.net_id, sizeof(device.m_device_info.id.net_id), "Network1");
+            device.m_device_info.profile = em_profile_type_1;
+            std::string key = "Network1@" + mac_str(m) + "@0";     /* <net_id>@<al mac>@<media> */
+            dm_ctrl->put_device(key.c_str(), &device);
+            EXPECT_NE(ctrl.get_data_model("Network1", m), nullptr);
             macs.push_back(mac_str(m));
         }
         return macs;

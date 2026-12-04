@@ -34,7 +34,7 @@ typedef struct { unsigned char before[RCU_GUARD]; em_radio_cap_info_t info; unsi
 typedef enum { dm_orch_type_none = 0, dm_orch_type_db_insert = 1, dm_orch_type_db_update = 2, dm_orch_type_db_delete = 3 } dm_orch_type_t;
 
 class dm_easy_mesh_t { public: static char *macbytes_to_string(mac_address_t mac, char *string); };
-class db_client_t { public: int unused; };
+class db_client_t { public: bool persistent = true; bool is_persistent() { return persistent; } };
 /* the row functions only record what update_db hands them */
 extern char g_key[64]; extern char g_wifi7[4096]; extern unsigned int g_nop; extern int g_calls;
 class dm_radio_cap_list_t {
@@ -43,6 +43,7 @@ public:
     int update_row(db_client_t &db, em_ap_ht_cap_t ht, em_ap_vht_cap_t vht, em_ap_he_cap_t he, char *wifi7, unsigned int nop, char *mac);
     int delete_row(db_client_t &db, char *mac);
     int update_db(db_client_t &db_client, dm_orch_type_t op, void *data);
+    int prepare_db_operation(db_client_t &db_client, dm_orch_type_t &op);
 };
 
 typedef struct {

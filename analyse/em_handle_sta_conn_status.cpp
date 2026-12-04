@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#define LV_OWN_BUS_TYPES   /* this file keeps its own local bus types (see common.h) */
 #include "common.h"
 
 #ifndef RETURN_OK
