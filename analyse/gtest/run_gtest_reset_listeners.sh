@@ -15,6 +15,7 @@ h='''struct ResetListenersTestMgr : public nls::em_mgr_t {
 };
 static void add_em(ResetListenersTestMgr &mgr, const char *, int fd, bool al)
 { nls::em_t *e = new nls::em_t; e->m_fd = fd; e->m_al = al; mgr.owned.push_back(e); mgr.m_em_map->v.push_back(e); }
+static unsigned long *word_after_rset(ResetListenersTestMgr &m) { return (unsigned long *)m.after_rset; }
 static size_t frames_parsed(ResetListenersTestMgr &) { return (size_t)nls::g_calls; }
 static std::vector<unsigned int> frame_lens(ResetListenersTestMgr &) { return nls::g_lens; }'''
 s=re.sub(r'/\* REAL_HELPERS_BEGIN \*/.*?/\* REAL_HELPERS_END \*/',h,s,flags=re.S)
