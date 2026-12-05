@@ -122,6 +122,11 @@ bus_error_t dm_easy_mesh_ctrl_t::radio_get_inner(char *event_name, raw_data_t *p
         return bus_error_invalid_input;
     }
 /* end fix 2 */
+/* start fix 4 */
+    if (name != param) {   /* nothing may remain between the radio instance and the parameter (get_table_instance() truncates long tokens) */
+        return bus_error_invalid_input;
+    }
+/* end fix 4 */
 /* start fix 3 */
     char *end = NULL;
     errno = 0;

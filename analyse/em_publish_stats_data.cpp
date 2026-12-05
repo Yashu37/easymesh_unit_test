@@ -45,6 +45,8 @@ typedef struct {
     struct { struct { void *stats; } collect_stats; } decoded;
     struct { char *raw; } encoded;
 } eps_subdoc_u_t;
+/* common.h already declares webconfig_subdoc_data_t (subset used by the csi/levl harnesses): use a private name for the encode/decode model here */
+#define webconfig_subdoc_data_t eps_webconfig_subdoc_data_t
 typedef struct { eps_subdoc_u_t u; } webconfig_subdoc_data_t;
 typedef struct { int data_type; struct { void *bytes; } raw_data; int raw_data_len; } raw_data_t;
 typedef struct { bus_error_t (*bus_event_publish_fn)(void *handle, char *name, raw_data_t *data); } wifi_bus_desc_t;

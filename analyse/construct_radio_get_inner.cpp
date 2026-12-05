@@ -79,6 +79,11 @@ test_case_t suite[] = {
  RJ("rej_radio_overflow_long", EV("99999999999999999999", "ID")),
  RJ("rej_radio_wraps_to_1_if_32bit", EV("4294967297", "ID")),
  RJ("rej_radio_alias_mac", EV("[02:00:00:00:00:01]", "ID")),
+ /* the helper copies at most 31 characters: 30 zeros then "10000000000" would be read as radio 1 */
+ RJ("rej_radio_token_truncated_to_1", EV("000000000000000000000000000000" "10000000000", "ID")),
+ RJ("rej_radio_token_truncated_to_2", EV("000000000000000000000000000000" "20000000000", "ID")),
+ RJ("rej_radio_token_long_zeros", EV("00000000000000000000000000000000000001", "ID")),
+ OKV("ok_radio_leading_zeros_fit", "0000000000000000000000000000002", "ID", "AgAAAAAC"),   /* 31 characters: fits the helper copy */
  /* ---- Network.ID / Device.1.ID: the helper must not read past a missing '.' ---- */
  RJ("rej_network_id_no_device", N "ID"),
  RJ("rej_device_id_no_radio", N "Device.1.ID"),

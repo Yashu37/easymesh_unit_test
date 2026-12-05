@@ -11,7 +11,7 @@ all: run wireshark
 # so this downgrades it to a warning. No source is changed.
 # -ljansson: the lib/ovsdb harnesses use real jansson json_t results.
 CXXFLAGS = -g -O0 -Wall -fpermissive -fsanitize=address
-LDLIBS   = -ljansson -lcrypto
+LDLIBS   = -ljansson -lcrypto -lcjson
 OBJ = $(SRC:.cpp=.o)
 
 # Incremental build: each .cpp -> .o (recompiled only when it or common.h changes),
