@@ -89,6 +89,9 @@ protected:
         memset(&raw, 0, sizeof(raw));
         bus_error_t rc = em_ctrl_t::get_em_ctrl_instance()->get_dm_ctrl()->bstamld_get_inner(name, &raw, NULL);
         free(name);
+        if (raw.data_type == bus_data_type_string) {
+            free(raw.raw_data.bytes);          /* the MAC address / list value is allocated by raw_data_set() */
+        }
         return rc;
     }
 
@@ -134,6 +137,10 @@ TEST_F(bstamld_get_inner_Test, PrefixFollowedByDotlessTextIsRejected) {
     /* the text after the prefix has no '.', so the helper has nothing to split */
     EXPECT_EQ(call("Device.WiFi.DataElements.Network.MLDMACAddress"), bus_error_invalid_input);
     EXPECT_EQ(call("Device.WiFi.DataElements.Network.x"), bus_error_invalid_input);
+}
+
+TEST_F(bstamld_get_inner_Test, MalformedDeviceAliasIsRejected) {
+    EXPECT_EQ(call("Device.WiFi.DataElements.Network.Device.[broken.bSTAMLD.MLDMACAddress"), bus_error_invalid_input);
 }
 
 TEST_F(bstamld_get_inner_Test, UnknownDeviceIsRejected) {
