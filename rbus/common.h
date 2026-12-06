@@ -100,7 +100,7 @@ struct _rbusValue
 typedef struct {
 	const char          *test_name;
 	int                  type;        /* rbusValueType_t */
-	long long            iv;          /* integer / bool / char / byte payload */
+	long long            iv;          /* integer / bool / char / byte payload; for bytes: 1 = value claims posWrite 0x7FFFFFFF */
 	double               dv;          /* single / double payload */
 	const char          *sv;          /* string payload (NULL = NULL string value) */
 	const unsigned char *bv;          /* bytes payload (NULL = NULL bytes value) */
@@ -115,5 +115,23 @@ typedef struct {
 extern rvts_case_t rvts_suite[];
 extern "C" char *harness_rbusValue_ToString(rbusValue_t v, char *buf, size_t buflen);
 extern "C" void run_all_tests_rvts(void);
+
+/* ---- rbus_log_handler (utils/rbuscli/rbuscli.c) ----
+ * file / message NULL = pass NULL.  min_level = g_logLevel for the case.  last = 1 -> case breaks the original (crash), runs LAST */
+typedef struct {
+	const char *test_name;
+	int         level;
+	const char *file;
+	int         line;
+	int         thread;
+	const char *message;
+	int         min_level;
+	int         last;
+} lg_case_t;
+
+extern lg_case_t rbus_log_handler_suite[];
+extern "C" void rbus_log_handler(rbusLogLevel level, const char *file, int line, int threadId, char *message);
+extern void set_log_level_for_test(int lvl);
+extern "C" void run_all_tests_rbus_log_handler(void);
 
 #endif

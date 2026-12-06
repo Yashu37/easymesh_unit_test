@@ -15,7 +15,10 @@ int main(void)
 //	run_all_tests_hints();
 
 	// src: rbusValue_ToString (rbus src/rbus/rbus_value.c)
-	run_all_tests_rvts();
+//	run_all_tests_rvts();
+
+	// src: rbus_log_handler (rbus utils/rbuscli/rbuscli.c)
+	run_all_tests_rbus_log_handler();
 
 	return 0;
 }

@@ -1,7 +1,7 @@
 CXX = g++
 RBUS = $(HOME)/Desktop/RBUS_Workspace/rbus
 LIBS = $(RBUS)/build/rbus/src
-SRC = main.cpp set_filter_value.cpp construct_set_filter_value.cpp set_filter_value_test.cpp completion.cpp construct_completion.cpp completion_test.cpp hints.cpp construct_hints.cpp hints_test.cpp rbusValue_ToString.cpp construct_rbusValue_ToString.cpp rbusValue_ToString_test.cpp
+SRC = main.cpp set_filter_value.cpp construct_set_filter_value.cpp set_filter_value_test.cpp completion.cpp construct_completion.cpp completion_test.cpp hints.cpp construct_hints.cpp hints_test.cpp rbusValue_ToString.cpp construct_rbusValue_ToString.cpp rbusValue_ToString_test.cpp rbus_log_handler.cpp construct_rbus_log_handler.cpp rbus_log_handler_test.cpp
 OBJ = $(SRC:.cpp=.o)
 CXXFLAGS = -fsanitize=address -g -O0 -fpermissive -I$(RBUS)/include -I$(RBUS)/src/rtmessage
 LDFLAGS = -fsanitize=address -L$(LIBS)/rbus -L$(LIBS)/core -L$(LIBS)/rtmessage -lrbus -lrbuscore -lrtMessage -Wl,-rpath,$(LIBS)/rbus:$(LIBS)/core:$(LIBS)/rtmessage
