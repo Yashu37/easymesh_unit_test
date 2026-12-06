@@ -134,4 +134,23 @@ extern "C" void rbus_log_handler(rbusLogLevel level, const char *file, int line,
 extern void set_log_level_for_test(int lvl);
 extern "C" void run_all_tests_rbus_log_handler(void);
 
+/* ---- execute_discover_component_cmd (utils/rbuscli/rbuscli.c) ----
+ * argc = total argc (argv[0], argv[1] + argc-2 elements); elem = text of every element; open_ok / lib_rc / ncomp script the stubs
+ * last = 1 -> case breaks the original (crash), runs LAST and unforked */
+typedef struct {
+	const char *test_name;
+	int         argc;
+	const char *elem;
+	int         open_ok;
+	int         lib_rc;
+	int         ncomp;
+	int         last;
+} dcc_case_t;
+
+extern dcc_case_t execute_discover_component_cmd_suite[];
+extern "C" void execute_discover_component_cmd(int argc, char *argv[]);
+extern int stub_open_ok, stub_calls, stub_cnt, stub_rc, stub_ncomp;
+extern const char *stub_elems[];
+extern "C" void run_all_tests_execute_discover_component_cmd(void);
+
 #endif

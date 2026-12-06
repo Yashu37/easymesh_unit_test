@@ -18,7 +18,10 @@ int main(void)
 //	run_all_tests_rvts();
 
 	// src: rbus_log_handler (rbus utils/rbuscli/rbuscli.c)
-	run_all_tests_rbus_log_handler();
+//	run_all_tests_rbus_log_handler();
+
+	// src: execute_discover_component_cmd (rbus utils/rbuscli/rbuscli.c)
+	run_all_tests_execute_discover_component_cmd();
 
 	return 0;
 }
