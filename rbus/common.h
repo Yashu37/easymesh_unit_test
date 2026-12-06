@@ -23,4 +23,22 @@ extern sfv_case_t set_filter_value_suite[];
 extern "C" void set_filter_value(const char *arg, rbusValue_t value);
 extern "C" void run_all_tests_set_filter_value(void);
 
+/* ---- completion (utils/rbuscli/rbuscli.c) ----
+ * want = the CORRECT completed line (buf + completion) or NULL when no completion must be offered
+ * last = 1 -> case breaks the original (crash), runs LAST and unforked */
+typedef struct linenoiseCompletions { size_t len; char **cvec; } linenoiseCompletions;
+
+typedef struct {
+	const char *test_name;
+	const char *buf;
+	int         buf_null;
+	const char *want;
+	int         last;
+} cmp_case_t;
+
+extern cmp_case_t completion_suite[];
+extern "C" void completion(const char *buf, linenoiseCompletions *lc);
+extern "C" void cmp_capture(const char *line);   /* runner-owned slot that receives the completion line */
+extern "C" void run_all_tests_completion(void);
+
 #endif
