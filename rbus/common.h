@@ -41,4 +41,21 @@ extern "C" void completion(const char *buf, linenoiseCompletions *lc);
 extern "C" void cmp_capture(const char *line);   /* runner-owned slot that receives the completion line */
 extern "C" void run_all_tests_completion(void);
 
+/* ---- hints (utils/rbuscli/rbuscli.c) ----
+ * want = the CORRECT returned hint text or NULL when there is no hint
+ * last = 1 -> case breaks the original (crash), runs LAST and unforked */
+typedef struct {
+	const char *test_name;
+	const char *buf;
+	int         buf_null;
+	int         color_null;
+	int         bold_null;
+	const char *want;
+	int         last;
+} hnt_case_t;
+
+extern hnt_case_t hints_suite[];
+extern "C" char *hints(const char *buf, int *color, int *bold);
+extern "C" void run_all_tests_hints(void);
+
 #endif

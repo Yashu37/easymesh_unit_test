@@ -9,7 +9,10 @@ int main(void)
 //	run_all_tests_set_filter_value();
 
 	// src: completion (rbus utils/rbuscli/rbuscli.c)
-	run_all_tests_completion();
+//	run_all_tests_completion();
+
+	// src: hints (rbus utils/rbuscli/rbuscli.c)
+	run_all_tests_hints();
 
 	return 0;
 }
