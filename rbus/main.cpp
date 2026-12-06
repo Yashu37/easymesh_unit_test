@@ -12,7 +12,10 @@ int main(void)
 //	run_all_tests_completion();
 
 	// src: hints (rbus utils/rbuscli/rbuscli.c)
-	run_all_tests_hints();
+//	run_all_tests_hints();
+
+	// src: rbusValue_ToString (rbus src/rbus/rbus_value.c)
+	run_all_tests_rvts();
 
 	return 0;
 }

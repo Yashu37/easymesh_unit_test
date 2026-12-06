@@ -58,4 +58,62 @@ extern hnt_case_t hints_suite[];
 extern "C" char *hints(const char *buf, int *color, int *bold);
 extern "C" void run_all_tests_hints(void);
 
+/* ---- rbusValue_ToString (src/rbus/rbus_value.c) ----
+ * struct _rbusValue is copied verbatim from rbus_value.c so the handler copy can read v->type / v->d.bytes->posWrite.
+ * want = the CORRECT result for an unlimited buffer; with a caller buffer of buflen bytes the correct result is want cut to buflen-1
+ * characters + NUL, and NOTHING is written past buflen.   last = 1 -> case breaks the original (crash), runs LAST and unforked */
+/* rtRetainable.h needs C11 <stdatomic.h> (atomic_int), which g++ cannot include; the struct is just { atomic_int refCount; } = one int,
+ * so the same layout is declared here for struct _rbusValue below */
+typedef struct rtRetainable { int refCount; } rtRetainable;
+extern "C" {
+#include <rtMemory.h>
+#include "rtString.h"
+#include "rbus_buffer.h"
+}
+
+struct _rbusValue
+{
+    rtRetainable retainable;
+    union
+    {
+        bool                    b;
+        char                    c;
+        unsigned char           u;
+        int8_t                  i8;
+        uint8_t                 u8;
+        int16_t                 i16;
+        uint16_t                u16;
+        int32_t                 i32;
+        uint32_t                u32;
+        int64_t                 i64;
+        uint64_t                u64;
+        float                   f32;
+        double                  f64;
+        rbusDateTime_t          tv;
+        rbusBuffer_t            bytes;
+        struct  _rbusProperty*  property;
+        struct  _rbusObject*    object;
+    } d;
+    rbusValueType_t type;
+};
+
+typedef struct {
+	const char          *test_name;
+	int                  type;        /* rbusValueType_t */
+	long long            iv;          /* integer / bool / char / byte payload */
+	double               dv;          /* single / double payload */
+	const char          *sv;          /* string payload (NULL = NULL string value) */
+	const unsigned char *bv;          /* bytes payload (NULL = NULL bytes value) */
+	int                  blen;
+	int                  dt[9];       /* datetime: year(tm_year) mon mday hour min sec tzhour tzmin isWest */
+	int                  buf_mode;    /* 0 = buf NULL (library allocates), 1 = runner buffer of buflen bytes */
+	size_t               buflen;
+	const char          *want;        /* NULL = NULL result expected */
+	int                  last;
+} rvts_case_t;
+
+extern rvts_case_t rvts_suite[];
+extern "C" char *harness_rbusValue_ToString(rbusValue_t v, char *buf, size_t buflen);
+extern "C" void run_all_tests_rvts(void);
+
 #endif
