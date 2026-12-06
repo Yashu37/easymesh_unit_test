@@ -8,7 +8,7 @@
  * long (36 and 400 chars) and format-character strings and a NULL arg.
  * Expected (CORRECT behaviour): the guess must apply to the WHOLE argument (the int and float branches already
  * check that, the bool branch must too) and an integer that does not fit int32 must not be stored as a wrapped
- * INT32.  A NULL arg is not a valid input (rbuscli passes argv[4]).  Rows with last = 1 break the original
+ * INT32.  A NULL arg (rbuscli passes argv[4], NULL for `sub <name> <op>`) must be ignored: no crash, value untouched.  Rows with last = 1 break the original
  * (crash): they run LAST.
  */
 #include "common.h"

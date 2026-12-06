@@ -80,6 +80,10 @@ static const char *tname(rbusValueType_t t)
 static int check(const sfv_case_t *t, rbusValue_t value)
 {
 	if (t->value_null) return 1; /* nothing to inspect, reaching here without a crash is the pass */
+	if (t->arg_null) {   /* a NULL arg must be ignored: no crash and the value is left untouched */
+		if (rbusValue_GetType(value) != RBUS_NONE) { snprintf(why, sizeof(why), "value was modified for a NULL arg (type %s)", tname(rbusValue_GetType(value))); return 0; }
+		return 1;
+	}
 	if (strcmp(slab, slab_copy) != 0) { snprintf(why, sizeof(why), "handler modified arg"); return 0; }
 	rbusValueType_t ty = rbusValue_GetType(value);
 	switch (t->want_type) {
