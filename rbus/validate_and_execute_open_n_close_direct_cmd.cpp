@@ -1,7 +1,7 @@
 /*
  * HANDLER: validate_and_execute_open_n_close_direct_cmd
  * Source : rbus utils/rbuscli/rbuscli.c, lines 1095-1158 (develop @ 1cd3abd).
- * The function body below is copied VERBATIM, no fixes.  Only scaffolding added: the file-static runSteps counter (rbuscli.c line 48),
+ * The function body below is copied VERBATIM except the marked FIX 1 block.  Only scaffolding added: the file-static runSteps counter (rbuscli.c line 48),
  * RBUS_CLI_MAX_PARAM (line 43), g_busHandle (line 59), gDirectHandlesHash (line 63), verify_rbus_open() as a stub the runner controls, and the
  * library calls rbus_openDirect / rbus_closeDirect renamed (#define) to stubs that return the result scripted by the runner (the real ones need a
  * running rtrouted).  rtHashMap is the real one from librtMessage.
@@ -63,6 +63,14 @@ void validate_and_execute_open_n_close_direct_cmd(int argc, char *argv[], bool i
 
     runSteps = __LINE__;
     pInputParam[0] = argv[2];
+
+    /* FIX 1 start: a NULL or empty name is rejected before strlen(name) - 1 is used as an index */
+    if(pInputParam[0] == NULL || pInputParam[0][0] == '\0')
+    {
+        printf ("Invalid arguments. Please see the help\r\n");
+        return;
+    }
+    /* FIX 1 end */
 
     if(pInputParam[0][strlen(pInputParam[0])-1] == '.' || strchr(pInputParam[0], '*'))
     {
