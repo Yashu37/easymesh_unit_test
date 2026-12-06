@@ -14,7 +14,7 @@
 #define RBUS_CLI_MAX_PARAM      25
 
 static int runSteps = __LINE__;
-rbusHandle_t g_busHandle = (rbusHandle_t)0x1;
+static rbusHandle_t g_busHandle = (rbusHandle_t)0x1;
 
 /* ---- runner-controlled stubs ---- */
 int  stub_open_ok = 1;                 /* verify_rbus_open() result */

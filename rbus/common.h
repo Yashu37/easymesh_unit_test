@@ -153,4 +153,23 @@ extern int stub_open_ok, stub_calls, stub_cnt, stub_rc, stub_ncomp;
 extern const char *stub_elems[];
 extern "C" void run_all_tests_execute_discover_component_cmd(void);
 
+/* ---- validate_and_execute_open_n_close_direct_cmd (utils/rbuscli/rbuscli.c) ----
+ * name = argv[2] text (NULL = a NULL pointer); open_ok / lib_rc script the stubs; in_hash = the name is already in gDirectHandlesHash
+ * last = 1 -> case breaks the original (crash), runs LAST and unforked */
+typedef struct {
+	const char *test_name;
+	int         argc;
+	const char *name;
+	int         is_open;
+	int         open_ok;
+	int         lib_rc;
+	int         in_hash;
+	int         last;
+} vdc_case_t;
+
+extern vdc_case_t validate_and_execute_open_n_close_direct_cmd_suite[];
+extern "C" void validate_and_execute_open_n_close_direct_cmd(int argc, char *argv[], bool isOpen);
+extern int vdc_open_ok, vdc_open_calls, vdc_close_calls, vdc_open_rc, vdc_close_rc;
+extern "C" void run_all_tests_validate_and_execute_open_n_close_direct_cmd(void);
+
 #endif
