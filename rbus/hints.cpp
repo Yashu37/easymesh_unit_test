@@ -1,7 +1,7 @@
 /*
  * HANDLER: hints
  * Source : rbus utils/rbuscli/rbuscli.c, lines 2738-2937 (develop @ 1cd3abd).
- * The function body below is copied VERBATIM, no fixes.  Only scaffolding added: the file-static runSteps counter
+ * The function body below is copied VERBATIM; the only changes are the marked FIX 1 / FIX 2 blocks (switch #if 1 -> #if 0 to get the original back).  Scaffolding added: the file-static runSteps counter
  * (rbuscli.c line 48) and rt_malloc -> malloc.
  */
 #include <stdio.h>
@@ -17,6 +17,12 @@ extern "C" {
 char *hints(const char *buf, int *color, int *bold) {
 
     int len = 0;
+    /* FIX 1 start: a NULL buf is not handed to strdup / strlen / strcpy */
+#if 1
+    if(buf == NULL)
+        return NULL;
+#endif
+    /* FIX 1 end */
     char* cpy = strdup(buf);
     char* line = NULL;
     char* tok = NULL;
@@ -208,8 +214,17 @@ char *hints(const char *buf, int *color, int *bold) {
 
     if(hint)
     {
+        /* FIX 2 start: a NULL color / bold is skipped instead of written through */
+#if 1
+        if(color)
+            *color = 35;
+        if(bold)
+            *bold = 0;
+#else
         *color = 35;
         *bold = 0;
+#endif
+        /* FIX 2 end */
     }
 
     return hint;
