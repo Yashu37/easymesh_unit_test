@@ -1,7 +1,7 @@
 /*
  * HANDLER: execute_discover_component_cmd
  * Source : rbus utils/rbuscli/rbuscli.c, lines 963-1004 (develop @ 1cd3abd).
- * The function body below is copied VERBATIM, no fixes.  Only scaffolding added: the file-static runSteps counter (rbuscli.c line 48),
+ * The function body below is copied VERBATIM except the marked FIX 1 block.  Only scaffolding added: the file-static runSteps counter (rbuscli.c line 48),
  * RBUS_CLI_MAX_PARAM (line 43), g_busHandle (line 59), verify_rbus_open() as a stub the runner controls, and the library call
  * rbus_discoverComponentName renamed (#define) to a stub that records the element count and the element pointers it was given and
  * returns the result scripted by the runner (the real one needs a running rtrouted).
@@ -63,6 +63,14 @@ void execute_discover_component_cmd(int argc, char* argv[])
 
     if (!verify_rbus_open())
         return;
+
+    /* FIX 1 start: more elements than pElementNames can hold are rejected, not written past the array */
+    if (elementCnt > RBUS_CLI_MAX_PARAM)
+    {
+        printf ("Too many elements: a maximum of %d is allowed\r\n", RBUS_CLI_MAX_PARAM);
+        return;
+    }
+    /* FIX 1 end */
 
     for (index = 0, i = 2; index < elementCnt; index++, i++)
     {
