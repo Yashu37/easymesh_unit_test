@@ -1,7 +1,7 @@
 /*
  * HANDLER: rbusValue_ToString
  * Source : rbus src/rbus/rbus_value.c, lines 225-404 (develop @ 1cd3abd).
- * The function body below is copied VERBATIM, no fixes.  Only scaffolding added: the includes of rbus_value.c, and the function is renamed harness_rbusValue_ToString (#define) so it does not clash with the
+ * The function body below is copied VERBATIM except the marked FIX 1 / FIX 2a / FIX 2b blocks (#if 1 -> #if 0 gives the original back).  Only scaffolding added: the includes of rbus_value.c, and the function is renamed harness_rbusValue_ToString (#define) so it does not clash with the
  * copy exported by librbus.  struct _rbusValue (copied verbatim from rbus_value.c) lives in common.h so the runner can build
  * values with the public API and poison the value's data tail.
  */
@@ -34,6 +34,12 @@ char* rbusValue_ToString(rbusValue_t v, char* buf, size_t buflen)
         return NULL;
     if(v->type == RBUS_NONE)
         return NULL;
+    /* FIX 1 start: a NULL string / NULL bytes value (d.bytes == NULL) is not dereferenced */
+#if 1
+    if((v->type == RBUS_STRING || v->type == RBUS_BYTES) && v->d.bytes == NULL)
+        return NULL;
+#endif
+    /* FIX 1 end */
 
     if (buf)
     {
@@ -47,8 +53,15 @@ char* rbusValue_ToString(rbusValue_t v, char* buf, size_t buflen)
                 n = v->d.bytes->posWrite;
             break;
         case RBUS_BYTES:
+            /* FIX 2a start: the hex text needs 2 * posWrite + 1 bytes, not posWrite + 1 */
+#if 1
+            if(n > (2 * v->d.bytes->posWrite) + 1)
+                n = (2 * v->d.bytes->posWrite) + 1;
+#else
             if(n > v->d.bytes->posWrite + 1)
                 n = v->d.bytes->posWrite + 1;
+#endif
+            /* FIX 2a end */
             break;
         default:
             break;
@@ -121,9 +134,20 @@ char* rbusValue_ToString(rbusValue_t v, char* buf, size_t buflen)
     case RBUS_BYTES:
     {
         int i = 0;
+        /* FIX 2b start: write at most n bytes (n = size of p) including the NUL */
+#if 1
+        if(n > 0)
+        {
+            for (i = 0; i < v->d.bytes->posWrite && (i * 2) < (n - 1); i++)
+                snprintf (&p[i * 2], n - (i * 2), "%02X", v->d.bytes->data[i]);
+            p[((2 * v->d.bytes->posWrite) < (n - 1)) ? (2 * v->d.bytes->posWrite) : (n - 1)] = 0;
+        }
+#else
         for (i = 0; i < v->d.bytes->posWrite; i++)
             sprintf (&p[i * 2], "%02X", v->d.bytes->data[i]);
         p[2 * v->d.bytes->posWrite] = 0;
+#endif
+        /* FIX 2b end */
         break;
     }
     case RBUS_BOOLEAN:
