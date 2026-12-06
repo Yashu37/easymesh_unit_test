@@ -1,7 +1,7 @@
 /*
  * HANDLER: completion (+ its static helper find_completion)
  * Source : rbus utils/rbuscli/rbuscli.c, find_completion lines 2642-2661 and completion lines 2664-2738 (develop @ 1cd3abd).
- * Both function bodies below are copied VERBATIM, no fixes.  Only scaffolding added: the file-static runSteps counter
+ * Both function bodies below are copied VERBATIM; the only change is the marked FIX 1 block (switch #if 1 -> #if 0 to get the original back).  Scaffolding added: the file-static runSteps counter
  * (rbuscli.c line 48), rt_malloc -> malloc, and linenoiseAddCompletion(), which counts the call and hands the completion
  * line to cmp_capture() - a slot owned by the test runner (the real one copies the string into the linenoise list).
  */
@@ -46,6 +46,12 @@ extern "C" {
 
 void completion(const char *buf, linenoiseCompletions *lc) {
     int len = 0;
+    /* FIX 1 start: a NULL buf is not handed to strdup / strlen / strcpy */
+#if 1
+    if(buf == NULL)
+        return;
+#endif
+    /* FIX 1 end */
     char* cpy = strdup(buf);
     char* line = NULL;
     char* tok = NULL;

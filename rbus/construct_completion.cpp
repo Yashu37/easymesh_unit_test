@@ -8,7 +8,7 @@
  * spaces, a 300 character token, a long middle word and a NULL buffer.
  * Expected (CORRECT behaviour): every keyword of the list can be completed; the completion applies to the word being typed, i.e. none when the line
  * ends with a space or already holds more than three words; the completed line is buf + the rest of the keyword (never past len + 32 bytes);
- * a NULL buffer is not a valid input (linenoise never passes it). Rows with last = 1 break the original (crash): they run LAST.
+ * a NULL buffer must be ignored: no crash, no completion. Rows with last = 1 break the original (crash): they run LAST.
  */
 #include "common.h"
 
