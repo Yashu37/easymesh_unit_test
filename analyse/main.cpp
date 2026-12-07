@@ -63,6 +63,11 @@ void run_all_tests_ec_b64key(void);
 void run_all_tests_validation_main(void);
 void run_all_tests_tr181_main(void);
 extern "C" void run_all_tests_memwraptool_event_webconfig_set_data(void);
+extern "C" void run_all_tests_memwraptool_monitor_done_event(void);
+extern "C" void run_all_tests_csi_del_session(void);
+extern "C" void run_all_tests_csi_get_handler(void);
+extern "C" void run_all_tests_csi_get_session(void);
+extern "C" void run_all_tests_csi_set_client_mac(void);
 int main() {
 	/* unbuffered stdout so per-test lines flush before any crash/abort */
 	setvbuf(stdout, NULL, _IONBF, 0);
@@ -657,6 +662,17 @@ run_all_tests_cmd_disassociate();
 	// run_all_tests_tr181_main();
 	// memwraptool_event_webconfig_set_data (OneWifi source/apps/memwraptool/wifi_memwraptool.c). No crash case: cmd[256] is filled by a bounded
 	// snprintf; one wrong-behaviour case (unsigned values printed with %d) stays failing and the handler is left original.
-	run_all_tests_memwraptool_event_webconfig_set_data();
+	// run_all_tests_memwraptool_event_webconfig_set_data();
+	// memwraptool_monitor_done_event (OneWifi source/apps/memwraptool/wifi_memwraptool.c). No crash case: cmd[256] is filled by a bounded
+	// snprintf; wrong-behaviour cases (unsigned values printed with %d) stay failing and the handler is left original.
+	// run_all_tests_memwraptool_monitor_done_event();
+	// csi_del_session (OneWifi source/apps/motion/wifi_motion.c). No crash case: fifo_path[64] is filled by a bounded snprintf.
+	// run_all_tests_csi_del_session();
+	// csi_get_handler (OneWifi source/apps/motion/wifi_motion.c). No crash case: tmp_cli_list[128] holds at most 5 macs (5 * 13 bytes).
+	// run_all_tests_csi_get_handler();
+	// csi_get_session (OneWifi source/apps/motion/wifi_motion.c). Crash cases fixed (fix 1 NULL session queue, fix 2 failed queue_push); the rej_* cases now pass.
+	// run_all_tests_csi_get_session();
+	// csi_set_client_mac (OneWifi source/apps/motion/wifi_motion.c). The short_tokens_* cases run last and UNFORKED: a plain make stops with the report.
+	run_all_tests_csi_set_client_mac();
 	return 0;
 }
