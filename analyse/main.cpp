@@ -62,6 +62,7 @@ void run_all_tests_key_unwrap(void);
 void run_all_tests_ec_b64key(void);
 void run_all_tests_validation_main(void);
 void run_all_tests_tr181_main(void);
+extern "C" void run_all_tests_memwraptool_event_webconfig_set_data(void);
 int main() {
 	/* unbuffered stdout so per-test lines flush before any crash/abort */
 	setvbuf(stdout, NULL, _IONBF, 0);
@@ -492,7 +493,7 @@ int main() {
 
 	// cmd_disassociate (unified-wifi-mesh src/ctrl/dm_easy_mesh_ctrl.cpp). The crash_* cases run last and
 	// UNFORKED: a plain make prints the PASS/FAIL lines and stops with the ASan report (FORK_CRASH=1 forks each).
-//	run_all_tests_cmd_disassociate();
+run_all_tests_cmd_disassociate();
 
 	// curops_get_inner (unified-wifi-mesh src/ctrl/dm_easy_mesh_ctrl.cpp). The crash_* cases run last and
 	// UNFORKED: a plain make prints the PASS/FAIL lines and stops with the ASan report (FORK_CRASH=1 forks each).
@@ -653,6 +654,9 @@ int main() {
 	// run_all_tests_validation_main();
 	// main of unified-wifi-mesh src/network_optimiser/test_tr181.cpp (TR-181 test tool). The crash_* case runs last and
 	// UNFORKED: a plain make stops with the report (FORK_CRASH=1 forks it).
-	run_all_tests_tr181_main();
+	// run_all_tests_tr181_main();
+	// memwraptool_event_webconfig_set_data (OneWifi source/apps/memwraptool/wifi_memwraptool.c). No crash case: cmd[256] is filled by a bounded
+	// snprintf; one wrong-behaviour case (unsigned values printed with %d) stays failing and the handler is left original.
+	run_all_tests_memwraptool_event_webconfig_set_data();
 	return 0;
 }
