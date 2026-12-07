@@ -6,7 +6,7 @@
  * Inputs crossed: name NULL / malformed (no prefix, no parameter, missing or 5-digit index), motion queue missing, session absent from a populated or empty queue, ClientMaclist with a
  * wrong data type / NULL string / empty string / 1 to 5 MACs (colon and plain forms, trailing comma) / unchanged list, a list that pushes the number of distinct clients of the enabled
  * sessions over MAX_NUM_CSI_CLIENTS (5) or not (shared clients, disabled sessions ignored), Enable with a wrong data type / on / off / unchanged and the same distinct-client limit, and
- * (last) ClientMaclist strings of 6, 7 and 10 MACs.
+ * ClientMaclist strings of 6, 7 and 10 MACs (the rej_ml_* cases crashed the original; the unknown_session_* cases failed it).
  * Expected (CORRECT behaviour, independent model in the runner): invalid_input for a NULL name / malformed name / wrong data type / NULL string, general for a missing queue, an unknown
  * session, a list of more than 5 MACs and an over-limit client count; otherwise success, the session in the pushed copy carries the new list / count / enable flag and the push happens
  * only when something changed; the motion queue itself is never modified; nothing is written outside l_client_list[5] / csi_client_list[5] / unique_mac_list[5].
@@ -76,10 +76,10 @@ mcx_case_t mcx_suite[] = {
     { "unknown_session_enable",    NAME_EN(9),                   1, NULL, 1, {SS(1,0,1,1), SS(2,0,1,2), NO}, 0 },
     { "unknown_session_maclist",   NAME_ML(9),                   0, M1 "," M2, 0, {SS(1,0,1,1), SS(2,0,1,2), NO}, 0 },
     { "unknown_session_empty_q",   NAME_EN(1),                   1, NULL, 1, {NO, NO, NO}, 0 },
-    /* inputs that crash the original: run LAST (the 6th MAC is written to l_client_list[5] before the "client list is big" check) */
-    { "ml_six_macs",               NAME_ML(1),                   0, M1 "," M2 "," M3 "," M4 "," M5 "," M6, 0, {SS(1,0,0,1), NO, NO}, 0 },
-    { "ml_seven_macs",             NAME_ML(1),                   0, M1 "," M2 "," M3 "," M4 "," M5 "," M6 "," M1, 0, {SS(1,0,0,1), NO, NO}, 0 },
-    { "ml_ten_macs",               NAME_ML(1),                   0, M1 "," M2 "," M3 "," M4 "," M5 "," M6 "," M1 "," M2 "," M3 "," M4, 0, {SS(1,0,0,1), NO, NO}, 0 },
+    /* inputs that crashed the original (the 6th MAC was written to l_client_list[5] before the "client list is big" check) */
+    { "rej_ml_six_macs",               NAME_ML(1),                   0, M1 "," M2 "," M3 "," M4 "," M5 "," M6, 0, {SS(1,0,0,1), NO, NO}, 0 },
+    { "rej_ml_seven_macs",             NAME_ML(1),                   0, M1 "," M2 "," M3 "," M4 "," M5 "," M6 "," M1, 0, {SS(1,0,0,1), NO, NO}, 0 },
+    { "rej_ml_ten_macs",               NAME_ML(1),                   0, M1 "," M2 "," M3 "," M4 "," M5 "," M6 "," M1 "," M2 "," M3 "," M4, 0, {SS(1,0,0,1), NO, NO}, 0 },
     { NULL, NULL, 0, NULL, 0, {NO, NO, NO}, 0 }
 };
 

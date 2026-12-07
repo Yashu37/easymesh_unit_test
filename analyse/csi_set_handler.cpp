@@ -1,7 +1,7 @@
 /*
  * HANDLER: csi_set_handler
  *
- * csi_set_handler and update_csi_local_queue_from_motion_queue are copied VERBATIM from OneWifi source/apps/motion/wifi_motion.c.  No fixes.  str_to_mac_bytes is copied VERBATIM
+ * csi_set_handler and update_csi_local_queue_from_motion_queue are copied VERBATIM from OneWifi source/apps/motion/wifi_motion.c except the marked fix blocks (start fix N / end fix N).  str_to_mac_bytes is copied VERBATIM
  * from source/utils/wifi_util.c.  Local arrays: parameter[200] <- sscanf "%199s"; unique_mac_list[5] / csi_client_list[5] (MAX_NUM_CSI_CLIENTS) filled by memcpy per client;
  * l_client_list[5] <- str_to_mac_bytes(str, l_client_list[itr]) once per comma-separated token (itr incremented AFTER the write, the "too big" check comes after it).
  * Arrays are internal (auto-guarded by ASan stack redzones).  The RUNNER poisons the caller-owned inputs: the event name buffer and the ClientMaclist string buffer (past their NULs),
@@ -136,7 +136,9 @@ bus_error_t csi_set_handler(char *event_name, raw_data_t *p_data, bus_user_data_
             }
         }
 
-        if (csi_data == NULL) {
+        /* ---------- start fix 1: when no session matched idx the loop ends with csi_data = the last entry it looked at (not NULL), so a set on a missing session modified another session -> also test itr >= qcount (as csi_get_handler does) ---------- */
+        if ((csi_data == NULL) || (itr >= qcount)) {
+        /* ---------- end fix 1 */
             wifi_util_error_print(WIFI_APPS,"%s:%d Could not find entry\n", __func__, __LINE__);
             queue_destroy(local_csi_queue);
             return bus_error_general;
@@ -170,6 +172,14 @@ bus_error_t csi_set_handler(char *event_name, raw_data_t *p_data, bus_user_data_
                 itr = 0;
                 str = strtok_r(str_dup, ",", &cptr);
                 while (str != NULL) {
+                    /* ---------- start fix 2: the 6th token was written to l_client_list[5] (past the 5 entries) before the "client list is big" check below ran -> check the bound before the write ---------- */
+                    if (itr >= MAX_NUM_CSI_CLIENTS) {
+                        wifi_util_error_print(WIFI_APPS,"%s:%d client list is big %d\n", __func__, __LINE__, itr + 1);
+                        free(str_dup);
+                        queue_destroy(local_csi_queue);
+                        return bus_error_general;
+                    }
+                    /* ---------- end fix 2 */
                     str_to_mac_bytes(str, l_client_list[itr]);
                     str = strtok_r(NULL, ",", &cptr);
                     itr++;
