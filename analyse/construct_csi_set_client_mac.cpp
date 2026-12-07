@@ -12,7 +12,7 @@
  * Expected (CORRECT behaviour, independent model in the runner): with no ctrl / app / list / session nothing changes; an old configuration is disabled (CSI stopped for
  * every connected client nobody else monitors) and cleared completely (mac, connected flag AND ap_index = -1 for every old entry); each token (at most
  * MAX_CSI_CLIENTS_PER_SESSION = 50) is stored with its ap index / connected flag (CSI started when the session is enabled and subscribed and a csi app exists) and
- * last_publish_time is set for the stored clients; nothing outside the 50-entry arrays is written.  The 1-character-token cases (51+ tokens) overran the original.
+ * last_publish_time is set for the stored clients; nothing outside the 50-entry arrays is written.  The clamp_* cases (51+ one-character tokens) overran the original; the stale ap_index cases (old configuration of 2+ clients replaced by a shorter list) failed it.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -77,12 +77,12 @@ mcm_case_t mcm_suite[] = {
     { "ctrl_null",                 L1,                         0,0,0,5, {SS(1,1,2,1,1), NO}, 1,0,0,0 },
     { "app_null",                  L1,                         0,0,0,5, {SS(1,1,2,1,1), NO}, 0,1,0,0 },
     { "list_null",                 NULL,                       0,0,1,5, {SS(1,1,2,1,1), NO}, 0,0,0,0 },
-    /* inputs that crash the original: run LAST (one-character tokens: more than 50 index csi->mac_list[] / ap_index[] / mac_is_connected[] / last_publish_time[] past 50) */
-    { "short_tokens_51",           NULL,                      51,1,0,5, {SS(1,1,0,0,1), NO}, 0,0,0,0 },
-    { "short_tokens_60",           NULL,                      60,1,0,5, {SS(1,1,0,0,1), NO}, 0,0,0,0 },
-    { "short_tokens_100",          NULL,                     100,1,0,5, {SS(1,1,0,0,1), NO}, 0,0,0,0 },
-    { "short_tokens_200",          NULL,                     200,1,0,5, {SS(1,1,0,0,1), NO}, 0,0,0,0 },
-    { "short_tokens_325",          NULL,                     325,1,0,5, {SS(1,1,0,0,1), NO}, 0,0,0,0 },
+    /* inputs that crashed the original (one-character tokens: more than 50 indexed csi->mac_list[] / ap_index[] / mac_is_connected[] / last_publish_time[] past 50) */
+    { "clamp_short_tokens_51",           NULL,                      51,1,0,5, {SS(1,1,0,0,1), NO}, 0,0,0,0 },
+    { "clamp_short_tokens_60",           NULL,                      60,1,0,5, {SS(1,1,0,0,1), NO}, 0,0,0,0 },
+    { "clamp_short_tokens_100",          NULL,                     100,1,0,5, {SS(1,1,0,0,1), NO}, 0,0,0,0 },
+    { "clamp_short_tokens_200",          NULL,                     200,1,0,5, {SS(1,1,0,0,1), NO}, 0,0,0,0 },
+    { "clamp_short_tokens_325",          NULL,                     325,1,0,5, {SS(1,1,0,0,1), NO}, 0,0,0,0 },
     { NULL, NULL, 0, 0, 0, 0, {NO, NO}, 0, 0, 0, 0 }
 };
 

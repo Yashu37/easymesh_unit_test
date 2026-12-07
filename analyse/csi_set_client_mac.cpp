@@ -1,7 +1,7 @@
 /*
  * HANDLER: csi_set_client_mac
  *
- * csi_set_client_mac is copied VERBATIM from OneWifi source/apps/motion/wifi_motion.c.  No fixes.  Callees copied VERBATIM as well: csi_get_session (original,
+ * csi_set_client_mac is copied VERBATIM from OneWifi source/apps/motion/wifi_motion.c except the marked fix blocks (start fix N / end fix N).  Callees copied VERBATIM as well: csi_get_session (original,
  * lookup path only), csi_disable_client, get_csi_session_queue (wifi_motion.c) and str_to_mac_bytes (source/utils/wifi_util.c).
  * Local arrays: mac_list[650] <- snprintf(mac_list, MAX_CSI_CLIENTMACLIST_STR, "%s", r_mac_list) (bounded), then tokenised in place by strtok_r; the tokens fill
  * csi->mac_list[mac_ctr] / ap_index[mac_ctr] / mac_is_connected[mac_ctr] (arrays of MAX_CSI_CLIENTS_PER_SESSION = 50) with mac_ctr counting tokens; csi->last_publish_time[i]
@@ -260,7 +260,9 @@ void csi_set_client_mac(char *r_mac_list, int csi_session_number)
         csi_disable_client(csi);
         for(i = 0; i<csi->no_of_mac; i++) {
             csi->mac_is_connected[i] = FALSE;
-            csi->ap_index[mac_ctr] = -1;
+            /* ---------- start fix 1: the reset loop cleared ap_index[mac_ctr] (always entry 0, mac_ctr is still 0 here) instead of ap_index[i], so the old AP numbers of entries 1.. stayed ---------- */
+            csi->ap_index[i] = -1;
+            /* ---------- end fix 1 */
             memset(&csi->mac_list[i], 0, sizeof(mac_addr_t));
         }
         csi->no_of_mac = 0;
@@ -272,6 +274,12 @@ void csi_set_client_mac(char *r_mac_list, int csi_session_number)
         gettimeofday(&t_now, NULL);
         while ((mac_tok = strtok_r(rest, ",", &rest))) {
 
+            /* ---------- start fix 2: more than MAX_CSI_CLIENTS_PER_SESSION tokens indexed csi->mac_list[] / ap_index[] / mac_is_connected[] / last_publish_time[] past their 50 entries (no_of_mac grew past 50 too) -> stop at the array size ---------- */
+            if (mac_ctr >= MAX_CSI_CLIENTS_PER_SESSION) {
+                wifi_util_error_print(WIFI_APPS, "%s:%d: more than %d clients, ignoring the rest\n", __func__, __LINE__, MAX_CSI_CLIENTS_PER_SESSION);
+                break;
+            }
+            /* ---------- end fix 2 */
             wifi_util_dbg_print(WIFI_APPS, "%s: Mac %s\n",__func__, mac_tok);
             str_to_mac_bytes(mac_tok,(unsigned char*)&csi->mac_list[mac_ctr]);
             csi->no_of_mac++;
