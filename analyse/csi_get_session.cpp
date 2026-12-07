@@ -48,7 +48,9 @@ static int mcs_mkfifo(const char *p, mode_t m)
 }
 #define malloc  mcs_malloc
 #define free    mcs_free
+static int mcs_unlink(const char *p) { mcs_unlinks++; snprintf(mcs_unlink_path, sizeof(mcs_unlink_path), "%.63s", p); return 0; }
 #define mkfifo  mcs_mkfifo
+#define unlink  mcs_unlink
 
 static int mcs_snprintf(char *out, size_t sz, const char *fmt, ...)
 {
@@ -62,7 +64,7 @@ static int mcs_snprintf(char *out, size_t sz, const char *fmt, ...)
 #define snprintf(o, n, ...) mcs_snprintf((o), (n), __VA_ARGS__)
 
 /* --- copied verbatim from source/apps/motion/wifi_motion.c --- */
-queue_t *get_csi_session_queue()
+static queue_t *get_csi_session_queue()   /* "static" added so the verbatim copies in the csi_* harnesses link together */
 {
     wifi_app_t *wifi_app =  NULL;
     wifi_apps_mgr_t *apps_mgr;
@@ -131,7 +133,10 @@ static csi_session_t* csi_get_session(bool create, int csi_session_number) {
 
     //Create FIFO fr the session.
     snprintf(fifo_path, sizeof(fifo_path), "/tmp/csi_motion_pipe%d", csi_session_number);
-    if ((mkfifo(fifo_path, 0777) != 0) && (errno != EEXIST)) {
+    /* ---------- start fix 3: remember whether this call created the fifo (a pre-existing one accepted via EEXIST must survive a rollback) ---------- */
+    int mkfifo_rc = mkfifo(fifo_path, 0777);
+    if ((mkfifo_rc != 0) && (errno != EEXIST)) {
+    /* ---------- end fix 3 */
         wifi_util_error_print(WIFI_APPS, "%s:%d Unable to create FIFO path\n", __func__, __LINE__);
         free(csi);
         return NULL;
@@ -140,6 +145,11 @@ static csi_session_t* csi_get_session(bool create, int csi_session_number) {
     /* ---------- start fix 2: a failed queue_push() left the session allocated and returned but not on the queue (leak, later lookups never find it) -> free it and fail ---------- */
     if (queue_push(csi_queue, csi) != 0) {
         wifi_util_error_print(WIFI_APPS, "%s:%d Unable to queue session %d\n", __func__, __LINE__, csi_session_number);
+        /* ---------- start fix 3 */
+        if (mkfifo_rc == 0) {
+            unlink(fifo_path);
+        }
+        /* ---------- end fix 3 */
         free(csi);
         return NULL;
     }

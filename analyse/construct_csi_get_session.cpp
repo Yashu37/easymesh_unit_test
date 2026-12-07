@@ -22,7 +22,8 @@ alignas(16) char mcs_app_buf[sizeof(wifi_app_t) + MCS_PAD];
 queue_t mcs_queue;
 csi_session_t *mcs_pre[MCS_MAXS];
 int  mcs_queue_null, mcs_malloc_fail, mcs_mkfifo_mode, mcs_push_fail;
-int  mcs_mallocs, mcs_frees, mcs_mkfifos, mcs_mkfifo_mode_arg, mcs_pushes;
+int  mcs_mallocs, mcs_frees, mcs_mkfifos, mcs_mkfifo_mode_arg, mcs_pushes, mcs_unlinks;
+char mcs_unlink_path[MCS_SLOT_SZ];
 char mcs_mkfifo_path[MCS_SLOT_SZ];
 void *mcs_last_malloc;
 
@@ -46,6 +47,7 @@ mcs_case_t mcs_suite[] = {
     { "create_mkfifo_fails",        1, 3, {5, U, U},  0, 0, 2, 0 },
     { "create_malloc_fails",        1, 3, {5, U, U},  0, 1, 0, 0 },
     { "create_push_fails",          1, 3, {5, U, U},  0, 0, 0, 1 },
+    { "create_push_fails_fifo_exists", 1, 3, {5, U, U}, 0, 0, 1, 1 },
     { "create_number_zero",         1, 0, {U, U, U},  0, 0, 0, 0 },
     { "create_number_minus_1",      1, -1, {U, U, U}, 0, 0, 0, 0 },
     { "create_number_int_max",      1, INT_MAX, {U, U, U}, 0, 0, 0, 0 },
@@ -80,6 +82,6 @@ void construct_csi_get_session_input(const mcs_case_t *tc)
         mcs_pre[i] = c;
         mcs_queue.items[mcs_queue.n++] = c;
     }
-    mcs_mallocs = mcs_frees = mcs_mkfifos = mcs_pushes = 0; mcs_mkfifo_mode_arg = -1; mcs_last_malloc = NULL;
+    mcs_mallocs = mcs_frees = mcs_mkfifos = mcs_pushes = mcs_unlinks = 0; memset(mcs_unlink_path, 0, sizeof(mcs_unlink_path)); mcs_mkfifo_mode_arg = -1; mcs_last_malloc = NULL;
     memset(mcs_mkfifo_path, 0, sizeof(mcs_mkfifo_path));
 }

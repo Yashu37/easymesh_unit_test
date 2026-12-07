@@ -54,6 +54,10 @@ static int check(const mcs_case_t *tc, csi_session_t *r, int qn_before)
     }
     if (tc->push_fail) {
         if (r != NULL || mcs_frees != 1 || mcs_queue.n != qn_before) { printf("    push failure: returned %p, frees %d (leaked session), queue %d\n", (void *)r, mcs_frees, mcs_queue.n); ok = 0; }
+        /* a fifo made by this call is removed again; one that already existed (EEXIST) is left alone */
+        if (tc->mkfifo_mode == 0) {
+            if (mcs_unlinks != 1 || strcmp(mcs_unlink_path, epath) != 0) { printf("    push failure: unlink %d times, path \"%s\", expected once, \"%s\" (the new fifo leaks in /tmp)\n", mcs_unlinks, mcs_unlink_path, epath); ok = 0; }
+        } else if (mcs_unlinks != 0) { printf("    push failure: pre-existing fifo unlinked (%d)\n", mcs_unlinks); ok = 0; }
         return ok;
     }
     if (r == NULL) { printf("    returned NULL, expected a new session\n"); return 0; }
