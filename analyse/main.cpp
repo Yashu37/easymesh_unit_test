@@ -68,6 +68,7 @@ extern "C" void run_all_tests_csi_del_session(void);
 extern "C" void run_all_tests_csi_get_handler(void);
 extern "C" void run_all_tests_csi_get_session(void);
 extern "C" void run_all_tests_csi_set_client_mac(void);
+extern "C" void run_all_tests_csi_set_handler(void);
 int main() {
 	/* unbuffered stdout so per-test lines flush before any crash/abort */
 	setvbuf(stdout, NULL, _IONBF, 0);
@@ -673,6 +674,8 @@ run_all_tests_cmd_disassociate();
 	// csi_get_session (OneWifi source/apps/motion/wifi_motion.c). Crash cases fixed (fix 1 NULL session queue, fix 2 failed queue_push); the rej_* cases now pass.
 	// run_all_tests_csi_get_session();
 	// csi_set_client_mac (OneWifi source/apps/motion/wifi_motion.c). The short_tokens_* cases run last and UNFORKED: a plain make stops with the report.
-	run_all_tests_csi_set_client_mac();
+	// run_all_tests_csi_set_client_mac();
+	// csi_set_handler (OneWifi source/apps/motion/wifi_motion.c). The ml_*_macs cases run last and UNFORKED: a plain make stops with the report.
+	run_all_tests_csi_set_handler();
 	return 0;
 }
