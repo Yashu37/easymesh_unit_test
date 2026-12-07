@@ -172,4 +172,26 @@ extern "C" void validate_and_execute_open_n_close_direct_cmd(int argc, char *arg
 extern int vdc_open_ok, vdc_open_calls, vdc_close_calls, vdc_open_rc, vdc_close_rc;
 extern "C" void run_all_tests_validate_and_execute_open_n_close_direct_cmd(void);
 
+/* ---- validate_and_execute_get_cmd (utils/rbuscli/rbuscli.c) ----
+ * argc = total argc (argv[0], argv[1] = cmd, then argc-2 names, all with the text elem; elem NULL = NULL argv[2])
+ * open_ok / get_rc / getext_rc / nvals script the stubs; last = 1 -> case breaks the original (crash), runs LAST and unforked */
+typedef struct {
+	const char *test_name;
+	int         argc;
+	const char *cmd;
+	const char *elem;
+	int         open_ok;
+	int         get_rc;
+	int         getext_rc;
+	int         nvals;
+	int         last;
+} vgc_case_t;
+
+extern vgc_case_t validate_and_execute_get_cmd_suite[];
+extern "C" void validate_and_execute_get_cmd(int argc, char *argv[]);
+extern int vgc_open_ok, vgc_get_calls, vgc_getext_calls, vgc_get_rc, vgc_getext_rc, vgc_getext_nvals, vgc_getext_cnt;
+extern const char *vgc_get_name;
+extern const char *vgc_getext_names[];
+extern "C" void run_all_tests_validate_and_execute_get_cmd(void);
+
 #endif
