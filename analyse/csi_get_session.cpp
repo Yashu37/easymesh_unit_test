@@ -2,7 +2,7 @@
  * HANDLER: csi_get_session
  *
  * csi_get_session and get_csi_session_queue are copied VERBATIM from OneWifi source/apps/motion/wifi_motion.c (only "static" is kept on csi_get_session; mcs_call()
- * exposes it).  No fixes.  Local array: fifo_path[64] <- snprintf(fifo_path, sizeof(fifo_path), "/tmp/csi_motion_pipe%d", n) (at most 32 characters, bounded).
+ * exposes it) except the marked fix blocks (start fix N / end fix N).  Local array: fifo_path[64] <- snprintf(fifo_path, sizeof(fifo_path), "/tmp/csi_motion_pipe%d", n) (at most 32 characters, bounded).
  * Redirect: snprintf() -> mcs_snprintf(): real vsnprintf into a runner slot of the SAME size (64), copied back; the RUNNER poisons the slot past 64 and the ctrl /
  * app stand-ins.  Scaffolding: queue_count / queue_peek / queue_push (same semantics as source/utils/collection.c), get_wifictrl_obj, get_app_by_inst, malloc /
  * free / mkfifo recorders, print macros.
@@ -110,6 +110,13 @@ static csi_session_t* csi_get_session(bool create, int csi_session_number) {
     }
 
 
+    /* ---------- start fix 1: no session queue (ctrl / app / queue pointer missing) -> the session could never be queued; return before allocating it and creating the fifo, queue_push() dereferences the queue ---------- */
+    if (csi_queue == NULL) {
+        wifi_util_error_print(WIFI_APPS, "%s:%d NULL session queue, unable to create session %d\n", __func__, __LINE__, csi_session_number);
+        return NULL;
+    }
+    /* ---------- end fix 1 */
+
     csi = (csi_session_t *) malloc(sizeof(csi_session_t));
     if (csi == NULL) {
         return NULL;
@@ -130,7 +137,13 @@ static csi_session_t* csi_get_session(bool create, int csi_session_number) {
         return NULL;
     }
 
-    queue_push(csi_queue, csi);
+    /* ---------- start fix 2: a failed queue_push() left the session allocated and returned but not on the queue (leak, later lookups never find it) -> free it and fail ---------- */
+    if (queue_push(csi_queue, csi) != 0) {
+        wifi_util_error_print(WIFI_APPS, "%s:%d Unable to queue session %d\n", __func__, __LINE__, csi_session_number);
+        free(csi);
+        return NULL;
+    }
+    /* ---------- end fix 2 */
     return csi;
 }
 

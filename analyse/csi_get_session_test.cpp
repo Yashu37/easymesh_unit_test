@@ -36,6 +36,10 @@ static int check(const mcs_case_t *tc, csi_session_t *r, int qn_before)
         if (mcs_mallocs || mcs_frees || mcs_mkfifos || mcs_pushes) { printf("    side effects: malloc %d free %d mkfifo %d push %d\n", mcs_mallocs, mcs_frees, mcs_mkfifos, mcs_pushes); ok = 0; }
         return ok;
     }
+    if (!have_queue) {
+        if (r != NULL || mcs_mallocs || mcs_mkfifos || mcs_pushes) { printf("    no queue: returned %p, malloc %d mkfifo %d push %d, expected NULL and nothing allocated\n", (void *)r, mcs_mallocs, mcs_mkfifos, mcs_pushes); ok = 0; }
+        return ok;
+    }
     if (tc->malloc_fail) {
         if (r != NULL || mcs_mkfifos) { printf("    malloc failure: returned %p, mkfifo calls %d\n", (void *)r, mcs_mkfifos); ok = 0; }
         return ok;

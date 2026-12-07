@@ -5,10 +5,10 @@
  * number set.  mkfifo and malloc are recorders: mkfifo can succeed, fail with EEXIST (accepted) or fail with EACCES (rejected); malloc and queue_push can fail.
  * Inputs crossed: create FALSE / TRUE, session already queued as first / middle / last entry or absent, empty queue, NULL queue entries, ctrl / app / queue
  * pointer missing (get_csi_session_queue() NULL), malloc failing, mkfifo ok / EEXIST / EACCES, queue_push failing, session numbers 0, -1, INT_MAX, INT_MIN
- * (the fifo path must stay inside fifo_path[64]).  Cases that crash the original run LAST and UNFORKED (a plain make stops with the ASan report).
+ * (the fifo path must stay inside fifo_path[64]).  The rej_* cases (create with no session queue) crashed the original (queue_push dereferenced the NULL queue).
  * Expected (CORRECT behaviour): an existing session is returned untouched with no side effects; create FALSE returns NULL; creating allocates one zeroed
  * session (interval MIN_CSI_INTERVAL, number set, disabled, unsubscribed, fd -1), makes "/tmp/csi_motion_pipe<n>" with mode 0777 (EEXIST accepted), pushes it
- * on the queue and returns it; every failure (malloc, mkfifo other than EEXIST, push, no queue) returns NULL without leaking the session or crashing.
+ * on the queue and returns it; every failure (malloc, mkfifo other than EEXIST, push, no queue) returns NULL without leaking the session or crashing; with no queue nothing is allocated and no fifo is made.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -55,10 +55,10 @@ mcs_case_t mcs_suite[] = {
     { "app_null_no_create",         0, 5, {5, U, U},  2, 0, 0, 0 },
     { "queue_ptr_null_no_create",   0, 5, {5, U, U},  3, 0, 0, 0 },
     { "queue_ptr_null_create_malloc_fails", 1, 5, {U, U, U}, 3, 1, 0, 0 },
-    /* inputs that crash the original: run LAST (queue_push dereferences the NULL queue) */
-    { "ctrl_null_create",           1, 5, {U, U, U},  1, 0, 0, 0 },
-    { "app_null_create",            1, 5, {U, U, U},  2, 0, 0, 0 },
-    { "queue_ptr_null_create",      1, 5, {U, U, U},  3, 0, 0, 0 },
+    /* inputs that crashed the original (queue_push dereferenced the NULL queue) */
+    { "rej_ctrl_null_create",       1, 5, {U, U, U},  1, 0, 0, 0 },
+    { "rej_app_null_create",        1, 5, {U, U, U},  2, 0, 0, 0 },
+    { "rej_queue_ptr_null_create",  1, 5, {U, U, U},  3, 0, 0, 0 },
     { NULL, 0, 0, {0, 0, 0}, 0, 0, 0, 0 }
 };
 
