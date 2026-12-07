@@ -1,7 +1,7 @@
 /*
  * HANDLER: validate_and_execute_get_cmd
  * Source : rbus utils/rbuscli/rbuscli.c, lines 1160-1245 (develop @ 1cd3abd).
- * The function body below is copied VERBATIM, no fixes.  Only scaffolding added: the file-static runSteps counter (rbuscli.c line 48),
+ * The function body below is copied VERBATIM except the marked FIX 1 / FIX 2 blocks.  Only scaffolding added: the file-static runSteps counter (rbuscli.c line 48),
  * RBUS_CLI_MAX_PARAM (line 43), g_busHandle (line 59), g_isDebug + RBUSCLI_LOG (lines 51, the runner sets g_isDebug so the messages show),
  * getDataType_toString as a stub, verify_rbus_open() as a stub the runner controls, and the library calls rbus_get / rbus_getExt renamed
  * (#define) to stubs that record what they were given and return what the runner scripted (the real ones need a running rtrouted).
@@ -99,11 +99,25 @@ void validate_and_execute_get_cmd (int argc, char *argv[])
         return;
 
     runSteps = __LINE__;
+    /* FIX 1 start: more names than pInputParam can hold are rejected, not written past the array */
+    if (numOfInputParams > RBUS_CLI_MAX_PARAM)
+    {
+        printf ("Too many names: a maximum of %d is allowed\r\n", RBUS_CLI_MAX_PARAM);
+        return;
+    }
+    /* FIX 1 end */
     for (index = 0, i = 2; index < numOfInputParams; index++, i++)
         pInputParam[index] = argv[i];
 
     if(numOfInputParams == 1)
     {
+        /* FIX 2 start: a NULL or empty name is rejected before strlen(name) - 1 is used as an index */
+        if(pInputParam[0] == NULL || pInputParam[0][0] == '\0')
+        {
+            RBUSCLI_LOG ("Invalid arguments. Please see the help\r\n");
+            return;
+        }
+        /* FIX 2 end */
         if(pInputParam[0][strlen(pInputParam[0])-1] == '.' || strchr(pInputParam[0], '*'))
 	{
 	    isWildCard = true;
