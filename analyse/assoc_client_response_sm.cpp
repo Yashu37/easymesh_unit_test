@@ -1,7 +1,7 @@
 /*
  * HANDLER: assoc_client_response (source/apps/sm/wifi_sm.c copy; the source/apps/em/wifi_em.c copy has its own harness in assoc_client_response.cpp)
  *
- * assoc_client_response is copied VERBATIM from OneWifi source/apps/sm/wifi_sm.c (no fixes; made static here only to avoid the link clash with the em copy); convert_vap_index_to_name, convert_vap_name_to_array_index, get_vap_index_property and
+ * assoc_client_response is copied VERBATIM from OneWifi source/apps/sm/wifi_sm.c (fixes 1-4 below; made static here only to avoid the link clash with the em copy); convert_vap_index_to_name, convert_vap_name_to_array_index, get_vap_index_property and
  * get_vap_name_property are copied VERBATIM from source/utils/wifi_util.c (made static).  The global client_assoc_stats is made static here (the runner reaches it through mas_stats_slot()).
  * Local array: vap_name[32], filled by convert_vap_index_to_name with strcpy(vap_name, prop->vap_name) where the interface map keeps wifi_vap_name_t (char[64]).  It is an auto array (ASan
  * stack redzones).  The destination client_assoc_stats is a heap block of exactly MAX_NUM_RADIOS * sizeof(client_assoc_stats_t) (redzone at the end), the stat buffer a heap block of exactly
@@ -130,10 +130,28 @@ static int assoc_client_response(wifi_provider_response_t *provider_response)
     unsigned int radio_index = 0;
     unsigned int vap_index = 0;
     int vap_array_index = 0;
+    /* ---------- start fix 1: NULL response / wifi manager / stats table ---------- */
+    if (provider_response == NULL) {
+        return RETURN_ERR;
+    }
+    /* ---------- end fix 1 */
     radio_index = provider_response->args.radio_index;
     vap_index = provider_response->args.vap_index;
     wifi_mgr_t *wifi_mgr = get_wifimgr_obj();
-    char vap_name[32];
+    /* ---------- start fix 2: vap_name holds a wifi_vap_name_t (64 bytes), 32 overflowed ---------- */
+    char vap_name[64];
+    /* ---------- end fix 2 */
+    /* ---------- start fix 1b ---------- */
+    if (wifi_mgr == NULL || client_assoc_stats == NULL) {
+        return RETURN_ERR;
+    }
+    /* ---------- end fix 1b */
+    /* ---------- start fix 3: radio_index, vap_index (1 << vap_index), station count and stat pointer ---------- */
+    if (radio_index >= MAX_NUM_RADIOS || vap_index >= 32 || provider_response->stat_array_size > BSS_MAX_NUM_STATIONS ||
+        (provider_response->stat_array_size > 0 && provider_response->stat_pointer == NULL)) {
+        return RETURN_ERR;
+    }
+    /* ---------- end fix 3 */
 
     if (convert_vap_index_to_name(&wifi_mgr->hal_cap.wifi_prop, vap_index, vap_name) != RETURN_OK) {
         wifi_util_error_print(WIFI_SM,"%s:%d: convert_vap_index_to_name failed for vap_index : %d\r\n",__func__, __LINE__, vap_index);
@@ -146,6 +164,11 @@ static int assoc_client_response(wifi_provider_response_t *provider_response)
         return RETURN_ERR;
     }
 
+    /* ---------- start fix 4: vap array index beyond MAX_NUM_VAP_PER_RADIO ---------- */
+    if (vap_array_index >= MAX_NUM_VAP_PER_RADIO) {
+        return RETURN_ERR;
+    }
+    /* ---------- end fix 4 */
     memset(client_assoc_stats[radio_index].client_assoc_data[vap_array_index].assoc_stats, 0, sizeof(client_assoc_stats[radio_index].client_assoc_data[vap_array_index].assoc_stats));
     memcpy(client_assoc_stats[radio_index].client_assoc_data[vap_array_index].assoc_stats, provider_response->stat_pointer, (sizeof(sta_data_t)*provider_response->stat_array_size));
     client_assoc_stats[radio_index].client_assoc_data[vap_array_index].stat_array_size = provider_response->stat_array_size;
