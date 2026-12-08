@@ -75,6 +75,7 @@ extern "C" void run_all_tests_motion_init(void);
 extern "C" void run_all_tests_pipeSignalHandler(void);
 extern "C" void run_all_tests_process_csi_data(void);
 extern "C" void run_all_tests_webconfig_hal_csi_apply(void);
+extern "C" void run_all_tests_off_chan_scan_init(void);
 int main() {
 	/* unbuffered stdout so per-test lines flush before any crash/abort */
 	setvbuf(stdout, NULL, _IONBF, 0);
@@ -694,6 +695,8 @@ run_all_tests_cmd_disassociate();
 	// process_csi_data (OneWifi source/apps/motion/wifi_motion.c). The dev_data_null case runs last and UNFORKED: a plain make stops with the report.
 	// run_all_tests_process_csi_data();
 	// webconfig_hal_csi_apply (OneWifi source/apps/motion/wifi_motion.c). The count_* / malloc / data_null cases run last and UNFORKED: a plain make stops with the report.
-	run_all_tests_webconfig_hal_csi_apply();
+	// run_all_tests_webconfig_hal_csi_apply();
+	// off_chan_scan_init (OneWifi source/apps/ocs/wifi_ocs.c). The ctrl_null / mgr_null / radio_index / country_code cases run last and UNFORKED: a plain make stops with the report.
+	run_all_tests_off_chan_scan_init();
 	return 0;
 }
