@@ -58,13 +58,13 @@ mwa_case_t mwa_suite[] = {
     { "limit_ignores_disabled",      0,0,0,0, {NO,NO,NO,NO}, {S(1,0,5,1),S(2,1,5,2),NO,NO}, -1,-1 },
     { "count_five_disabled",         0,0,0,0, {NO,NO,NO,NO}, {S(1,0,5,1),NO,NO,NO}, -1,-1 },
     { "count_five_enabled",          0,0,0,0, {NO,NO,NO,NO}, {S(1,1,5,1),NO,NO,NO}, -1,-1 },
-    /* inputs that crash the original: run LAST */
-    { "count_6_enabled",             0,0,0,0, {NO,NO,NO,NO}, {S(1,1,6,1),NO,NO,NO}, -1,-1 },
-    { "count_6_disabled",            0,0,0,0, {NO,NO,NO,NO}, {S(1,0,6,1),NO,NO,NO}, -1,-1 },
-    { "count_7_disabled",            0,0,0,0, {NO,NO,NO,NO}, {S(1,0,7,1),NO,NO,NO}, -1,-1 },
-    { "count_20_disabled",           0,0,0,0, {NO,NO,NO,NO}, {S(1,0,20,1),NO,NO,NO}, -1,-1 },
-    { "malloc_session_copy_fails",   0,0,0,2, {NO,NO,NO,NO}, {S(1,1,2,1),NO,NO,NO}, -1,-1 },
-    { "data_null",                   1,0,0,0, {S(1,1,2,1),NO,NO,NO}, {S(1,1,2,1),NO,NO,NO}, -1,-1 },
+    /* inputs that crashed the original */
+    { "rej_count_6_enabled",             0,0,0,0, {NO,NO,NO,NO}, {S(1,1,6,1),NO,NO,NO}, -1,-1 },
+    { "rej_count_6_disabled",            0,0,0,0, {NO,NO,NO,NO}, {S(1,0,6,1),NO,NO,NO}, -1,-1 },
+    { "rej_count_7_disabled",            0,0,0,0, {NO,NO,NO,NO}, {S(1,0,7,1),NO,NO,NO}, -1,-1 },
+    { "rej_count_20_disabled",           0,0,0,0, {NO,NO,NO,NO}, {S(1,0,20,1),NO,NO,NO}, -1,-1 },
+    { "rej_malloc_session_copy_fails",   0,0,0,2, {NO,NO,NO,NO}, {S(1,1,2,1),NO,NO,NO}, -1,-1 },
+    { "rej_data_null",                   1,0,0,0, {S(1,1,2,1),NO,NO,NO}, {S(1,1,2,1),NO,NO,NO}, -1,-1 },
     { NULL, 0,0,0,0, {NO,NO,NO,NO}, {NO,NO,NO,NO}, -1,-1 }
 };
 

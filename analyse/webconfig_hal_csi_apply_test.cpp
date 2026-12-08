@@ -21,12 +21,19 @@ typedef struct { int isnull; csi_data_t d; } siment_t;
 
 static int check(const mwa_case_t *tc, int ret, const csi_data_t curv[], const int curnull[], int ncur, const csi_data_t newv[], const int newnull[], int nnew)
 {
-    int ok = 1;
+    int ok = 1, mfail_stop = 0;
     char ecalls[64][160]; int ne = 0;
     siment_t sim[16]; int ns = 0;
     for (int i = 0; i < ncur; i++) { sim[ns].isnull = curnull[i]; if (!curnull[i]) sim[ns].d = curv[i]; ns++; }
     if (tc->cur_null) { if (ret != -1) { printf("    status %d, expected -1 (no current queue)\n", ret); ok = 0; } return ok; }
     if (tc->mfail == 1) { if (ret != -1) { printf("    status %d, expected -1 (malloc failed)\n", ret); ok = 0; } if (mwa_ncalls) { printf("    calls after a failed malloc\n"); ok = 0; } return ok; }
+    if (tc->data_null) { if (ret != -1) { printf("    status %d, expected -1 for a NULL data pointer\n", ret); ok = 0; } return ok; }
+    for (int i = 0; i < nnew; i++) if (!newnull[i] && newv[i].csi_client_count > CSI_CLIENT_PER_SESSION) {     /* more clients than csi_client_list holds: rejected, nothing changes */
+        if (ret != -1) { printf("    status %d, expected -1 for client count %u\n", ret, newv[i].csi_client_count); ok = 0; }
+        if (mwa_ncalls) { printf("    %d calls for a rejected configuration\n", mwa_ncalls); ok = 0; }
+        if (mwa_cur_queue.n != ns) { printf("    current queue changed\n"); ok = 0; }
+        return ok;
+    }
     /* limit check over the enabled new sessions */
     unsigned char uniq[64][6]; int nu = 0, exceeded = 0;
     for (int i = 0; i < nnew && !exceeded; i++) {
@@ -49,6 +56,7 @@ static int check(const mwa_case_t *tc, int ret, const csi_data_t curv[], const i
             int num = (int)newv[i].csi_session_num;
             if (fi < 0) {
                 snprintf(ecalls[ne++], 160, "C%d", num);
+                if (tc->mfail == 2) { snprintf(ecalls[ne++], 160, "D%d", num); mfail_stop = 1; break; }      /* copy failed: the created session is deleted again */
                 for (int k = ns; k > 0; k--) sim[k] = sim[k - 1]; sim[0].isnull = 0; sim[0].d = newv[i]; ns++;
                 snprintf(ecalls[ne++], 160, "E%d:%d", num, newv[i].enabled); snprintf(ecalls[ne++], 160, "M%d:%s", num, lst);
             } else if (memcmp(&sim[fi].d, &newv[i], sizeof(csi_data_t)) != 0) {
@@ -57,6 +65,7 @@ static int check(const mwa_case_t *tc, int ret, const csi_data_t curv[], const i
             }
         }
     }
+    if (mfail_stop && ret != -1) { printf("    status %d, expected -1 (malloc of the session copy failed)\n", ret); ok = 0; }
     if (mwa_ncalls != ne) { printf("    %d recorded calls, expected %d\n", mwa_ncalls, ne); ok = 0; }
     else for (int k = 0; k < ne; k++) if (strcmp(mwa_calls[k], ecalls[k]) != 0) { printf("    call #%d '%s', expected '%s'\n", k, mwa_calls[k], ecalls[k]); ok = 0; }
     /* final current queue */

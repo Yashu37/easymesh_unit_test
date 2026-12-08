@@ -1,7 +1,7 @@
 /*
  * HANDLER: webconfig_hal_csi_apply
  *
- * webconfig_hal_csi_apply is copied VERBATIM from OneWifi source/apps/motion/wifi_motion.c (no fixes); to_mac_str verbatim from source/utils/wifi_util.c.  Local arrays: unique_mac_list[5]
+ * webconfig_hal_csi_apply is copied VERBATIM from OneWifi source/apps/motion/wifi_motion.c except the marked fix blocks (start fix N / end fix N); to_mac_str verbatim from source/utils/wifi_util.c.  Local arrays: unique_mac_list[5]
  * (guarded by the num_unique_mac > MAX_NUM_CSI_CLIENTS check) and the heap buffer tmp_cli_list (malloc of (19*MAX_NUM_CSI_CLIENTS)+1 = 96 bytes, filled by strcat of "xx:xx:xx:xx:xx:xx," per client
  * up to csi_client_count).  Heap blocks are guarded by ASan redzones (the session blocks are exactly sizeof(csi_data_t)).  The RUNNER poisons the caller-owned decoded data stand-in past its
  * size.  Scaffolding: array queue (collection.c semantics: push at the head, remove shifts), current csi data queue, recorders for csi_del_session / csi_create_session / csi_enable_session /
@@ -49,6 +49,12 @@ static char *to_mac_str(mac_address_t mac, mac_addr_str_t key)
 int webconfig_hal_csi_apply(webconfig_subdoc_decoded_data_t *data)
 {
     queue_t *new_config, *current_config;
+    /* ---------- start fix 1: data is dereferenced without a NULL check ---------- */
+    if (data == NULL) {
+        wifi_util_error_print(WIFI_APPS,"%s %d NULL pointer \n", __func__, __LINE__);
+        return RETURN_ERR;
+    }
+    /* ---------- end fix 1 */
     new_config = data->csi_data_queue;
     char *tmp_cli_list;
     unsigned int tmp_cli_list_size = (19*MAX_NUM_CSI_CLIENTS)+1;
@@ -73,6 +79,17 @@ int webconfig_hal_csi_apply(webconfig_subdoc_decoded_data_t *data)
     //check new configuration did not exceed the max number of csi clients
     wifi_util_dbg_print(WIFI_APPS, "%s - webconfig csi config:%p\r\n", __func__, new_config);
     if (new_config != NULL) {
+        /* ---------- start fix 2: csi_client_count was never limited to the 5 entries of csi_client_list (reads past the array in the loops below, and the 96-byte tmp_cli_list overflows from the 6th client) -> reject such a configuration ---------- */
+        new_config_count = queue_count(new_config);
+        for (itr=0; itr<new_config_count; itr++) {
+            new_csi_data = (csi_data_t *)queue_peek(new_config, itr);
+            if ((new_csi_data != NULL) && (new_csi_data->csi_client_count > CSI_CLIENT_PER_SESSION)) {
+                wifi_util_error_print(WIFI_APPS,"%s %d invalid client count %u\n", __func__, __LINE__, new_csi_data->csi_client_count);
+                free(tmp_cli_list);
+                return RETURN_ERR;
+            }
+        }
+        /* ---------- end fix 2 */
         new_config_count = queue_count(new_config);
         for (itr=0; itr<new_config_count; itr++) {
             new_csi_data = (csi_data_t *)queue_peek(new_config, itr);
@@ -124,6 +141,9 @@ int webconfig_hal_csi_apply(webconfig_subdoc_decoded_data_t *data)
                 free(current_csi_data);
             }
             current_config_count = queue_count(current_config);
+            /* ---------- start fix 4: the element after the removed one moved into index itr; the loop's itr++ skipped it (consecutive stale sessions were never deleted) ---------- */
+            itr--;
+            /* ---------- end fix 4 */
         }
     }
 
@@ -168,6 +188,14 @@ int webconfig_hal_csi_apply(webconfig_subdoc_decoded_data_t *data)
             if (!found) {
                 csi_create_session(new_csi_data->csi_session_num);
                 csi_data_t *to_queue = (csi_data_t *)malloc(sizeof(csi_data_t));
+                /* ---------- start fix 3: unchecked malloc (memcpy to NULL); undo the session that was just created ---------- */
+                if (to_queue == NULL) {
+                    wifi_util_error_print(WIFI_APPS,"%s %d malloc failed\n", __func__, __LINE__);
+                    csi_del_session(new_csi_data->csi_session_num);
+                    free(tmp_cli_list);
+                    return RETURN_ERR;
+                }
+                /* ---------- end fix 3 */
                 memcpy(to_queue, new_csi_data, sizeof(csi_data_t));
                 queue_push(current_config, to_queue);
                 csi_enable_session(new_csi_data->enabled, new_csi_data->csi_session_num);
