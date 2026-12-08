@@ -1,7 +1,7 @@
 /*
  * HANDLER: client_hal_to_sample
  *
- * client_hal_to_sample is copied VERBATIM from OneWifi source/apps/sm/sm_client_cache.c (it is static there).  radio_index_to_dpp_radio_type, radio_index_to_radio_type_str,
+ * client_hal_to_sample is copied VERBATIM from OneWifi source/apps/sm/sm_client_cache.c (it is static there; fixes 1-3 below).  radio_index_to_dpp_radio_type, radio_index_to_radio_type_str,
  * freq_band_to_dpp_radio_type (sm_utils.c), convert_radio_index_to_freq_band, to_mac_str (wifi_util.c) and radio_get_name_from_type (dpp_types.h) are copied VERBATIM as static helpers.
  * Local array: mac_str (mac_addr_str_t = char[18]) is an auto array (stack redzone).  The caller-owned ssid_t (char[32]) and if_name_t (char[16]) are POISONED past their size by the runner
  * (a full 32-character SSID has no terminator); the result record is an exact-size heap block.  The log print formats the %s arguments (vsnprintf) like the real wifi_util_dbg_print.
@@ -153,6 +153,11 @@ static radio_type_t radio_index_to_dpp_radio_type(unsigned int radio_index)
 {
     wifi_freq_bands_t freq_band;
     wifi_mgr_t *wifi_mgr = get_wifimgr_obj();
+    /* ---------- start fix 3: NULL wifi manager (no band mapping: radio type NONE, like an invalid radio_index) ---------- */
+    if (wifi_mgr == NULL) {
+        return RADIO_TYPE_NONE;
+    }
+    /* ---------- end fix 3 */
     wifi_platform_property_t *wifi_prop = &wifi_mgr->hal_cap.wifi_prop;
 
     if (radio_index >= MAX_NUM_RADIOS) {
@@ -185,11 +190,18 @@ static int client_hal_to_sample(unsigned int radio_index, ssid_t ssid, if_name_t
     CHECK_NULL(result);
     CHECK_NULL(dev3);
     CHECK_NULL(conn_info);
+    /* ---------- start fix 1: NULL ssid / ifname ---------- */
+    CHECK_NULL(ssid);
+    CHECK_NULL(ifname);
+    /* ---------- end fix 1 */
 
     result->info.type = radio_index_to_dpp_radio_type(radio_index);
 
     memcpy(result->info.mac, dev3->cli_MACAddress, sizeof(result->info.mac));
-    strncpy(result->info.essid, ssid, sizeof(result->info.essid) - 1);
+    /* ---------- start fix 2: ssid_t is char[32] and a full 32-character SSID has no terminator: copy at most sizeof(ssid_t) bytes ---------- */
+    strncpy(result->info.essid, ssid, sizeof(ssid_t));
+    result->info.essid[sizeof(ssid_t)] = '\0';
+    /* ---------- end fix 2 */
     strncpy(result->info.ifname, ifname, sizeof(result->info.ifname) - 1);
 
     result->stats.bytes_tx   = (uint64_t)dev3->cli_BytesSent;
@@ -216,7 +228,7 @@ static int client_hal_to_sample(unsigned int radio_index, ssid_t ssid, if_name_t
 
     mac_addr_str_t mac_str = {0};
     to_mac_str(dev3->cli_MACAddress, mac_str);
-    wifi_util_dbg_print(WIFI_SM, "%s:%d: Fetched client %s sample on %s ifname %s SSID %s\n", __func__, __LINE__, mac_str, radio_index_to_radio_type_str(radio_index), ifname, ssid);
+    wifi_util_dbg_print(WIFI_SM, "%s:%d: Fetched client %s sample on %s ifname %.*s SSID %.*s\n", __func__, __LINE__, mac_str, radio_index_to_radio_type_str(radio_index), (int)sizeof(if_name_t), ifname, (int)sizeof(ssid_t), ssid); /* fix 2b: bounded %s */
 
     return RETURN_OK;
 }

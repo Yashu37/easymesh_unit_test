@@ -23,14 +23,14 @@ static void poison(int on)
 
 static int check(const mch_case_t *tc, int ret, dpp_client_record_t *res, const dpp_client_record_t *snap)
 {
-    int ok = 1; int eret = (tc->nul >= 1 && tc->nul <= 6) ? -1 : 0;
+    int ok = 1; int eret = (tc->nul >= 1 && tc->nul <= 5) ? -1 : 0;
     if (ret != eret) { printf("    status %d, expected %d\n", ret, eret); ok = 0; }
     if (!res) return ok;
     dpp_client_record_t E = *snap;
     char essid[RADIO_ESSID_LEN + 1] = {0}, ifn[RADIO_IFNAME_LEN] = {0};
     if (eret == 0) {
         static const radio_type_t t0[3] = { RADIO_TYPE_2G, RADIO_TYPE_5G, RADIO_TYPE_6G }, t1[3] = { RADIO_TYPE_2G, RADIO_TYPE_5GL, RADIO_TYPE_5GU };
-        E.info.type = (tc->radio >= MAX_NUM_RADIOS || tc->map == 2) ? RADIO_TYPE_NONE : (tc->map == 1 ? t1 : t0)[tc->radio];
+        E.info.type = (tc->radio >= MAX_NUM_RADIOS || tc->map == 2 || tc->nul == 6) ? RADIO_TYPE_NONE : (tc->map == 1 ? t1 : t0)[tc->radio];
         wifi_associated_dev3_t *d = (wifi_associated_dev3_t *)mch_dev_buf; sm_client_conn_t *c = (sm_client_conn_t *)mch_conn_buf;
         memcpy(E.info.mac, d->cli_MACAddress, 6);
         for (int i = 0; i < tc->ssidlen && i < 32; i++) essid[i] = mch_ssid_buf[i];

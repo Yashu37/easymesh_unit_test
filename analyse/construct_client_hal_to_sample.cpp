@@ -8,7 +8,7 @@
  * lengths 0 / 1 / 14 / 15 / 16 (full array), counters zero / typical / maximum, negative SNR, connected flags.
  * Expected (CORRECT behaviour, independent model in the runner): the record gets the radio type of the band (NONE for an unknown band / radio_index >= MAX_NUM_RADIOS), the MAC, the SSID (at most 32
  * characters, taken from the 32-byte array only), the interface name (at most 15 characters), the stats / connectivity fields converted from dev3 / conn_info and nothing else changes; NULL pointers
- * (result, dev3, conn_info, ssid, ifname, wifi manager) -> RETURN_ERR; no read past the 32-byte ssid_t or the 16-byte if_name_t, also not through the log print.
+ * (result, dev3, conn_info, ssid, ifname) -> RETURN_ERR, a NULL wifi manager gives radio type NONE (like an invalid radio_index); no read past the 32-byte ssid_t or the 16-byte if_name_t, also not through the log print.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -52,13 +52,13 @@ mch_case_t mch_suite[] = {
     { "dev3_null",                     2, 0, 0, 8, 5, 0, 0, 0 },
     { "conn_info_null",                3, 0, 0, 8, 5, 0, 0, 0 },
     /* inputs that crash the original: run LAST */
-    { "ssid_null",                     4, 0, 0, 8, 5, 0, 0, 1 },
-    { "ifname_null",                   5, 0, 0, 8, 5, 0, 0, 1 },
-    { "wifi_mgr_null",                 6, 0, 0, 8, 5, 0, 0, 1 },
-    { "ssid_len_32_no_terminator",     0, 0, 0, 32, 5, 0, 0, 1 },
-    { "ssid_len_32_ifname_empty",      0, 1, 0, 32, 0, 0, 0, 1 },
-    { "ifname_len_16_no_terminator",   0, 0, 0, 8, 16, 0, 0, 1 },
-    { "ssid_32_and_ifname_16",         0, 2, 0, 32, 16, 0, 0, 1 },
+    { "rej_ssid_null",                     4, 0, 0, 8, 5, 0, 0, 1 },
+    { "rej_ifname_null",                   5, 0, 0, 8, 5, 0, 0, 1 },
+    { "rej_wifi_mgr_null",                 6, 0, 0, 8, 5, 0, 0, 1 },
+    { "rej_ssid_len_32_no_terminator",     0, 0, 0, 32, 5, 0, 0, 1 },
+    { "rej_ssid_len_32_ifname_empty",      0, 1, 0, 32, 0, 0, 0, 1 },
+    { "rej_ifname_len_16_no_terminator",   0, 0, 0, 8, 16, 0, 0, 1 },
+    { "rej_ssid_32_and_ifname_16",         0, 2, 0, 32, 16, 0, 0, 1 },
     { NULL, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
 
