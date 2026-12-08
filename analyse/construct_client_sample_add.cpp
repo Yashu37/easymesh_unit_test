@@ -54,9 +54,9 @@ mca_case_t mca_suite[] = {
     { "hash_element_malloc_fails",         0, 0, 2, 0, 1, 0, 3, 0, 8, 5, 0 },
     { "key_strdup_fails_empty_cache",      0, 0, 2, 0, 0, 0, 2, 0, 8, 5, 0 },
     /* inputs that crash the original: run LAST */
-    { "queue_push_fails",                  0, 0, 2, 0, 1, 0, 4, 0, 8, 5, 1 },
-    { "queue_push_fails_empty_cache",      0, 1, 5, 0, 0, 0, 4, 0, 8, 5, 1 },
-    { "queue_push_fails_10_others",        0, 2, 7, 1, 10, 0, 4, 0, 8, 5, 1 },
+    { "rej_queue_push_fails",                  0, 0, 2, 0, 1, 0, 4, 0, 8, 5, 1 },
+    { "rej_queue_push_fails_empty_cache",      0, 1, 5, 0, 0, 0, 4, 0, 8, 5, 1 },
+    { "rej_queue_push_fails_10_others",        0, 2, 7, 1, 10, 0, 4, 0, 8, 5, 1 },
     { NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
 

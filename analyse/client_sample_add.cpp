@@ -1,8 +1,8 @@
 /*
  * HANDLER: client_sample_add
  *
- * client_sample_add, client_id_get, client_alloc and client_get_or_alloc are copied VERBATIM from OneWifi source/apps/sm/sm_client_cache.c (static there); queue_push, queue_destroy, hash_map_put,
- * hash_map_get, hash_map_create, hash_map_cleanup, hash_map_destroy and hash_map_count are copied VERBATIM from source/utils/collection.c.  client_hal_to_sample and its helpers are the FIXED
+ * client_sample_add, client_id_get, client_alloc and client_get_or_alloc are copied VERBATIM from OneWifi source/apps/sm/sm_client_cache.c (static there; fix 1 in client_alloc); queue_push, queue_destroy, hash_map_put,
+ * hash_map_get, hash_map_create, hash_map_cleanup, hash_map_destroy and hash_map_count are copied from source/utils/collection.c (hash_map_put carries fix 2).  client_hal_to_sample and its helpers are the FIXED
  * copies from the client_hal_to_sample harness (their own findings #48-#52 are not repeated here).  dpp_client_record_alloc follows lib/datapipeline/dppline.c; ds_dlist is a minimal stand-in.
  * Local array: client_id (sm_client_id_t = char[22]) filled by client_id_get with snprintf (bounded) and copied with memcpy / strdup; an auto array (stack redzone).  Allocation recorder: malloc /
  * calloc / strdup / free are macros that count the allocations of the handler chain, can fail the n-th one (mca_fail_at) and keep a registry of live blocks so the runner can report leaks.  The
@@ -344,6 +344,10 @@ static int8_t hash_map_put(hash_map_t *map, char *key, void *data)
     map->itr = NULL;
     e = (hash_element_t *)malloc(sizeof(hash_element_t));
     if (e == NULL) {
+        /* ---------- start fix 2: take ownership of key and data on this failure path too (the queue_push failure path below already frees them) ---------- */
+        free(key);
+        free(data);
+        /* ---------- end fix 2 */
         return -1;
     }
     memset(e, 0, sizeof(hash_element_t));
@@ -469,7 +473,17 @@ static inline sm_client_t* client_alloc(sm_client_cache_t *cache, sm_client_id_t
     if (client) {
         memcpy(client->id, client_id, sizeof(sm_client_id_t));
         ds_dlist_init(&client->samples, dpp_client_record_t, node);
-        hash_map_put(cache->clients, strdup(client_id), client);
+        /* ---------- start fix 1: check strdup and hash_map_put (the client belongs to the map only if the put succeeded) ---------- */
+        char *key = strdup(client_id);
+        if (key == NULL) {
+            free(client);
+            return NULL;
+        }
+        if (hash_map_put(cache->clients, key, client) != 0) {
+            /* hash_map_put has freed key and client on failure (fix 2) */
+            return NULL;
+        }
+        /* ---------- end fix 1 */
     }
     return client;
 }
