@@ -1,7 +1,7 @@
 /*
  * HANDLER: eventHandler
  *
- * eventHandler is copied VERBATIM from OneWifi source/apps/motion/wifi_motion.c (no fixes), get_formatted_time verbatim from source/utils/wifi_util.c.  Local array: tmp[128], filled by
+ * eventHandler is copied VERBATIM from OneWifi source/apps/motion/wifi_motion.c except the marked fix blocks (start fix N / end fix N), get_formatted_time verbatim from source/utils/wifi_util.c.  Local array: tmp[128], filled by
  * get_formatted_time (snprintf of 128) and passed to write_to_file; it is an auto array guarded by ASan stack redzones.  The RUNNER poisons the caller-owned inputs: the event name buffer past
  * its NUL and the autoPublish slot past the bool.  Scaffolding: the csi session table lookup, recorders for csi_set_interval / csi_enable_subscription (call order and arguments) and
  * write_to_file (formatted line).
@@ -53,16 +53,35 @@ bus_error_t eventHandler(char *eventName, bus_event_sub_action_t action, int32_t
 
     int idx = -1;
 
+    /* ---------- start fix 1: eventName and autoPublish are dereferenced (sscanf / *autoPublish) without a NULL check ---------- */
+    if ((eventName == NULL) || (autoPublish == NULL)) {
+        wifi_util_error_print(WIFI_APPS, "%s:%d NULL Pointer\n", __func__, __LINE__);
+        return bus_error_invalid_input;
+    }
+    /* ---------- end fix 1 */
     *autoPublish = false;
     wifi_util_dbg_print(WIFI_APPS,"%s:%d eventHandler called: action=%s\n eventName=%s autoPublish:%d\n",
             __func__, __LINE__, action == bus_event_action_subscribe ? "subscribe" : "unsubscribe",
             eventName, *autoPublish);
 
-    sscanf(eventName, "Device.WiFi.X_RDK_CSI.%d.data", &idx);
+    /* ---------- start fix 2: a name without a session index left idx = -1 and the handler went on as session -1 (created it and reported success) -> reject it ---------- */
+    if (sscanf(eventName, "Device.WiFi.X_RDK_CSI.%d.data", &idx) != 1) {
+        wifi_util_error_print(WIFI_APPS, "%s:%d invalid event name %s\n", __func__, __LINE__, eventName);
+        return bus_error_invalid_input;
+    }
+    /* ---------- end fix 2 */
     int csi_session = idx;
     csi_session_t *csi_data = (csi_session_t *)get_csi_session_from_session_num(idx);
     if (csi_data == NULL) {
         if (action == bus_event_action_subscribe) {
+            /* ---------- start fix 3: a subscribe on a session that does not exist yet skipped the MIN/MAX_CSI_INTERVAL check applied to existing sessions ---------- */
+            if (interval > MAX_CSI_INTERVAL || interval < MIN_CSI_INTERVAL) {
+                memset(tmp, 0, sizeof(tmp));
+                get_formatted_time(tmp);
+                write_to_file(wifi_log,  "%s WiFi_CSI_SubscriptionFailed %d\n", tmp,csi_session);
+                return bus_error_general;
+            }
+            /* ---------- end fix 3 */
             wifi_util_dbg_print(WIFI_APPS, "WiFi_Motion_SubscriptionStarted %d\n", csi_session);
             memset(tmp, 0, sizeof(tmp));
             get_formatted_time(tmp);

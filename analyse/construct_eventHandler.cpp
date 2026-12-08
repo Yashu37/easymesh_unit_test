@@ -54,9 +54,9 @@ mev_case_t mev_suite[] = {
     { "name_index_missing",          "Device.WiFi.X_RDK_CSI..data", 0, 500, 0, {S7, NO, NO} },
     { "name_index_not_numeric",      "Device.WiFi.X_RDK_CSI.abc.data", 0, 500, 0, {S7, NO, NO} },
     { "unsub_malformed_name",        "foo",  1, 500, 0, {S7, NO, NO} },
-    /* inputs that crash the original: run LAST */
-    { "event_name_null",             NULL,   0, 500, 0, {S7, NO, NO} },
-    { "auto_publish_null",           N7,     0, 500, 1, {S7, NO, NO} },
+    /* inputs that crashed the original */
+    { "rej_event_name_null",          NULL,   0, 500, 0, {S7, NO, NO} },
+    { "rej_auto_publish_null",          N7,     0, 500, 1, {S7, NO, NO} },
     { NULL, NULL, 0, 0, 0, {NO, NO, NO} }
 };
 

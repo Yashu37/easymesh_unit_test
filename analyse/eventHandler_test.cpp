@@ -20,6 +20,11 @@ static void poison(int on, size_t nlen)
 static int check(const mev_case_t *tc, int ret)
 {
     int ok = 1, eret, ecalls = 0, esess = 0, has_idx = 0, idx = 0;
+    if (tc->name == NULL || tc->auto_null) {      /* NULL argument: rejected with invalid_input, nothing else happens */
+        if (ret != bus_error_invalid_input) { printf("    status %d, expected %d for a NULL argument\n", ret, bus_error_invalid_input); ok = 0; }
+        if (mev_ncalls != 0) { printf("    calls made for a NULL argument\n"); ok = 0; }
+        return ok;
+    }
     char ekind = 'S'; const char *pre = "Device.WiFi.X_RDK_CSI.";
     if (strncmp(tc->name, pre, strlen(pre)) == 0) {
         const char *q = tc->name + strlen(pre); char *e;
