@@ -74,6 +74,7 @@ extern "C" void run_all_tests_motion_init(void)
         int ret = mmi_call(tc->app_null ? NULL : (wifi_app_t *)mmi_app_buf, tc->flag);
         poison(0);
         int ok = check(tc, ret);
+        { wifi_app_t *a = (wifi_app_t *)mmi_app_buf; free(a->data.u.motion.csi_data_queue); free(a->data.u.motion.csi_session_queue); }   /* queues kept by a successful init (the runner owns them) */
         n++; pass += ok;
         if (ok) printf("================== %s: \033[32mPASS\033[0m ==============\n", tc->test_name);
         else    printf("===== %s: \033[31mFAIL\033[0m =====\n", tc->test_name);

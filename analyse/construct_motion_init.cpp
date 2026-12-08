@@ -37,9 +37,9 @@ mmi_case_t mmi_suite[] = {
     { "bus_open_fails_negative_rc",  0, 0, 0, 0, -1, 0, 0u, 0 },
     { "bus_register_fails",          0, 0, 0, 0, 0, 1, 0u, 0 },
     { "bus_register_fails_flag_1",   0, 0, 0, 0, 0, 1, 1u, 0 },
-    /* inputs that crashed the original: run LAST */
-    { "app_null",                    0, 0, 0, 0, 0, 0, 0u, 1 },
-    { "app_null_ctrl_ok_open_fails", 0, 0, 0, 0, 1, 0, 0u, 1 },
+    /* inputs that crashed the original */
+    { "rej_app_null",                 0, 0, 0, 0, 0, 0, 0u, 1 },
+    { "rej_app_null_open_fails", 0, 0, 0, 0, 1, 0, 0u, 1 },
     { NULL, 0, 0, 0, 0, 0, 0, 0u, 0 }
 };
 

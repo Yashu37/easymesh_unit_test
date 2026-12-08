@@ -1,7 +1,7 @@
 /*
  * HANDLER: motion_init
  *
- * motion_init is copied VERBATIM from OneWifi source/apps/motion/wifi_motion.c (no fixes); motion_start_fn / motion_stop_fn are verbatim.  Local array: dataElements[5] (bus_data_element_t),
+ * motion_init is copied VERBATIM from OneWifi source/apps/motion/wifi_motion.c except the marked fix blocks (start fix N / end fix N); motion_start_fn / motion_stop_fn are verbatim.  Local array: dataElements[5] (bus_data_element_t),
  * registered with num_elements = sizeof(dataElements)/sizeof(bus_data_element_t); the registration stand-in copies num_elements elements out of it, so an over-count is caught by the stack
  * redzone.  The RUNNER poisons the caller-owned app structure (past sizeof) and the controller / csi app stand-ins.  Scaffolding: queue_create / queue_destroy with a live counter,
  * get_wifictrl_obj, get_app_by_inst, app_init, bus descriptor (open / register recorders), sigaction recorder; the bus handlers are placeholders (only their identity is checked).
@@ -29,6 +29,7 @@ static void mmi_print(int m, const char *fmt, ...) { char sc[2048]; va_list ap; 
 #define wifi_util_error_print mmi_print
 
 static queue_t *queue_create(void) { mmi_qcreates++; if (mmi_q_fail == mmi_qcreates) return NULL; mmi_qlive++; return (queue_t *)calloc(1, sizeof(queue_t)); }
+static void queue_destroy(queue_t *q) { mmi_qlive--; free(q); }
 static wifi_ctrl_t *get_wifictrl_obj(void) { return mmi_ctrl_null ? NULL : (wifi_ctrl_t *)mmi_ctrl_buf; }
 static wifi_app_t *get_app_by_inst(wifi_apps_mgr_t *m, int inst) { (void)m; (void)inst; return mmi_csi_null ? NULL : (wifi_app_t *)mmi_csiapp_buf; }
 static int app_init(wifi_app_t *app, unsigned int f) { mmi_appinit_calls++; mmi_appinit_flag = f; mmi_appinit_app = app; return mmi_appinit_ret; }
@@ -63,6 +64,13 @@ int motion_init(wifi_app_t *app, unsigned int create_flag)
     bus_error_t  rc = bus_error_success;
     uint32_t num_elements = 0;
     char *component_name = "WifiAppsMotion";
+
+    /* ---------- start fix 1: app is dereferenced (app->data...) without a NULL check ---------- */
+    if (app == NULL) {
+        wifi_util_error_print(WIFI_APPS,"%s:%d NULL Pointer \n", __func__, __LINE__);
+        return RETURN_ERR;
+    }
+    /* ---------- end fix 1 */
 
     bus_data_element_t dataElements[] = {
         { WIFI_CSI_TABLE, bus_element_type_table,
@@ -120,12 +128,22 @@ int motion_init(wifi_app_t *app, unsigned int create_flag)
     app->data.u.motion.csi_session_queue = queue_create();
     if (app->data.u.motion.csi_session_queue == NULL) {
         wifi_util_error_print(WIFI_APPS, "%s:%d: NULL queue Pointer\n", __func__, __LINE__);
+        /* ---------- start fix 2a: the data queue created above leaked on every error return below ---------- */
+        queue_destroy(app->data.u.motion.csi_data_queue);
+        app->data.u.motion.csi_data_queue = NULL;
+        /* ---------- end fix 2a */
         return RETURN_ERR;
     }
 
     app->data.u.motion.paused = false;
 
     if (app_init(app, create_flag) != 0) {
+        /* ---------- start fix 2b: free both queues ---------- */
+        queue_destroy(app->data.u.motion.csi_session_queue);
+        queue_destroy(app->data.u.motion.csi_data_queue);
+        app->data.u.motion.csi_session_queue = NULL;
+        app->data.u.motion.csi_data_queue = NULL;
+        /* ---------- end fix 2b */
         return RETURN_ERR;
     }
     wifi_util_info_print(WIFI_APPS, "%s:%d: Init Motion\n", __func__, __LINE__);
@@ -134,6 +152,12 @@ int motion_init(wifi_app_t *app, unsigned int create_flag)
     if (rc != bus_error_success) {
         wifi_util_error_print(WIFI_APPS, "%s:%d bus: bus_open_fn open failed for component:%s, rc:%d\n",
             __func__, __LINE__, component_name, rc);
+        /* ---------- start fix 2c: free both queues ---------- */
+        queue_destroy(app->data.u.motion.csi_session_queue);
+        queue_destroy(app->data.u.motion.csi_data_queue);
+        app->data.u.motion.csi_session_queue = NULL;
+        app->data.u.motion.csi_data_queue = NULL;
+        /* ---------- end fix 2c */
         return RETURN_ERR;
     }
 
@@ -141,6 +165,13 @@ int motion_init(wifi_app_t *app, unsigned int create_flag)
     rc = (bus_error_t)get_bus_descriptor()->bus_reg_data_element_fn(&app->data.u.motion.handle, dataElements, num_elements); 
     if (rc != bus_error_success) {
         wifi_util_dbg_print(WIFI_APPS,"%s:%d bus_reg_data_element_fn failed\n", __func__, __LINE__);
+        /* ---------- start fix 3: a failed element registration was only logged and motion_init still returned RETURN_OK; report it and free both queues ---------- */
+        queue_destroy(app->data.u.motion.csi_session_queue);
+        queue_destroy(app->data.u.motion.csi_data_queue);
+        app->data.u.motion.csi_session_queue = NULL;
+        app->data.u.motion.csi_data_queue = NULL;
+        return RETURN_ERR;
+        /* ---------- end fix 3 */
     } else {
         wifi_util_info_print(WIFI_APPS,"%s:%d Apps bus_reg_data_element_fn success\n", __func__, __LINE__);
     }
