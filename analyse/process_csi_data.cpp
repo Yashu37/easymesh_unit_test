@@ -1,7 +1,7 @@
 /*
  * HANDLER: process_csi_data
  *
- * process_csi_data and csi_check_timeout are copied VERBATIM from OneWifi source/apps/motion/wifi_motion.c (no fixes).  Local array: mac_addr[6] (memcpy of sta_mac).  Session arrays
+ * process_csi_data and csi_check_timeout are copied VERBATIM from OneWifi source/apps/motion/wifi_motion.c except the marked fix block (start fix 1 / end fix 1).  Local array: mac_addr[6] (memcpy of sta_mac).  Session arrays
  * (mac_is_connected[50], mac_list[50], last_publish_time[50]) are indexed by j < no_of_mac.  The RUNNER poisons the caller-owned inputs: the app stand-in and the csi device data stand-in (sized
  * exactly sta_mac) past their sizes.  Scaffolding: get_csi_session_queue (array queue), motion_csi_publish recorder, a fixed gettimeofday (so interval maths is deterministic).
  */
@@ -62,7 +62,9 @@ void process_csi_data(wifi_app_t *app, wifi_csi_dev_t *csi_dev_data)
     bool mac_found;
     csi_session_t *csi = NULL;
 
-    if (app == NULL) {
+    /* ---------- start fix 1: csi_dev_data is dereferenced (sta_mac memcpy / memcmp) without a NULL check ---------- */
+    if (app == NULL || csi_dev_data == NULL) {
+    /* ---------- end fix 1 */
         wifi_util_dbg_print(WIFI_APPS,"%s:%d NULL Pointer\n", __func__, __LINE__);
         return;
     }

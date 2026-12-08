@@ -60,8 +60,8 @@ mpc_case_t mpc_suite[] = {
     { "three_sessions_mixed",       0,0,0,0, 1,2, {S(1,1,1,500,3,7,1,-1), S(2,1,0,500,3,7,1,-1), S(3,1,1,150,3,7,1,200)}, -1 },
     { "null_entry_first",           0,0,0,0, 1,1, {S(1,1,1,500,3,7,1,-1), S(2,1,1,500,3,7,1,-1), NO}, 0 },
     { "null_entry_middle",          0,0,0,0, 1,1, {S(1,1,1,500,3,7,1,-1), S(2,1,1,500,3,7,1,-1), S(3,1,1,500,3,7,1,-1)}, 1 },
-    /* inputs that crash the original: run LAST */
-    { "dev_data_null",              0,0,0,1, 1,1, {S(1,1,1,500,3,7,1,-1), NO, NO}, -1 },
+    /* input that crashed the original */
+    { "rej_dev_data_null",           0,0,0,1, 1,1, {S(1,1,1,500,3,7,1,-1), NO, NO}, -1 },
     { NULL, 0,0,0,0, 0,0, {NO, NO, NO}, -1 }
 };
 
