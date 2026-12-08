@@ -70,6 +70,7 @@ extern "C" void run_all_tests_csi_get_session(void);
 extern "C" void run_all_tests_csi_set_client_mac(void);
 extern "C" void run_all_tests_csi_set_handler(void);
 extern "C" void run_all_tests_do_pipe_publish(void);
+extern "C" void run_all_tests_eventHandler(void);
 int main() {
 	/* unbuffered stdout so per-test lines flush before any crash/abort */
 	setvbuf(stdout, NULL, _IONBF, 0);
@@ -679,6 +680,8 @@ run_all_tests_cmd_disassociate();
 	// csi_set_handler (OneWifi source/apps/motion/wifi_motion.c). The ml_*_macs cases run last and UNFORKED: a plain make stops with the report.
 	// run_all_tests_csi_set_handler();
 	// do_pipe_publish (OneWifi source/apps/motion/wifi_motion.c)
-	run_all_tests_do_pipe_publish();
+	// run_all_tests_do_pipe_publish();
+	// eventHandler (OneWifi source/apps/motion/wifi_motion.c). The NULL-argument cases run last and UNFORKED: a plain make stops with the report.
+	run_all_tests_eventHandler();
 	return 0;
 }
