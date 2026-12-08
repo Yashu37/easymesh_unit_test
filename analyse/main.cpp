@@ -71,6 +71,7 @@ extern "C" void run_all_tests_csi_set_client_mac(void);
 extern "C" void run_all_tests_csi_set_handler(void);
 extern "C" void run_all_tests_do_pipe_publish(void);
 extern "C" void run_all_tests_eventHandler(void);
+extern "C" void run_all_tests_motion_init(void);
 int main() {
 	/* unbuffered stdout so per-test lines flush before any crash/abort */
 	setvbuf(stdout, NULL, _IONBF, 0);
@@ -682,6 +683,8 @@ run_all_tests_cmd_disassociate();
 	// do_pipe_publish (OneWifi source/apps/motion/wifi_motion.c)
 	// run_all_tests_do_pipe_publish();
 	// eventHandler (OneWifi source/apps/motion/wifi_motion.c). The NULL-argument cases run last and UNFORKED: a plain make stops with the report.
-	run_all_tests_eventHandler();
+	// run_all_tests_eventHandler();
+	// motion_init (OneWifi source/apps/motion/wifi_motion.c). The app_null cases run last and UNFORKED: a plain make stops with the report.
+	run_all_tests_motion_init();
 	return 0;
 }
