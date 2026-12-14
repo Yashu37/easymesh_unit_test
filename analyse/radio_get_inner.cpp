@@ -166,7 +166,7 @@ bus_error_t dm_easy_mesh_ctrl_t::radio_get_inner(char *event_name, raw_data_t *p
     } else if (strcmp(param, "ChipsetVendor") == 0) {
 /* start fix 4 */
         char vendor[sizeof(ri->chip_vendor)];
-        snprintf(vendor, sizeof(vendor), "%.*s", (int)(sizeof(ri->chip_vendor) - 1), ri->chip_vendor);
+        snprintf(vendor, sizeof(vendor), "%.*s", static_cast<int>(sizeof(ri->chip_vendor) - 1), ri->chip_vendor);
         rc = dm_ctrl->raw_data_set(p_data, vendor);
 /* end fix 4 */
     } else if (strcmp(param, "CurrentOperatingClassProfileNumberOfEntries") == 0) {
