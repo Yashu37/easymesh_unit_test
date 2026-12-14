@@ -117,6 +117,7 @@ public:
     static bus_error_t wf6ap_get_inner(char *event_name, raw_data_t *p_data, bus_user_data_t *user_data);
     static bool parse_radio_instance(const char *instance, bool is_num, int *radio_instance);
     static unsigned int wifi6_role_count(unsigned int num_role);
+    static bool table_token_complete(const char *path, const char *instance, bool is_num);
 };
 class em_ctrl_t {
 public:

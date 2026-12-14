@@ -75,6 +75,23 @@ const char* dm_easy_mesh_ctrl_t::get_table_instance(const char *src, char *insta
 	return src;
 }
 
+/* start fix 5 */
+bool dm_easy_mesh_ctrl_t::table_token_complete(const char *path, const char *instance, bool is_num)
+{
+    /* get_table_instance() copies at most MAX_INSTANCE_LEN - 1 characters of a numeric token and drops the rest, so
+     * the extracted instance must end where the path component ends */
+    if (!is_num) {
+        return true;
+    }
+    const char *token = strchr(path, '.');
+    if (token == NULL) {
+        return false;
+    }
+    char after = token[1 + strlen(instance)];
+    return (after == '.') || (after == '\0');
+}
+/* end fix 5 */
+
 /* start fix 3 */
 bool dm_easy_mesh_ctrl_t::parse_radio_instance(const char *instance, bool is_num, int *radio_instance)
 {
@@ -126,12 +143,18 @@ bus_error_t dm_easy_mesh_ctrl_t::wf6ap_get_inner(char *event_name, raw_data_t *p
     }
 /* end fix 1 */
     name += sizeof(DATAELEMS_NETWORK);
+    const char *token_path = name;
     name = dm_ctrl->get_table_instance(name, instance, MAX_INSTANCE_LEN, &is_num);
 /* start fix 2 */
     if (name == NULL) {
         return bus_error_invalid_input;
     }
 /* end fix 2 */
+/* start fix 5 */
+    if (!table_token_complete(token_path, instance, is_num)) {
+        return bus_error_invalid_input;
+    }
+/* end fix 5 */
     device_instance = is_num ? atoi(instance) : 0;
 
     dm_easy_mesh_t *dm = dm_ctrl->get_first_dm();
@@ -144,12 +167,18 @@ bus_error_t dm_easy_mesh_ctrl_t::wf6ap_get_inner(char *event_name, raw_data_t *p
         return bus_error_invalid_input;
     }
 
+    token_path = name;
     name = dm_ctrl->get_table_instance(name, instance, MAX_INSTANCE_LEN, &is_num);
 /* start fix 2 */
     if (name == NULL) {
         return bus_error_invalid_input;
     }
 /* end fix 2 */
+/* start fix 5 */
+    if (!table_token_complete(token_path, instance, is_num)) {
+        return bus_error_invalid_input;
+    }
+/* end fix 5 */
 /* start fix 3 */
     if (!parse_radio_instance(instance, is_num, &radio_instance)) {
         em_printfout("invalid radio instance: %s", instance);

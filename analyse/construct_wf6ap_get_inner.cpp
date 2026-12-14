@@ -84,6 +84,10 @@ test_case_t suite[] = {
  RJC("rej_radio_4", EV("1", "4", "HE160"), D1, E0, E0, E0),
  RJC("rej_radio_huge", EV("1", "1000000", "HE160"), D1, E0, E0, E0),
  RJC("rej_radio_alias", EV("1", "[x]", "HE160"), D1, E0, E0, E0),
+ /* ---- numeric tokens longer than get_table_instance() keeps (31 characters) ---- */
+ RJ("rej_radio_overlong_token_10", EV("1", "000000000000000000000000000000" "10", "HE160"), D1, E0, E0, E0),
+ RJ("rej_device_overlong_token_11", EV("000000000000000000000000000000" "11", "1", "HE160"), D1, E0, E0, E0),
+ {"ok_radio_token_of_31_chars", EV("1", "000000000000000000000000000000" "1", "HE160"), false, {D1, E0, E0, E0}, 0, "1", true, false},
  {"ok_num_role_3_capped_to_2", EV("1", "1", "HE160"), false, {{1, 3, true, false, false}, E0, E0, E0}, 0, "0", true, false},
  {"ok_num_role_255_capped_to_2", EV("1", "1", "HE160"), false, {{1, 255, true, false, false}, E0, E0, E0}, 0, "0", true, false},
 
