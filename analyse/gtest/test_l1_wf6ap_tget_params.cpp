@@ -37,7 +37,7 @@
 
 class wf6ap_tget_params_Test : public ::testing::Test {
 protected:
-    static const unsigned int kBlock = 23;           /* properties reported per role */
+    static constexpr unsigned int kBlock = 23;           /* properties reported per role */
     static constexpr const char *kRoot = "Device.WiFi.DataElements.Network.Device.1.Radio.1.Capabilities.WiFi6APRole.";
 
     std::unique_ptr<dm_easy_mesh_t> dm;
@@ -135,7 +135,7 @@ TEST_F(wf6ap_tget_params_Test, NoRolesReportNothing) {
 
 TEST_F(wf6ap_tget_params_Test, OneRoleIsReportedWithItsValues) {
     std::vector<prop_t> props = report(1);
-    ASSERT_EQ(props.size(), kBlock);
+    ASSERT_EQ(props.size(), static_cast<unsigned int>(kBlock));
     ASSERT_NE(find(props, 0, "HE160"), nullptr);
     EXPECT_TRUE(find(props, 0, "HE160")->b);
     EXPECT_FALSE(find(props, 0, "HE8080")->b);
