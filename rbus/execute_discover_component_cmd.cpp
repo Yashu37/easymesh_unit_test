@@ -61,16 +61,17 @@ void execute_discover_component_cmd(int argc, char* argv[])
     char **pComponentNames;
     char const* pElementNames[RBUS_CLI_MAX_PARAM] = {0, 0};
 
-    if (!verify_rbus_open())
-        return;
-
-    /* FIX 1 start: more elements than pElementNames can hold are rejected, not written past the array */
+    /* FIX 1 start: more elements than pElementNames can hold are rejected, not written past the array
+     * (checked before the bus is opened so the limit is reported even when the bus is unavailable) */
     if (elementCnt > RBUS_CLI_MAX_PARAM)
     {
         printf ("Too many elements: a maximum of %d is allowed\r\n", RBUS_CLI_MAX_PARAM);
         return;
     }
     /* FIX 1 end */
+
+    if (!verify_rbus_open())
+        return;
 
     for (index = 0, i = 2; index < elementCnt; index++, i++)
     {

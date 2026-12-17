@@ -33,6 +33,8 @@ dcc_case_t execute_discover_component_cmd_suite[] = {
 	{ "elements_25_long", 27, A100, 1, 0, 1, 0 },
 	{ "open_fails_1", 3, "Device.X", 0, 0, 0, 0 },
 	{ "open_fails_30", 32, "Device.X", 0, 0, 0, 0 },
+	{ "open_fails_26", 28, "Device.X", 0, 0, 0, 0 },
+	{ "open_fails_25", 27, "Device.X", 0, 0, 0, 0 },
 	{ "crash_elements_26", 28, "Device.X", 1, 0, 0, 1 },
 	{ "crash_elements_27", 29, "Device.X", 1, 0, 0, 1 },
 	{ "crash_elements_30", 32, "Device.X", 1, 0, 0, 1 },

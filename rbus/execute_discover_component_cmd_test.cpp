@@ -82,6 +82,11 @@ static int check(const dcc_case_t *t)
 {
 	int nel = t->argc - 2;
 
+	if (!t->open_ok && nel > 25) {      /* the limit is reported even when the bus cannot be opened */
+		if (stub_calls != 0) { snprintf(why, sizeof(why), "too many elements but the library was called"); return 0; }
+		if (!strstr(cap, "Too many elements")) { snprintf(why, sizeof(why), "bus not open and too many elements: limit message missing, got \"%.40s\"", cap); return 0; }
+		return 1;
+	}
 	if (!t->open_ok) {
 		if (stub_calls != 0) { snprintf(why, sizeof(why), "rbus not open but the library was called"); return 0; }
 		if (cap[0]) { snprintf(why, sizeof(why), "rbus not open but printed \"%.40s\"", cap); return 0; }
