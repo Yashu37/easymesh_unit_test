@@ -587,4 +587,26 @@ extern void (*rsx_hook)(void *si, void *sub, void *name);
 extern "C" void rsx_user_handler(rbusHandle_t handle, rbusEvent_t const* event, rbusEventSubscription_t* subscription);
 extern "C" void run_all_tests_rbusEvent_SubscribeExRawData(void);
 
+
+/* ---- rbusEvent_UnsubscribeEx (src/rbus/rbus.c) ---- */
+typedef struct {
+	const char *test_name;
+	int         n;           /* numSubscriptions (array has max(n,1) entries, at most 3 are used) */
+	int         stored[3];   /* eventSubs content for entry i: 0 none, 1 matching subscription (id 500+i), 2 subscription of another event, 4 subscription whose eventName is NULL */
+	int         has;         /* bit mask: a "<id>.<event>" listener exists for entry i */
+	int         rm_rc;       /* rbusMessage_RemoveListener result */
+	int         unsub_rc[3]; /* _rbus_event_unsubscribe result per entry */
+	int         async_rc;    /* _rbus_AsyncSubscribe_remove_subscription result */
+	int         evlen;       /* entry 0 event name length (0: "Device.Ev0") */
+	int         htype;       /* 0 regular, 1 direct handle type */
+	int         nulls;       /* 0 none, 1 NULL handle, 2 NULL subscription, 3 NULL eventName in entry 0 */
+	int         spec;        /* 0 full comparison, 1 the result must not be SUCCESS */
+} rus_case_t;
+
+extern rus_case_t rus_suite[];
+extern "C" rbusError_t rbusEvent_UnsubscribeEx(rbusHandle_t handle, rbusEventSubscription_t* subscription, int numSubscriptions);
+extern std::vector<std::string> rus_calls;
+extern int rus_has, rus_rm_rc, rus_unsub_rc[3], rus_async_rc;
+extern "C" void run_all_tests_rbusEvent_UnsubscribeEx(void);
+
 #endif
