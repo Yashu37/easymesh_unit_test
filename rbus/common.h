@@ -370,4 +370,25 @@ extern int ssc_impl_rc, ssc_rows, ssc_wc_count, ssc_gh; extern unsigned ssc_subi
 extern "C" rbusError_t ssc_get(rbusHandle_t h, rbusProperty_t p, rbusGetHandlerOptions_t *o);
 extern "C" void run_all_tests_subscribe_callback_handler(void);
 
+
+/* ---- _create_direct_connection_callback_handler (src/rbus/rbus.c) ---- */
+typedef struct {
+	const char *test_name;
+	const char *cn;          /* consumerName = cn + cnpad characters */
+	int         cnpad;
+	const char *param;       /* paramName */
+	const char *conf_pre;    /* consumerToBrokerConf = conf_pre + conf_pad characters + conf_post */
+	int         conf_pad;
+	const char *conf_post;
+	int         bad;         /* 0 ok, 1 request holds only consumerName + pid, 2 request stops before consumerToBrokerConf, 3 empty request */
+	int         nulls;       /* 0 none, 1 NULL handle, 2 NULL request, 3 NULL response, 4 NULL m_connection */
+} cdc_case_t;
+typedef struct { std::string addr; std::string consumer; std::string param; } cdc_call_t;
+
+extern cdc_case_t cdc_suite[];
+extern "C" void _create_direct_connection_callback_handler (rbusHandle_t handle, struct _rbusMessage* request, struct _rbusMessage** response);
+extern std::vector<cdc_call_t> cdc_calls;
+extern std::vector<std::pair<std::string, elementNode*> > cdc_map;
+extern "C" void run_all_tests_create_direct_connection_callback_handler(void);
+
 #endif
