@@ -1,5 +1,5 @@
 /*
- * HANDLER: rbusCloseDirect_SubRemove (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: rbusCloseDirect_SubRemove (fixes 1-2 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from rbus (develop @ 1cd3abd) src/rbus/rbus.c:379. Local array: rawDataTopic[RBUS_MAX_NAME_LENGTH = 256], filled only by snprintf (bounded)
  * and cleared with memset(strlen). Scaffolding: rbusEventSubscriptionInternal_t (rbus.c:114), RBUSLOG_* as no-ops, struct _rbusHandle reduced to the two connection
@@ -44,10 +44,17 @@ extern "C" rbusError_t rbusCloseDirect_SubRemove(rbusHandle_t handle, rtVector e
     rbusEventSubscriptionInternal_t* subInternal = NULL;
     char rawDataTopic[RBUS_MAX_NAME_LENGTH] = {0};
 
+    /* start fix 1 */
+    if ((handle == NULL) || (eventName == NULL)) {
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+    /* end fix 1 */
     for(i=0; i < rtVector_Size(eventSubs); ++i)
     {
         subInternal = (rbusEventSubscriptionInternal_t*)rtVector_At(eventSubs, i);
-        if(subInternal && !strcmp(subInternal->sub->eventName, eventName) && subInternal->rawData)
+        /* start fix 2 */   /* original: if(subInternal && !strcmp(subInternal->sub->eventName, eventName) && subInternal->rawData) */
+        if(subInternal && subInternal->sub && subInternal->sub->eventName && !strcmp(subInternal->sub->eventName, eventName) && subInternal->rawData)
+        /* end fix 2 */
         {
             snprintf(rawDataTopic, RBUS_MAX_NAME_LENGTH, "%s", subInternal->sub->eventName);
             errorcode = rbusMessage_RemovePrivateListener(handle, rawDataTopic, subInternal->subscriptionId);

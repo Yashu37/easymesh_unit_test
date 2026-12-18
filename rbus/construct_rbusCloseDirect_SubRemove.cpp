@@ -45,12 +45,12 @@ rcd_case_t rbusCloseDirect_SubRemove_suite[] = {
  {"ok_subscription_id_max",           {M(1, 4294967295u), E0, E0}, 250, 0, 0, 0},
  {"ok_null_event_subs_nothing_to_do", {E0, E0, E0}, 10, 0, 0, 2},
  /* ---- aborted the original, fixed ---- */
- {"crash_null_event_name",            {M(1, 1), E0, E0}, 10, 0, 0, 1},
- {"crash_null_event_name_nonraw",     {M(0, 1), O(2), E0}, 10, 0, 0, 1},
- {"crash_null_handle_raw_match",      {M(1, 1), E0, E0}, 10, 0, 0, 3},
- {"crash_null_handle_raw_second",     {O(1), M(1, 2), E0}, 10, 0, 0, 3},
- {"crash_entry_sub_null_first",       {{3, 0, 0}, M(1, 2), E0}, 10, 0, 0, 0},
- {"crash_entry_sub_null_last",        {M(1, 1), O(2), {3, 0, 0}}, 10, 0, 0, 0},
- {"crash_entry_event_name_null",      {{4, 0, 0}, M(1, 2), E0}, 10, 0, 0, 0},
+ {"reject_null_event_name",            {M(1, 1), E0, E0}, 10, 0, 0, 1},
+ {"reject_null_event_name_nonraw",     {M(0, 1), O(2), E0}, 10, 0, 0, 1},
+ {"reject_null_handle_raw_match",      {M(1, 1), E0, E0}, 10, 0, 0, 3},
+ {"reject_null_handle_raw_second",     {O(1), M(1, 2), E0}, 10, 0, 0, 3},
+ {"reject_entry_sub_null_first",       {{3, 0, 0}, M(1, 2), E0}, 10, 0, 0, 0},
+ {"reject_entry_sub_null_last",        {M(1, 1), O(2), {3, 0, 0}}, 10, 0, 0, 0},
+ {"reject_entry_event_name_null",      {{4, 0, 0}, M(1, 2), E0}, 10, 0, 0, 0},
  {NULL, {E0, E0, E0}, 0, 0, 0, 0}
 };
