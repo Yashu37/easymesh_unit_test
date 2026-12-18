@@ -1,5 +1,5 @@
 /*
- * HANDLER: _get_recursive_wildcard_handler_internal (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: _get_recursive_wildcard_handler_internal (fixes 1-2 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from rbus (develop @ 1cd3abd) src/rbus/rbus.c:1863 (made extern "C"). Local arrays: instanceName[RBUS_MAX_NAME_LENGTH = 256] (copy of the name,
  * indexed with length = strlen - 1) and wildcardName[256] (snprintf, bounded). Scaffolding: RBUSLOG_* as no-ops, ELM_PRIVATE_LOCK / UNLOCK copied from rbus_element.h,
@@ -56,6 +56,11 @@ static elementNode* harness_retrieveInstanceElementEx(rbusHandle_t handle, eleme
 /* --- copied verbatim --- */
 extern "C" rbusError_t _get_recursive_wildcard_handler_internal (rbusHandle_t handle, char const *parameterName, const char* pRequestingComp, rbusProperty_t properties, int *pCount, bool syncParents)
 {
+    /* start fix 1 */
+    if ((handle == NULL) || (pCount == NULL)) {
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+    /* end fix 1 */
     struct _rbusHandle* handleInfo = (struct _rbusHandle*)handle;
     rbusError_t result = RBUS_ERROR_SUCCESS;
     elementNode* el = NULL;
@@ -73,7 +78,9 @@ extern "C" rbusError_t _get_recursive_wildcard_handler_internal (rbusHandle_t ha
     snprintf(instanceName, RBUS_MAX_NAME_LENGTH, "%s", parameterName);
     int length = strlen(instanceName) - 1;
 
-    if ((instanceName[length] == '*') && (instanceName[length-1] == '.'))
+    /* start fix 2 */   /* original: if ((instanceName[length] == '*') && (instanceName[length-1] == '.')) : length is -1 for "" and 0 for "*", instanceName[-1] is read */
+    if ((length >= 1) && (instanceName[length] == '*') && (instanceName[length-1] == '.'))
+    /* end fix 2 */
     {
         instanceName[length] = '\0';
         length--;
@@ -116,7 +123,9 @@ extern "C" rbusError_t _get_recursive_wildcard_handler_internal (rbusHandle_t ha
             child = child->nextSibling;
         }
     }
-    else if (instanceName[length] == '.')
+    /* start fix 2 */   /* original: else if (instanceName[length] == '.') */
+    else if ((length >= 0) && (instanceName[length] == '.'))
+    /* end fix 2 */
     {
         int hasInstance = 1;
         el = retrieveInstanceElementEx(handle, handleInfo->elementRoot, instanceName, syncParents);

@@ -52,9 +52,9 @@ wcd_case_t wcd_suite[] = {
  {"ok_wildcard_len_300_cut",            "Device.Tbl.*.P", 286, "", 0},
  {"ok_wildcard_long_prefix_cut",        "Device.Tbl.", 300, ".*.P", 0},
  /* ---- aborted the original, fixed ---- */
- {"crash_underflow_empty_name",         "", 0, "", 0},
- {"crash_underflow_star_only",          "*", 0, "", 0},
- {"crash_null_pcount_single",           "Device.Prop", 0, "", 1},
- {"crash_null_handle",                  "Device.Prop", 0, "", 2},
+ {"reject_underflow_empty_name",         "", 0, "", 0},
+ {"reject_underflow_star_only",          "*", 0, "", 0},
+ {"reject_null_pcount_single",           "Device.Prop", 0, "", 1},
+ {"reject_null_handle",                  "Device.Prop", 0, "", 2},
  {NULL, "", 0, "", 0}
 };
