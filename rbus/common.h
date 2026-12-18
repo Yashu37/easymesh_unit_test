@@ -240,7 +240,7 @@ extern "C" void run_all_tests_rbusOpenDirect_SubAdd(void);
 /* ---- rbusCloseDirect_SubRemove (src/rbus/rbus.c) ---- */
 /* the part of struct _rbusHandle (src/rbus/rbus_handle.h:106) the function touches */
 struct _elementNode;
-struct _rbusHandle { void *m_connection; void *m_connectionParent; void *subscriptions; pthread_mutex_t handle_subsMutex; struct _elementNode *elementRoot; };
+struct _rbusHandle { void *m_connection; void *m_connectionParent; void *subscriptions; pthread_mutex_t handle_subsMutex; struct _elementNode *elementRoot; char *componentName; };
 typedef struct {
 	const char *test_name;
 	rod_entry_t e[3];        /* same entry kinds as rbusOpenDirect_SubAdd */
@@ -337,5 +337,37 @@ typedef struct {
 extern gpn_case_t gpn_suite[];
 extern "C" void _get_parameter_names_recurse(rbusHandle_t handle, elementNode* el, int* count, struct _rbusMessage* response, int requestedDepth, int currentDepth, bool syncTables);
 extern "C" void run_all_tests_get_parameter_names_recurse(void);
+
+
+/* ---- _subscribe_callback_handler (src/rbus/rbus.c) ---- */
+typedef struct {
+	const char *test_name;
+	const char *event;       /* event name in the request */
+	int         epad;        /* >0: event = event + epad characters + "." and the table element is registered under that path too */
+	int         method;      /* 0 METHOD_SUBSCRIBE, 1 METHOD_UNSUBSCRIBE */
+	int         has_payload; /* 0 none, 1 payload message, 2 flag set but no message */
+	int         hasFilter;   /* payload carries a relation filter */
+	int         publish;     /* publishOnSubscribe */
+	int         raw;         /* rawData */
+	int         comp;        /* componentId / interval / duration in the payload */
+	int         interval;
+	int         duration;
+	int         impl_rc;     /* subscribeHandlerImpl result */
+	unsigned    subid;       /* subscription id it returns */
+	int         rows;        /* table rows the stand-in returns */
+	int         wc_count;    /* entries the wildcard stand-in counts */
+	int         gh;          /* property getHandler: 0 value 42, 1 success without a value, 2 fails */
+	int         bad;         /* 0 ok, 1 empty request, 2 event name only */
+	int         nulls;       /* 0 none, 1 NULL handle, 2 NULL request, 3 NULL response, 4 NULL method */
+} ssc_case_t;
+typedef struct { char op; std::string a; std::string b; } ssc_call_t;
+
+extern ssc_case_t ssc_suite[];
+extern "C" void _subscribe_callback_handler (rbusHandle_t handle, struct _rbusMessage* request, struct _rbusMessage** response, char const* method);
+extern std::vector<ssc_call_t> ssc_calls;
+extern std::vector<std::pair<std::string, elementNode*> > ssc_map;
+extern int ssc_impl_rc, ssc_rows, ssc_wc_count, ssc_gh; extern unsigned ssc_subid;
+extern "C" rbusError_t ssc_get(rbusHandle_t h, rbusProperty_t p, rbusGetHandlerOptions_t *o);
+extern "C" void run_all_tests_subscribe_callback_handler(void);
 
 #endif

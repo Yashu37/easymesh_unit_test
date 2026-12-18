@@ -45,7 +45,10 @@ int main(void)
 //	run_all_tests_get_recursive_wildcard_handler_internal();
 
 	// src: _get_parameter_names_recurse (rbus src/rbus/rbus.c)
-	run_all_tests_get_parameter_names_recurse();
+//	run_all_tests_get_parameter_names_recurse();
+
+	// src: _subscribe_callback_handler (rbus src/rbus/rbus.c)
+	run_all_tests_subscribe_callback_handler();
 
 	return 0;
 }
