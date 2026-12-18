@@ -204,6 +204,7 @@ extern "C" void run_all_tests_validate_and_execute_get_cmd(void);
 #include <vector>
 extern "C" {
 #include <rtVector.h>
+#include <rtList.h>
 }
 
 #define ROD_GUARD 128
@@ -259,11 +260,14 @@ extern "C" void run_all_tests_rbusCloseDirect_SubRemove(void);
 
 
 /* ---- unregisterTableRow (src/rbus/rbus.c) ---- */
-/* the part of elementNode (src/rbus/rbus_element.h) the function touches */
+/* elementNode: the REAL layout of src/rbus/rbus_element.h (the real getEmptyElementNode / insertElement allocate and fill it) */
+#include <rtTime.h>
 typedef struct _elementNode {
 	char *name; char *fullName;
-	struct _elementNode *parent, *child, *nextSibling;
+	struct _elementNode *parent, *child, *nextSibling, *nextPrune;
 	rbusElementType_t type; rbusElementCallbackTable_t cbTable;
+	rtList subscriptions;
+	char *alias; char *changeComp; rtTime_t changeTime;
 	pthread_mutex_t elmMutex;
 } elementNode;
 typedef struct {
@@ -608,5 +612,62 @@ extern "C" rbusError_t rbusEvent_UnsubscribeEx(rbusHandle_t handle, rbusEventSub
 extern std::vector<std::string> rus_calls;
 extern int rus_has, rus_rm_rc, rus_unsub_rc[3], rus_async_rc;
 extern "C" void run_all_tests_rbusEvent_UnsubscribeEx(void);
+
+
+/* ---- rbusEvent_PublishRawData (src/rbus/rbus.c) ---- */
+/* rbusSubscription_t, copied from src/rbus/rbus_subscriptions.h (TokenChain / rbusFilter_t members as pointers) */
+typedef struct _rbusSubscription
+{
+    char* listener;
+    char* eventName;
+    int32_t componentId;
+    rbusFilter_t filter;
+    int32_t interval;
+    int32_t duration;
+    bool autoPublish;
+    void* tokens;
+    elementNode* element;
+    rtList instances;
+    bool rawData;
+    uint32_t subscriptionId;
+} rbusSubscription_t;
+typedef struct {
+	const char *test_name;
+	int         nsubs;       /* number of subscribers (0..4) */
+	int         kind[4];     /* 0 raw ok, 1 not raw data, 2 NULL subscriber data, 3 raw with NULL eventName, 4 raw with NULL listener, 5 raw ok but the core publish fails */
+	int         elem;        /* 0 element not found, 1 element with the subscriber list, 2 element without list, 3 handle without element root */
+	int         evlen;       /* event name length (0: "Device.Ev") */
+	int         datalen;     /* rawDataLen */
+	int         send_rc;     /* rbus_sendData result */
+	int         htype;       /* 0 regular, 1 direct handle type */
+	int         nulls;       /* 0 none, 1 NULL handle, 2 NULL eventData, 3 NULL name */
+} rpd_case_t;
+
+extern rpd_case_t rpd_suite[];
+extern "C" rbusError_t rbusEvent_PublishRawData(rbusHandle_t handle, rbusEventRawData_t* eventData);
+extern std::vector<std::string> rpd_calls;
+extern int rpd_send_rc;
+extern elementNode *rpd_el;
+extern const void *rpd_data;
+extern "C" void run_all_tests_rbusEvent_PublishRawData(void);
+
+
+/* ---- insertElement (src/rbus/rbus_element.c) ---- */
+typedef struct {
+	const char *test_name;
+	const char *pre1;  int pre1type;   /* registered first (NULL: none) */
+	const char *pre2;  int pre2type;   /* registered second (NULL: none) */
+	const char *name;                  /* element registered by the call under test (NULL name when nulls == 3) */
+	int         gen;                   /* > 0: name = "Device." + (gen - 7) characters instead of `name` */
+	int         type;                  /* rbusElementType_t of the element */
+	int         nulls;                 /* 0 none, 1 NULL root, 2 NULL elem, 3 NULL name */
+	int         spec;                  /* 0 compare the tree, 1 name is invalid: NULL and the tree unchanged */
+} rie_case_t;
+
+extern rie_case_t rie_suite[];
+extern "C" elementNode* insertElement(elementNode* root, rbusDataElement_t* elem);
+extern "C" elementNode* getEmptyElementNode(void);
+extern std::vector<std::string> rie_calls;
+extern "C" void run_all_tests_insertElement(void);
 
 #endif

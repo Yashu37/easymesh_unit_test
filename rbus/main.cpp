@@ -78,7 +78,13 @@ int main(void)
 //	run_all_tests_rbusEvent_SubscribeExRawData();
 
 	// src: rbusEvent_UnsubscribeEx (rbus src/rbus/rbus.c)
-	run_all_tests_rbusEvent_UnsubscribeEx();
+//	run_all_tests_rbusEvent_UnsubscribeEx();
+
+	// src: rbusEvent_PublishRawData (rbus src/rbus/rbus.c)
+//	run_all_tests_rbusEvent_PublishRawData();
+
+	// src: insertElement (rbus src/rbus/rbus_element.c)
+	run_all_tests_insertElement();
 
 	return 0;
 }
