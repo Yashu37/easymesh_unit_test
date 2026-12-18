@@ -33,7 +33,10 @@ int main(void)
 //	run_all_tests_rbusOpenDirect_SubAdd();
 
 	// src: rbusCloseDirect_SubRemove (rbus src/rbus/rbus.c)
-	run_all_tests_rbusCloseDirect_SubRemove();
+//	run_all_tests_rbusCloseDirect_SubRemove();
+
+	// src: unregisterTableRow (rbus src/rbus/rbus.c)
+	run_all_tests_unregisterTableRow();
 
 	return 0;
 }

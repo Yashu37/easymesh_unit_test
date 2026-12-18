@@ -2,6 +2,7 @@
 #define RBUS_COMMON_H
 
 #include <stddef.h>
+#include <pthread.h>
 #include <rbus.h>
 
 /* ---- set_filter_value (utils/rbuscli/rbuscli.c) ----
@@ -238,7 +239,7 @@ extern "C" void run_all_tests_rbusOpenDirect_SubAdd(void);
 
 /* ---- rbusCloseDirect_SubRemove (src/rbus/rbus.c) ---- */
 /* the part of struct _rbusHandle (src/rbus/rbus_handle.h:106) the function touches */
-struct _rbusHandle { void *m_connection; void *m_connectionParent; };
+struct _rbusHandle { void *m_connection; void *m_connectionParent; void *subscriptions; pthread_mutex_t handle_subsMutex; };
 typedef struct {
 	const char *test_name;
 	rod_entry_t e[3];        /* same entry kinds as rbusOpenDirect_SubAdd */
@@ -254,5 +255,25 @@ extern "C" rbusError_t rbusCloseDirect_SubRemove(rbusHandle_t handle, rtVector e
 extern std::vector<rcd_call_t> rcd_calls;
 extern int rcd_rm_rc, rcd_add_rc;
 extern "C" void run_all_tests_rbusCloseDirect_SubRemove(void);
+
+
+/* ---- unregisterTableRow (src/rbus/rbus.c) ---- */
+/* the part of elementNode (src/rbus/rbus_element.h) the function touches */
+typedef struct _elementNode { char *fullName; struct _elementNode *parent; } elementNode;
+typedef struct {
+	const char *test_name;
+	int         tlen;        /* length of the table instance fullName */
+	int         rlen;        /* length of the row instance fullName */
+	int         subs;        /* handle->subscriptions non-NULL */
+	int         pub_rc;      /* rbusEvent_Publish result */
+	int         kind;        /* 0 normal; 1 NULL rowInstElem; 2 NULL handle; 3 row fullName NULL; 4 row parent NULL */
+} utr_case_t;
+typedef struct { char op; std::string name; void *ptr; int flag; std::string row; } utr_call_t;
+
+extern utr_case_t unregisterTableRow_suite[];
+extern "C" void unregisterTableRow(rbusHandle_t handle, elementNode* rowInstElem);
+extern std::vector<utr_call_t> utr_calls;
+extern int utr_pub_rc;
+extern "C" void run_all_tests_unregisterTableRow(void);
 
 #endif
