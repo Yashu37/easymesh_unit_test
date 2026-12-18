@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include "common.h"
-extern "C" void run_all_tests_rbusOpenDirect_SubAdd(void);
 
 int main(void)
 {
@@ -31,7 +30,10 @@ int main(void)
 //	run_all_tests_validate_and_execute_get_cmd();
 
 	// src: rbusOpenDirect_SubAdd (rbus src/rbus/rbus.c)
-	run_all_tests_rbusOpenDirect_SubAdd();
+//	run_all_tests_rbusOpenDirect_SubAdd();
+
+	// src: rbusCloseDirect_SubRemove (rbus src/rbus/rbus.c)
+	run_all_tests_rbusCloseDirect_SubRemove();
 
 	return 0;
 }

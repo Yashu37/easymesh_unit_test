@@ -235,4 +235,24 @@ extern std::vector<rod_call_t> rod_calls;
 extern int rod_has, rod_rm_rc, rod_add_rc;
 extern "C" void run_all_tests_rbusOpenDirect_SubAdd(void);
 
+
+/* ---- rbusCloseDirect_SubRemove (src/rbus/rbus.c) ---- */
+/* the part of struct _rbusHandle (src/rbus/rbus_handle.h:106) the function touches */
+struct _rbusHandle { void *m_connection; void *m_connectionParent; };
+typedef struct {
+	const char *test_name;
+	rod_entry_t e[3];        /* same entry kinds as rbusOpenDirect_SubAdd */
+	int         nlen;        /* length of the event name (all names) */
+	int         rm_rc;       /* rbusMessage_RemovePrivateListener result */
+	int         add_rc;      /* rbusMessage_AddListener result */
+	int         kind;        /* 0 normal; 1 NULL eventName; 2 NULL eventSubs; 3 NULL handle */
+} rcd_case_t;
+typedef struct { char op; std::string topic; unsigned id; void *user; void *conn; } rcd_call_t;
+
+extern rcd_case_t rbusCloseDirect_SubRemove_suite[];
+extern "C" rbusError_t rbusCloseDirect_SubRemove(rbusHandle_t handle, rtVector eventSubs, char const* eventName);
+extern std::vector<rcd_call_t> rcd_calls;
+extern int rcd_rm_rc, rcd_add_rc;
+extern "C" void run_all_tests_rbusCloseDirect_SubRemove(void);
+
 #endif
