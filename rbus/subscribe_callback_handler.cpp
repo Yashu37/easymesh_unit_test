@@ -1,5 +1,5 @@
 /*
- * HANDLER: _subscribe_callback_handler (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: _subscribe_callback_handler (fixes 1-2 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from rbus (develop @ 1cd3abd) src/rbus/rbus.c:2579 (made extern "C"). Local arrays: fullName[256] and row_instance[256] in the table branch, both written by snprintf
  * (bounded). Scaffolding: RBUSLOG_* as no-ops, ELM_PRIVATE_LOCK / UNLOCK copied from rbus_element.h, METHOD_SUBSCRIBE / MAX_METHOD_NAME_LENGTH as in rbuscore, elementNode / struct
@@ -114,7 +114,19 @@ extern "C" void _subscribe_callback_handler (rbusHandle_t handle, rbusMessage re
     elementNode* el = NULL;
     rbusError_t ret = RBUS_ERROR_SUCCESS;
 
+    /* start fix 1 */
+    if (response == NULL) {
+        return;
+    }
+    /* end fix 1 */
     rbusMessage_Init(response);
+
+    /* start fix 2 */
+    if ((handle == NULL) || (request == NULL) || (method == NULL)) {
+        rbusMessage_SetInt32(*response, RBUSCORE_ERROR_INVALID_PARAM);
+        return;
+    }
+    /* end fix 2 */
 
     if((RT_OK == rbusMessage_GetString(request, &event_name)) &&
         (RT_OK == rbusMessage_GetString(request, &sender)))

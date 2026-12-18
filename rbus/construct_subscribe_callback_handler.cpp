@@ -53,9 +53,9 @@ ssc_case_t ssc_suite[] = {
  {"ok_empty_request",                  "Device.Prop", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 0, 0, 0, 1, 0},
  {"ok_event_only_request",             "Device.Prop", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 2, 0},
  /* ---- aborted the original, fixed ---- */
- {"crash_null_handle",                 "Device.Prop", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 0, 0, 0, 0, 1},
- {"crash_null_request",                "Device.Prop", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 0, 0, 0, 0, 2},
- {"crash_null_response",               "Device.Prop", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 44, 0, 0, 0, 0, 3},
- {"crash_null_method",                 "Device.Prop", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 4},
+ {"reject_null_handle",                 "Device.Prop", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 0, 0, 0, 0, 1},
+ {"reject_null_request",                "Device.Prop", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 0, 0, 0, 0, 2},
+ {"reject_null_response",               "Device.Prop", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 44, 0, 0, 0, 0, 3},
+ {"reject_null_method",                 "Device.Prop", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 4},
  {NULL, "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 };
