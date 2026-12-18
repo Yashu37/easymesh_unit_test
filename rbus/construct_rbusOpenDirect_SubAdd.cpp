@@ -15,7 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "rbusOpenDirect_SubAdd.h"
+#include "common.h"
 
 #define E0 {0, 0, 0}
 #define M(raw, id) {1, raw, id}

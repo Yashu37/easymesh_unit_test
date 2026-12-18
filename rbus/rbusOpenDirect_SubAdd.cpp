@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "rbusOpenDirect_SubAdd.h"
+#include "common.h"
 
 #define RBUSLOG_WARN(...)  do { } while (0)
 #define RBUSLOG_ERROR(...) do { } while (0)
