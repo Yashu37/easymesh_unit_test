@@ -11,7 +11,7 @@
  * Expected (CORRECT behaviour): the return code, the request and the row list of the reference in the runner; a NULL tableName / rowNames is refused with INVALID_INPUT.
  * spec_* rows are wrong behaviour of the original, they stay failing: row names that do not fit fullName[256] are cut (table name + instance number + '.' of 256 characters or more);
  * a count larger than the number of rows in the response is accepted and the missing rows are built from uninitialised instance numbers.
- * No array overflow / underflow: fullName[256] is written by snprintf. Rows named crash_* abort the original (NULL arguments): they run LAST and UNFORKED.
+ * No array overflow / underflow: fullName[256] is written by snprintf. Rows named reject_* aborted the original (NULL arguments); they pass with fixes 1-2.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -53,8 +53,8 @@ rgrn_case_t rgrn_suite[] = {
  {"spec_table_len_254_name_cut",      254, 0, 0, 1, 1, 1, 0, 0, 0, 0},
  {"spec_table_len_255_name_cut",      255, 0, 0, 2, 2, 1, 0, 0, 0, 0},
  {"spec_count_larger_than_rows",      0, 0, 0, 5, 2, 1, 0, 0, 0, 0},
- /* ---- abort the original (run last, unforked) ---- */
- {"crash_null_row_names",             0, 0, 0, 1, 1, 1, 0, 0, 0, 3},
- {"crash_null_table_name",            0, 0, 0, 1, 1, 1, 0, 0, 0, 2},
+ /* ---- aborted the original, fixed ---- */
+ {"reject_null_row_names",             0, 0, 0, 1, 1, 1, 0, 0, 0, 3},
+ {"reject_null_table_name",            0, 0, 0, 1, 1, 1, 0, 0, 0, 2},
  {NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 };

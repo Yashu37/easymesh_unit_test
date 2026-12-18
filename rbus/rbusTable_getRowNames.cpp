@@ -1,5 +1,5 @@
 /*
- * HANDLER: rbusTable_getRowNames (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: rbusTable_getRowNames (fixes 1-2 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from rbus (develop @ 1cd3abd) src/rbus/rbus.c:4722 (made extern "C"). Local array: fullName[RBUS_MAX_NAME_LENGTH = 256] per row, written by snprintf (bounded).
  * Scaffolding: RBUSLOG_* as no-ops, VERIFY_NULL as in rbus.c, rbusLegacyReturn_t, rbusCoreError_to_rbusError and CCSPError_to_rbusError copied from rbus.c, struct _rbusHandle =
@@ -190,6 +190,13 @@ extern "C" rbusError_t rbusTable_getRowNames(
     struct _rbusHandle* handleInfo = (struct _rbusHandle*) handle;
 
     VERIFY_NULL(handle);
+
+    /* start fix 1 */
+    VERIFY_NULL(tableName);
+    /* end fix 1 */
+    /* start fix 2 */
+    VERIFY_NULL(rowNames);
+    /* end fix 2 */
 
     if (handleInfo->m_handleType != RBUS_HWDL_TYPE_REGULAR)
         return RBUS_ERROR_INVALID_HANDLE;
