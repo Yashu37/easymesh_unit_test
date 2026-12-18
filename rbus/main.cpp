@@ -51,7 +51,10 @@ int main(void)
 //	run_all_tests_subscribe_callback_handler();
 
 	// src: _create_direct_connection_callback_handler (rbus src/rbus/rbus.c)
-	run_all_tests_create_direct_connection_callback_handler();
+//	run_all_tests_create_direct_connection_callback_handler();
+
+	// src: rbus_open (rbus src/rbus/rbus.c)
+	run_all_tests_rbus_open();
 
 	return 0;
 }

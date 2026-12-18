@@ -240,7 +240,7 @@ extern "C" void run_all_tests_rbusOpenDirect_SubAdd(void);
 /* ---- rbusCloseDirect_SubRemove (src/rbus/rbus.c) ---- */
 /* the part of struct _rbusHandle (src/rbus/rbus_handle.h:106) the function touches */
 struct _elementNode;
-struct _rbusHandle { void *m_connection; void *m_connectionParent; void *subscriptions; pthread_mutex_t handle_subsMutex; struct _elementNode *elementRoot; char *componentName; };
+struct _rbusHandle { void *m_connection; void *m_connectionParent; void *subscriptions; pthread_mutex_t handle_subsMutex; struct _elementNode *elementRoot; char *componentName; int32_t componentId; rtVector eventSubs; rtVector messageCallbacks; pthread_mutex_t handle_eventSubsMutex; int m_handleType; };
 typedef struct {
 	const char *test_name;
 	rod_entry_t e[3];        /* same entry kinds as rbusOpenDirect_SubAdd */
@@ -390,5 +390,28 @@ extern "C" void _create_direct_connection_callback_handler (rbusHandle_t handle,
 extern std::vector<cdc_call_t> cdc_calls;
 extern std::vector<std::pair<std::string, elementNode*> > cdc_map;
 extern "C" void run_all_tests_create_direct_connection_callback_handler(void);
+
+
+/* ---- rbus_open (src/rbus/rbus.c) ---- */
+typedef struct {
+	const char *test_name;
+	const char *name;        /* componentName = name + namepad 'n' characters */
+	int         namepad;
+	int         reopen;      /* 1: a handle with this name is already open (and the only one) */
+	int         others;      /* other handles already open */
+	int         conn;        /* broker connection already open before the call (ignored when reopen: the stand-in keeps it) */
+	int         broker_rc;   /* rbus_openBrokerConnection result */
+	int         reg_rc;      /* rbus_registerObj result */
+	int         tmo_rc;      /* rbusHandle_TimeoutValuesInit result */
+	int         nulls;       /* 0 none, 1 NULL handle, 2 NULL componentName, 3 both */
+} ropen_case_t;
+
+extern ropen_case_t ropen_suite[];
+extern "C" rbusError_t rbus_open(rbusHandle_t* handle, char const* componentName);
+extern std::vector<std::string> ropen_calls;
+extern std::vector<rbusHandle_t> ropen_list;
+extern void *ropen_conn;
+extern int ropen_broker_rc, ropen_reg_rc, ropen_tmo_rc;
+extern "C" void run_all_tests_rbus_open(void);
 
 #endif
