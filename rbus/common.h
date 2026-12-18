@@ -323,4 +323,19 @@ extern std::vector<std::pair<std::string, int> > wcd_lookups;                 /*
 extern std::vector<std::pair<std::string, elementNode*> > wcd_map;            /* instance path -> element the stand-in lookup returns */
 extern "C" void run_all_tests_get_recursive_wildcard_handler_internal(void);
 
+
+/* ---- _get_parameter_names_recurse (src/rbus/rbus.c) ---- */
+typedef struct {
+	const char *test_name;
+	int         start;       /* start element: 0 Device, 1 Device.Obj, 2 Device.Tbl, 3 Device.Prop, 4 row Device.Tbl.1, 5 Device.TG (table with getHandler), 6 NULL */
+	int         depth;       /* requestedDepth */
+	int         mode;        /* 0 response message, 1 count, 2 neither */
+	int         sync;        /* syncTables */
+	int         lpad;        /* >0: Device also has the object LongObj and the property LongProp whose fullName is lpad characters long */
+} gpn_case_t;
+
+extern gpn_case_t gpn_suite[];
+extern "C" void _get_parameter_names_recurse(rbusHandle_t handle, elementNode* el, int* count, struct _rbusMessage* response, int requestedDepth, int currentDepth, bool syncTables);
+extern "C" void run_all_tests_get_parameter_names_recurse(void);
+
 #endif

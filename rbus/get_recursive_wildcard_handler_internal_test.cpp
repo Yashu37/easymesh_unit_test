@@ -2,7 +2,7 @@
  * TEST RUNNER: get_recursive_wildcard_handler_internal_test
  *
  * Poisoned around the call (here, never in the handler): ROD_GUARD bytes right behind the parameterName string, the requesting-component string, the stand-in handle, the *pCount
- * int and every elementNode / name string of the element tree (all exact size), so a read or write past any of them is reported by ASan as use-after-poison; the handler's
+ * int and every elementNode / name string of the element wcdtree (all exact size), so a read or write past any of them is reported by ASan as use-after-poison; the handler's
  * instanceName[256] / wildcardName[256] stack arrays are covered by ASan's stack redzones (a read of instanceName[-1] is a stack-buffer-underflow). PASS = the lookups
  * (name, syncTables), the callbacks (op, name, component), the result, *pCount and the length of the properties list equal the CORRECT behaviour computed here by an independent
  * reference of the whole algorithm. crash_* cases ABORT on the original: they run last and unforked (WCD_ONLY=<name> runs one case, FORK_CRASH=1 forks each crash case).
@@ -23,8 +23,8 @@ static char *mkstr(const std::string &s)
 	memset(p, 0x5A, s.size() + 1 + ROD_GUARD); memcpy(p, s.c_str(), s.size() + 1);
 	return p;
 }
-struct tree { std::vector<elementNode *> nodes; std::vector<char *> strs; };
-static elementNode *mknode(tree &t, const char *name, const std::string &full, elementNode *parent, rbusElementType_t type, rbusGetHandler_t get = NULL)
+struct wcdtree { std::vector<elementNode *> nodes; std::vector<char *> strs; };
+static elementNode *mknode(wcdtree &t, const char *name, const std::string &full, elementNode *parent, rbusElementType_t type, rbusGetHandler_t get = NULL)
 {
 	elementNode *n = (elementNode *)malloc(sizeof(*n) + ROD_GUARD); memset(n, 0, sizeof(*n));
 	n->name = mkstr(name); n->fullName = mkstr(full); n->parent = parent; n->type = type; n->cbTable.getHandler = get;
@@ -49,8 +49,8 @@ static std::string conv(const char *preg, const char *pinst)
 	}
 	return out;
 }
-struct ref { std::vector<gpp_call_t> calls; std::vector<std::pair<std::string, int> > lookups; int count; };
-static void walk_partial(elementNode *node, const char *query, const char *comp, ref &r)
+struct wcdref { std::vector<gpp_call_t> calls; std::vector<std::pair<std::string, int> > lookups; int count; };
+static void walk_partial(elementNode *node, const char *query, const char *comp, wcdref &r)
 {
 	if (!node) return;
 	if (node->type == RBUS_ELEMENT_TYPE_TABLE && node->cbTable.tableSyncHandler) r.calls.push_back({'S', node->fullName, ""});
@@ -63,7 +63,7 @@ static void walk_partial(elementNode *node, const char *query, const char *comp,
 		else if (ch->child && !(ch->parent->type == RBUS_ELEMENT_TYPE_TABLE && strcmp(ch->name, "{i}") == 0 && ch->cbTable.getHandler == NULL)) walk_partial(ch, query, comp, r);
 	}
 }
-static elementNode *lookup(const std::string &name, bool sync, ref &r)
+static elementNode *lookup(const std::string &name, bool sync, wcdref &r)
 {
 	r.lookups.push_back(std::make_pair(name, (int)sync));
 	std::string path; char *sp = NULL; char *dup = strdup(name.c_str());
@@ -73,7 +73,7 @@ static elementNode *lookup(const std::string &name, bool sync, ref &r)
 	for (auto &e : wcd_map) if (e.first == path) return e.second;
 	return NULL;
 }
-static int ref_wild(const std::string &param, bool sync, const char *comp, ref &r)
+static int ref_wild(const std::string &param, bool sync, const char *comp, wcdref &r)
 {
 	std::string inst = param.size() > 255 ? param.substr(0, 255) : param;
 	int result = RBUS_ERROR_SUCCESS;
@@ -113,7 +113,7 @@ static int ref_wild(const std::string &param, bool sync, const char *comp, ref &
 
 static int run(const wcd_case_t *tc, int fork_it)
 {
-	tree t; wcd_map.clear();
+	wcdtree t; wcd_map.clear();
 	elementNode *root = (elementNode *)malloc(sizeof(*root) + ROD_GUARD); memset(root, 0, sizeof(*root)); pthread_mutex_init(&root->elmMutex, NULL);
 	root->name = mkstr(""); root->fullName = mkstr(""); t.nodes.push_back(root); t.strs.push_back(root->name); t.strs.push_back(root->fullName);
 	elementNode *dev = mknode(t, "Device", "Device", root, T_OBJ);
@@ -153,7 +153,7 @@ static int run(const wcd_case_t *tc, int fork_it)
 	for (char *s : t.strs) gp(s, strlen(s) + 1, false);
 	if (pname) gp(pname, strlen(pname) + 1, false); gp(comp, strlen(comp) + 1, false); gp(h, sizeof(*h), false); gp(cnt, sizeof(int), false);
 	printf("    result %d, %zu lookups, %zu callbacks, *pCount %d\n", (int)ret, wcd_lookups.size(), gpp_calls.size(), *cnt); fflush(stdout);
-	ref r; r.count = 0; int want_ret;
+	wcdref r; r.count = 0; int want_ret;
 	if (tc->kind != 0) want_ret = RBUS_ERROR_INVALID_INPUT; else want_ret = ref_wild(param, true, comp, r);
 	if ((int)ret != want_ret) { snprintf(why, sizeof(why), "returned %d, expected %d", (int)ret, want_ret); return 0; }
 	if (wcd_lookups.size() != r.lookups.size()) { snprintf(why, sizeof(why), "%zu lookups, expected %zu", wcd_lookups.size(), r.lookups.size()); return 0; }

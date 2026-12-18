@@ -5,7 +5,7 @@
  * behind the query string, the requesting-component string, the stand-in handle and the *pCount int (all exact size), so a read or write past any of them is reported
  * by ASan as use-after-poison; the handler's instanceName[256] / partialPath[256] stack arrays are covered by ASan's stack redzones (the converted-name overflow is a
  * stack-buffer-overflow). PASS = the recorded callbacks (op, name, requesting component), *pCount and the length of the properties list equal the CORRECT behaviour computed
- * here by an independent bounded reference of the tree walk. crash_* cases ABORT on the original: they run last and unforked (GPP_ONLY=<name> runs one case, FORK_CRASH=1 forks
+ * here by an independent bounded reference of the gpptree walk. crash_* cases ABORT on the original: they run last and unforked (GPP_ONLY=<name> runs one case, FORK_CRASH=1 forks
  * each crash case).
  */
 #include <stdio.h>
@@ -39,8 +39,8 @@ static char *mkstr(const std::string &s)
 	memset(p, 0x5A, s.size() + 1 + ROD_GUARD); memcpy(p, s.c_str(), s.size() + 1);
 	return p;
 }
-struct tree { std::vector<elementNode *> nodes; std::vector<char *> strs; };
-static elementNode *mknode(tree &t, const std::string &name, const std::string &full, elementNode *parent, rbusElementType_t type)
+struct gpptree { std::vector<elementNode *> nodes; std::vector<char *> strs; };
+static elementNode *mknode(gpptree &t, const std::string &name, const std::string &full, elementNode *parent, rbusElementType_t type)
 {
 	elementNode *n = (elementNode *)malloc(sizeof(*n) + ROD_GUARD); memset(n, 0, sizeof(*n));
 	n->name = mkstr(name); n->fullName = mkstr(full); n->parent = parent; n->type = type;
@@ -48,7 +48,7 @@ static elementNode *mknode(tree &t, const std::string &name, const std::string &
 	t.nodes.push_back(n); t.strs.push_back(n->name); t.strs.push_back(n->fullName);
 	return n;
 }
-static void poison_tree(tree &t, bool on)
+static void poison_tree(gpptree &t, bool on)
 {
 	for (elementNode *n : t.nodes) gp(n, sizeof(*n), on);
 	for (char *s : t.strs) gp(s, strlen(s) + 1, on);
@@ -70,8 +70,8 @@ static std::string conv(const char *preg, const char *pinst)
 }
 static std::string cut(const std::string &s, size_t n) { return s.size() > n ? s.substr(0, n) : s; }
 
-struct ref { std::vector<gpp_call_t> calls; int count; };
-static void walk(elementNode *node, const char *query, const char *comp, ref &r)
+struct gppref { std::vector<gpp_call_t> calls; int count; };
+static void walk(elementNode *node, const char *query, const char *comp, gppref &r)
 {
 	if (!node) return;
 	std::string c = comp ? comp : "(null)";
@@ -96,7 +96,7 @@ static void walk(elementNode *node, const char *query, const char *comp, ref &r)
 
 static int run(const gpp_case_t *tc, int fork_it)
 {
-	tree t;
+	gpptree t;
 	std::string nfull = tc->ntype == 0 ? "Device.T.{i}" : "Device.T.{i}.Tbl" + std::string((size_t)tc->npad, 'b');
 	elementNode *root = tc->ntype == 3 ? NULL : mknode(t, "n", nfull, NULL, (tc->ntype == 0) ? (rbusElementType_t)0 : RBUS_ELEMENT_TYPE_TABLE);
 	if (root) {
@@ -136,7 +136,7 @@ static int run(const gpp_case_t *tc, int fork_it)
 	_get_recursive_partialpath_handler(root, query, (rbusHandle_t)h, comp, props, pcnt, 0);
 	poison_tree(t, false); if (query) gp(query, strlen(query) + 1, false); gp(comp, strlen(comp) + 1, false); gp(h, sizeof(*h), false); gp(cnt, sizeof(int), false);
 	printf("    %zu callbacks, *pCount %d, list %u\n", gpp_calls.size(), *cnt, rbusProperty_Count(props) - 1); fflush(stdout);
-	ref r; r.count = 0;
+	gppref r; r.count = 0;
 	if (tc->kind == 0) walk(root, query, comp, r);
 	if (gpp_calls.size() != r.calls.size()) { snprintf(why, sizeof(why), "%zu callbacks, expected %zu", gpp_calls.size(), r.calls.size()); return 0; }
 	for (size_t i = 0; i < r.calls.size(); i++) {
