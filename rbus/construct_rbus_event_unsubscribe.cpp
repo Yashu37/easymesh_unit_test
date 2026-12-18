@@ -11,7 +11,7 @@
  * Expected (CORRECT behaviour): the return code, the ordered listener / unsubscribe calls (with the full topic and the decoded payload) and the eventSubs content / dirty flag of
  * the reference in the runner; NULL handle / subInternal / sub / eventSubs are refused with INVALID_INPUT. spec_* rows are wrong behaviour of the original, they stay failing: a
  * raw topic of 256 characters or more is cut in rawDataTopic[256] (the listener lookup / removal then uses a different topic than the one that was registered).
- * No array overflow / underflow: rawDataTopic[256] is written by snprintf. Rows named crash_* abort the original (NULL arguments): they run LAST and UNFORKED.
+ * No array overflow / underflow: rawDataTopic[256] is written by snprintf. Rows named reject_* aborted the original (NULL arguments); they pass with fixes 1-2.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -42,10 +42,10 @@ reu_case_t reu_suite[] = {
  /* wrong behaviour on the original (stay failing): raw topic longer than 255 characters is cut */
  {"spec_raw_event_len_248_topic_256",   248, 5, 6, 7, 0, 1, 0, 1, 0, 1, 0},
  {"spec_raw_event_len_255_topic_263",   255, 5, 6, 7, 0, 1, 0, 1, 0, 1, 0},
- /* ---- abort the original (run last, unforked) ---- */
- {"crash_null_handle",                  0, 5, 6, 7, 0, 0, 0, 0, 0, 1, 1},
- {"crash_null_sub_internal",            0, 5, 6, 7, 0, 0, 0, 0, 0, 1, 2},
- {"crash_null_sub",                     0, 5, 6, 7, 0, 0, 0, 0, 0, 1, 3},
- {"crash_null_event_subs",              0, 5, 6, 7, 0, 0, 0, 0, 0, 1, 5},
+ /* ---- aborted the original, fixed ---- */
+ {"reject_null_handle",                  0, 5, 6, 7, 0, 0, 0, 0, 0, 1, 1},
+ {"reject_null_sub_internal",            0, 5, 6, 7, 0, 0, 0, 0, 0, 1, 2},
+ {"reject_null_sub",                     0, 5, 6, 7, 0, 0, 0, 0, 0, 1, 3},
+ {"reject_null_event_subs",              0, 5, 6, 7, 0, 0, 0, 0, 0, 1, 5},
  {NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 };

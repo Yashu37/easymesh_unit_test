@@ -1,5 +1,5 @@
 /*
- * HANDLER: _rbus_event_unsubscribe (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: _rbus_event_unsubscribe (fixes 1-2 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from rbus (develop @ 1cd3abd) src/rbus/rbus.c:5006 (made extern "C"). Local array: rawDataTopic[RBUS_MAX_NAME_LENGTH = 256] ("rawdata.<event>", snprintf, bounded).
  * Scaffolding: RBUSLOG_* as no-ops, struct _rbusHandle = the layout in common.h, rbusEventSubscriptionInternal_t (common.h), rbusEvent_CreateSubscribePayload copied from rbus.c, and
@@ -79,7 +79,20 @@ extern "C" rbusError_t _rbus_event_unsubscribe(
     rbusError_t errorcode = RBUS_ERROR_SUCCESS;
     struct _rbusHandle* handleInfo = (struct _rbusHandle*)handle;
     char rawDataTopic[RBUS_MAX_NAME_LENGTH] = {0};
-    rbusEventSubscription_t* subscription = (rbusEventSubscription_t*)subInternal->sub;
+    /* start fix 1 */
+    rbusEventSubscription_t* subscription = NULL;
+    if ((handleInfo == NULL) || (subInternal == NULL) || (subInternal->sub == NULL))
+    {
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+    subscription = (rbusEventSubscription_t*)subInternal->sub;
+    /* end fix 1 */
+    /* start fix 2 */
+    if (handleInfo->eventSubs == NULL)
+    {
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+    /* end fix 2 */
 
     RBUSLOG_DEBUG("unsubscribe for %s", subscription->eventName);
 
