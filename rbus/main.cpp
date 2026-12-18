@@ -63,7 +63,10 @@ int main(void)
 //	run_all_tests_rbusTable_registerRow();
 
 	// src: rbusTable_getRowNames (rbus src/rbus/rbus.c)
-	run_all_tests_rbusTable_getRowNames();
+//	run_all_tests_rbusTable_getRowNames();
+
+	// src: _rbus_event_unsubscribe (rbus src/rbus/rbus.c)
+	run_all_tests_rbus_event_unsubscribe();
 
 	return 0;
 }

@@ -484,4 +484,28 @@ extern void *rgrn_priv_conn;
 extern void (*rgrn_after_response)(struct _rbusMessage*);
 extern "C" void run_all_tests_rbusTable_getRowNames(void);
 
+
+/* ---- _rbus_event_unsubscribe (src/rbus/rbus.c) ---- */
+typedef struct {
+	const char *test_name;
+	int         evlen;       /* event name length (0: "Device.Ev"), else exactly this many characters */
+	int         interval;
+	int         duration;
+	int         comp;        /* handle componentId */
+	int         filter;      /* subscription has a relation filter */
+	int         raw;         /* rawData subscription */
+	int         priv;        /* a private (direct) connection exists for the event */
+	int         haslist;     /* a "rawdata.<event>" listener exists */
+	int         core_rc;     /* rbus_unsubscribeFromEvent result (0, 17 = ENTRY_NOT_FOUND, other) */
+	int         insub;       /* the subscription is in handle->eventSubs */
+	int         nulls;       /* 0 none, 1 NULL handle, 2 NULL subInternal, 3 NULL sub, 4 NULL eventName, 5 NULL eventSubs */
+} reu_case_t;
+
+extern reu_case_t reu_suite[];
+extern "C" rbusError_t _rbus_event_unsubscribe(rbusHandle_t handle, rbusEventSubscriptionInternal_t* subInternal);
+extern std::vector<std::string> reu_calls;
+extern int reu_core_rc, reu_priv, reu_haslist;
+extern void (*reu_after_payload)(struct _rbusMessage*);
+extern "C" void run_all_tests_rbus_event_unsubscribe(void);
+
 #endif
