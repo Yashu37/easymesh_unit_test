@@ -9,8 +9,8 @@
  * Inputs crossed: first open / further opens / 15 and 16 handles already open, re-open of an existing name with and without other handles, broker connection already open or
  * not, failing broker / register / timeout steps, names of 0 .. 1000 characters, NULL handle / componentName / both.
  * Expected (CORRECT behaviour): the return code, the ordered calls (close, pre-init, broker, register, timeouts, add, unwind) and the handle list of the reference in the runner.
- * No array overflow / underflow: filename[256] is written by snprintf with size 255. Rows named crash_* abort the original: a re-open of an existing name whose later step
- * fails (broker connection cannot be re-opened, or the list is still full) frees the already closed old handle a second time. They run LAST and UNFORKED.
+ * No array overflow / underflow: filename[256] is written by snprintf with size 255. Rows named reject_* aborted the original (fix 1): a re-open of an existing name whose later step
+ * fails (broker connection cannot be re-opened, or the list is still full) frees the already closed old handle a second time.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,8 +38,8 @@ ropen_case_t ropen_suite[] = {
  {"ok_null_handle",                        "compA", 0, 0, 0, 0, 0, 0, 0, 1},
  {"ok_null_component_name",                "compA", 0, 0, 0, 0, 0, 0, 0, 2},
  {"ok_null_handle_and_name",               "compA", 0, 0, 0, 0, 0, 0, 0, 3},
- /* ---- abort the original (run last, unforked) ---- */
- {"crash_reopen_broker_reopen_fails",      "compA", 0, 1, 0, 1, 7, 0, 0, 0},
- {"crash_reopen_list_still_full",          "compA", 0, 1, 16, 1, 0, 0, 0, 0},
+ /* ---- aborted the original, fixed ---- */
+ {"reject_reopen_broker_reopen_fails",      "compA", 0, 1, 0, 1, 7, 0, 0, 0},
+ {"reject_reopen_list_still_full",          "compA", 0, 1, 16, 1, 0, 0, 0, 0},
  {NULL, "", 0, 0, 0, 0, 0, 0, 0, 0}
 };

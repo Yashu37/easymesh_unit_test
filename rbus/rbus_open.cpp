@@ -1,5 +1,5 @@
 /*
- * HANDLER: rbus_open (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: rbus_open (fix 1 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from rbus (develop @ 1cd3abd) src/rbus/rbus.c:2956. Local array: filename[RTMSG_HEADER_MAX_TOPIC_LENGTH = 256], written by snprintf with size 255 (bounded).
  * Scaffolding: RBUSLOG_* as no-ops, LockMutex / UnlockMutex / ERROR_CHECK as in rbus.c, struct _rbusHandle = the layout in common.h, and renamed (#define) stand-ins for what
@@ -123,6 +123,9 @@ extern "C" rbusError_t rbus_open(rbusHandle_t* handle, char const* componentName
         UnlockMutex();
         RBUSLOG_WARN("(%s): closing previously opened component with the same name", componentName);
         rbus_close(tmpHandle);
+        /* start fix 1 */
+        tmpHandle = NULL;   /* the closed handle is freed by rbus_close: the error exits below free tmpHandle again */
+        /* end fix 1 */
         LockMutex();
     }
 
