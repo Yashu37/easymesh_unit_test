@@ -1,5 +1,5 @@
 /*
- * HANDLER: _get_recursive_partialpath_handler (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: _get_recursive_partialpath_handler (fixes 1-2 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from rbus (develop @ 1cd3abd) src/rbus/rbus.c:1762, together with the helper it calls, _convert_reg_name_to_instance_name (rbus.c:1692), which
  * writes into the function's local arrays instanceName[RBUS_MAX_NAME_LENGTH = 256] with no bound. Local arrays: instanceName[256] (table getHandler branch and
@@ -43,12 +43,15 @@ static char const* _convert_reg_name_to_instance_name(char const* registrationNa
     int idx = 0;
     char const* preg = registrationName;
     char const* pinst= query;
+    /* start fix 1 */   /* every callers' buffer is char[RBUS_MAX_NAME_LENGTH]: never write more than RBUS_MAX_NAME_LENGTH - 1 characters plus the NUL */
+#define CONVERT_PUT(C) do { char put_c_ = (C); if (idx < RBUS_MAX_NAME_LENGTH - 1) buffer[idx++] = put_c_; } while (0)   /* (C) is evaluated once even when the buffer is full: it advances the input pointer */
+    /* end fix 1 */
 
     while(*preg != 0 && *pinst != 0)
     {
         while(*preg == *pinst)
         {
-            buffer[idx++] = *preg;
+            CONVERT_PUT(*preg);
             preg++;
             pinst++;
         }
@@ -56,7 +59,7 @@ static char const* _convert_reg_name_to_instance_name(char const* registrationNa
         if(*preg == '{')
         {
             while(*pinst && *pinst != '.')
-                buffer[idx++] = *pinst++;
+                CONVERT_PUT(*pinst++);
 
             while(*preg && *preg != '.')
                 preg++;
@@ -66,11 +69,12 @@ static char const* _convert_reg_name_to_instance_name(char const* registrationNa
         {
             while(*preg)
             {
-                buffer[idx++] = *preg++;
+                CONVERT_PUT(*preg++);
             }
         }
     }
-    buffer[idx++] = 0;
+    buffer[idx] = 0;
+#undef CONVERT_PUT
 
     RBUSLOG_DEBUG(" _convert_reg_name_to_instance_name");
     RBUSLOG_DEBUG("   reg: %s", registrationName);
@@ -87,6 +91,12 @@ extern "C" void _get_recursive_partialpath_handler(elementNode* node, char const
 
     /* Update the Get Handler input options */
     options.requestingComponent = pRequestingComp;
+
+    /* start fix 2 */
+    if (pCount == NULL) {
+        return;
+    }
+    /* end fix 2 */
 
     RBUSLOG_DEBUG("%*s_get_recursive_partialpath_handler node=%s type=%d query=%s", level*4, " ", node ? node->fullName : "NULL", node ? node->type : 0, query ? query : "NULL");
 
