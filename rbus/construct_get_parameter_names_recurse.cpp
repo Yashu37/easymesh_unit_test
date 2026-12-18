@@ -50,9 +50,9 @@ gpn_case_t gpn_suite[] = {
  {"ok_long_names_1000_object_cut",   0, 1, 0, 1, 1000},
  {"ok_long_names_count",             0, 1, 1, 1, 300},
  /* ---- aborted the original, fixed ---- */
- {"crash_null_element_response",     6, 0, 0, 1, 0},
- {"crash_null_element_response_deep", 6, 3, 0, 1, 0},
- {"crash_null_element_count_depth1", 6, 1, 1, 1, 0},
- {"crash_null_element_minus1",       6, -1, 0, 1, 0},
+ {"reject_null_element_response",     6, 0, 0, 1, 0},
+ {"reject_null_element_response_deep", 6, 3, 0, 1, 0},
+ {"reject_null_element_count_depth1", 6, 1, 1, 1, 0},
+ {"reject_null_element_minus1",       6, -1, 0, 1, 0},
  {NULL, 0, 0, 0, 0, 0}
 };

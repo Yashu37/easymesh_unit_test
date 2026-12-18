@@ -1,5 +1,5 @@
 /*
- * HANDLER: _get_parameter_names_recurse (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: _get_parameter_names_recurse (fix 1 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from rbus (develop @ 1cd3abd) src/rbus/rbus.c:2133 (made extern "C"). Local array: objectName[RBUS_MAX_NAME_LENGTH = 256], written only by snprintf (bounded).
  * Scaffolding: ELM_PRIVATE_LOCK / UNLOCK copied from rbus_element.h, elementNode = the real layout (common.h). rbusMessage_* are the real ones from librbuscore (the runner reads the
@@ -32,6 +32,11 @@
 /* --- copied verbatim --- */
 extern "C" void _get_parameter_names_recurse(rbusHandle_t handle, elementNode* el, int* count, rbusMessage response, int requestedDepth, int currentDepth, bool syncTables)
 {
+    /* start fix 1 */
+    if (el == NULL) {
+        return;
+    }
+    /* end fix 1 */
     int absDepth = abs(requestedDepth);
 
     if(requestedDepth >= 0 || absDepth == currentDepth)
