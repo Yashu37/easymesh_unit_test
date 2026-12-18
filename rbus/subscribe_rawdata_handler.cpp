@@ -1,5 +1,5 @@
 /*
- * HANDLER: _subscribe_rawdata_handler (ORIGINAL, no fix applied)
+ * HANDLER: _subscribe_rawdata_handler (fixes 1-2 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from rbus (develop @ 1cd3abd) src/rbus/rbus.c:5279 (made extern "C"). Local array: rawDataTopic[RBUS_MAX_NAME_LENGTH = 256] ("rawdata.<event>", snprintf, bounded).
  * Scaffolding: RBUSLOG_* as no-ops, HANDLE_EVENTSUBS_MUTEX_LOCK / UNLOCK as in rbus_handle.h, struct _rbusHandle = the layout in common.h, rbusEventSubscriptionInternal_t
@@ -94,6 +94,12 @@ extern "C" void _subscribe_rawdata_handler(rbusHandle_t handle, rbusMessage_t* m
     rbusEventRawData_t event = {0};
     char rawDataTopic[RBUS_MAX_NAME_LENGTH] = {0};
     rbusError_t errorcode = RBUS_ERROR_SUCCESS;
+    /* start fix 1 */
+    if ((msg == NULL) || (handle == NULL))
+    {
+        return;
+    }
+    /* end fix 1 */
     event.name = msg->topic;
     event.rawData = msg->data;
     event.rawDataLen = msg->length;
@@ -104,8 +110,10 @@ extern "C" void _subscribe_rawdata_handler(rbusHandle_t handle, rbusMessage_t* m
         if (ptmp)
         {
             HANDLE_EVENTSUBS_MUTEX_LOCK(handle);
-            rbusEventSubscriptionInternal_t *subInternal = rbusEventSubscription_find(handleInfo->eventSubs,
+            /* start fix 2 */
+            rbusEventSubscriptionInternal_t *subInternal = (ptmp->eventName == NULL) ? NULL : rbusEventSubscription_find(handleInfo->eventSubs,
                     ptmp->eventName, ptmp->filter, ptmp->interval, ptmp->duration, true);
+            /* end fix 2 */
             if (subInternal && subInternal->dirty)
             {
                 errorcode =  _rbus_event_unsubscribe(handle, subInternal);

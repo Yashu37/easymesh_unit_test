@@ -11,7 +11,7 @@
  * the reference in the runner; a NULL msg / handle is ignored, a NULL event name just skips the lookup (a NULL eventSubs already does: rtVector_Size(NULL) is 0). spec_* rows are wrong behaviour of the original, they stay
  * failing: after a dirty unsubscribe that succeeded and left no listener to remove, the removed subscription (wrapper, subscription, event name) is never freed (a leak); and a
  * raw topic of 256 characters or more is cut in rawDataTopic[256].
- * No array overflow / underflow: rawDataTopic[256] is written by snprintf. Rows named crash_* abort the original (NULL arguments): they run LAST and UNFORKED.
+ * No array overflow / underflow: rawDataTopic[256] is written by snprintf. Rows named reject_* aborted the original (NULL arguments); they pass with fixes 1-2.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,10 +38,10 @@ reh_case_t reh_suite[] = {
  {"spec_dirty_unsub_ok_no_listener_leaks",  0, 1, 1, 0, 0, 1, 5, 0, 0},
  {"spec_dirty_event_len_248_topic_cut",     248, 1, 1, 0, 1, 1, 5, 0, 0},
  {"spec_dirty_event_len_255_topic_cut",     255, 1, 1, 0, 1, 1, 5, 0, 0},
- /* ---- abort the original (run last, unforked) ---- */
- {"crash_null_msg",                         0, 1, 0, 0, 0, 1, 5, 0, 2},
- {"crash_null_handle",                      0, 1, 0, 0, 0, 1, 5, 0, 3},
+ /* ---- aborted the original, fixed ---- */
+ {"reject_null_msg",                         0, 1, 0, 0, 0, 1, 5, 0, 2},
+ {"reject_null_handle",                      0, 1, 0, 0, 0, 1, 5, 0, 3},
  
- {"crash_null_event_name",                  0, 1, 0, 0, 0, 1, 5, 0, 5},
+ {"reject_null_event_name",                  0, 1, 0, 0, 0, 1, 5, 0, 5},
  {NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 };
