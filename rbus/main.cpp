@@ -39,7 +39,10 @@ int main(void)
 //	run_all_tests_unregisterTableRow();
 
 	// src: _get_recursive_partialpath_handler (rbus src/rbus/rbus.c)
-	run_all_tests_get_recursive_partialpath_handler();
+//	run_all_tests_get_recursive_partialpath_handler();
+
+	// src: _get_recursive_wildcard_handler_internal (rbus src/rbus/rbus.c)
+	run_all_tests_get_recursive_wildcard_handler_internal();
 
 	return 0;
 }

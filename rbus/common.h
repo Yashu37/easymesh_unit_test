@@ -239,7 +239,8 @@ extern "C" void run_all_tests_rbusOpenDirect_SubAdd(void);
 
 /* ---- rbusCloseDirect_SubRemove (src/rbus/rbus.c) ---- */
 /* the part of struct _rbusHandle (src/rbus/rbus_handle.h:106) the function touches */
-struct _rbusHandle { void *m_connection; void *m_connectionParent; void *subscriptions; pthread_mutex_t handle_subsMutex; };
+struct _elementNode;
+struct _rbusHandle { void *m_connection; void *m_connectionParent; void *subscriptions; pthread_mutex_t handle_subsMutex; struct _elementNode *elementRoot; };
 typedef struct {
 	const char *test_name;
 	rod_entry_t e[3];        /* same entry kinds as rbusOpenDirect_SubAdd */
@@ -305,5 +306,21 @@ extern "C" rbusError_t gpp_prop_ok(rbusHandle_t h, rbusProperty_t p, rbusGetHand
 extern "C" rbusError_t gpp_prop_fail(rbusHandle_t h, rbusProperty_t p, rbusGetHandlerOptions_t *o);
 extern "C" rbusError_t gpp_sync(rbusHandle_t h, char const *tableName);
 extern "C" void run_all_tests_get_recursive_partialpath_handler(void);
+
+
+/* ---- _get_recursive_wildcard_handler_internal (src/rbus/rbus.c) ---- */
+typedef struct {
+	const char *test_name;
+	const char *pre;         /* parameterName = pre + pad characters + post */
+	int         pad;
+	const char *post;
+	int         kind;        /* 0 normal; 1 NULL pCount; 2 NULL handle */
+} wcd_case_t;
+
+extern wcd_case_t wcd_suite[];
+extern "C" rbusError_t _get_recursive_wildcard_handler_internal (rbusHandle_t handle, char const *parameterName, const char* pRequestingComp, rbusProperty_t properties, int *pCount, bool syncParents);
+extern std::vector<std::pair<std::string, int> > wcd_lookups;                 /* (name, syncTables) of every retrieveInstanceElementEx call */
+extern std::vector<std::pair<std::string, elementNode*> > wcd_map;            /* instance path -> element the stand-in lookup returns */
+extern "C" void run_all_tests_get_recursive_wildcard_handler_internal(void);
 
 #endif
