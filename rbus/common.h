@@ -459,4 +459,29 @@ extern std::vector<std::string> rtreg_calls;
 extern std::vector<std::pair<std::string, elementNode*> > rtreg_map;
 extern "C" void run_all_tests_rbusTable_registerRow(void);
 
+
+/* ---- rbusTable_getRowNames (src/rbus/rbus.c) ---- */
+typedef struct {
+	const char *test_name;
+	int         tlen;        /* table name length (0: "Device.Tbl."), else exactly this many characters ending in '.' */
+	int         core_rc;     /* rbus_invokeRemoteMethod2 result */
+	int         ret;         /* provider return code in the response */
+	int         count;       /* row count written in the response */
+	int         rows;        /* rows actually written (instNum, alias) */
+	int         alias;       /* 0 all empty, 1 "alias<i>", 2 every other one empty, 3 300 characters */
+	int         inst;        /* 0: instNum = i + 1, 1: 0, 2: INT_MAX, 3: negative */
+	int         priv;        /* a private (direct) connection exists for the table */
+	int         htype;       /* 0 regular, 1 direct handle type */
+	int         nulls;       /* 0 none, 1 NULL handle, 2 NULL tableName, 3 NULL rowNames, 4 handle without connection */
+} rgrn_case_t;
+typedef struct { std::string table; int32_t a; int32_t b; void *conn; uint32_t timeout; } rgrn_req_t;
+
+extern rgrn_case_t rgrn_suite[];
+extern "C" rbusError_t rbusTable_getRowNames(rbusHandle_t handle, char const* tableName, rbusRowName_t** rowNames);
+extern std::vector<rgrn_req_t> rgrn_reqs;
+extern int rgrn_core_rc, rgrn_ret, rgrn_count, rgrn_rows, rgrn_alias, rgrn_inst;
+extern void *rgrn_priv_conn;
+extern void (*rgrn_after_response)(struct _rbusMessage*);
+extern "C" void run_all_tests_rbusTable_getRowNames(void);
+
 #endif
