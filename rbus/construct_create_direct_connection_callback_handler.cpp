@@ -8,11 +8,12 @@
  * address.
  * Element tree: Device.Prop only. Inputs crossed: unix confs, tcp confs whose host part is 0 .. 130+ characters (ip[128]), confs without a ':' / shorter than 6 characters /
  * empty, consumer names of 0 .. 300 characters, missing request items, NULL handle / request / response / connection.
+ * spec_tcp_host_ipv4 / _one_char / _ip_len_127 stay failing after the fix (the wrong-behaviour truncation is not repaired).
  * Expected (CORRECT behaviour): the response and listener call of the reference in the runner; the address before the last ':' ("tcp://host", p - conf characters) is copied whole (spec_tcp_* rows: the original drops its last
  * character because rtString_Copy(ip, conf, p - conf) copies p - conf - 1 characters; they stay failing); a conf that is too short, has no ':' or an address part longer than 127 characters
  * is INVALID_PARAM and nothing is started; an incomplete request is INVALID_PARAM; NULL arguments are refused.
  * IMPORTANT array overflow: an address part (p - conf, counting "tcp://") of 129 characters or more overflows ip[128]; IMPORTANT string over-read: a conf shorter than 6 characters is searched
- * from conf + 6, past its NUL. Rows named crash_* abort the original: they run LAST and UNFORKED.
+ * from conf + 6, past its NUL. Rows named reject_* aborted the original; they pass with fixes 1-6.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -37,21 +38,21 @@ cdc_case_t cdc_suite[] = {
  {"spec_tcp_host_one_char",           "consumer", 0, "Device.Prop", "tcp://h", 0, ":1", 0, 0},
  {"spec_tcp_host_ip_len_128",         "consumer", 0, "Device.Prop", "tcp://", 122, ":10001", 0, 0},
  {"spec_tcp_host_ip_len_127",         "consumer", 0, "Device.Prop", "tcp://", 121, ":10001", 0, 0},
- /* ---- abort the original (run last, unforked) ---- */
- {"crash_overflow_ip_len_129",        "consumer", 0, "Device.Prop", "tcp://", 123, ":10001", 0, 0},
- {"crash_overflow_ip_len_130",        "consumer", 0, "Device.Prop", "tcp://", 124, ":10001", 0, 0},
- {"crash_overflow_ip_len_400",        "consumer", 0, "Device.Prop", "tcp://", 394, ":10001", 0, 0},
- {"crash_overflow_ip_len_1000",       "consumer", 0, "Device.Prop", "tcp://", 994, ":10001", 0, 0},
- {"crash_overread_conf_empty",        "consumer", 0, "Device.Prop", "", 0, "", 0, 0},
- {"crash_overread_conf_len_1",        "consumer", 0, "Device.Prop", "a", 0, "", 0, 0},
- {"crash_overread_conf_len_3",        "consumer", 0, "Device.Prop", "tcp", 0, "", 0, 0},
- {"crash_overread_conf_len_5",        "consumer", 0, "Device.Prop", "tcp:/", 0, "", 0, 0},
- {"crash_missing_conf_null_string",   "consumer", 0, "Device.Prop", "unix", 0, "", 2, 0},
- {"crash_missing_param_null_string",  "consumer", 0, "Device.Prop", "unix", 0, "", 1, 0},
- {"crash_empty_request_null_strings", "consumer", 0, "Device.Prop", "unix", 0, "", 3, 0},
- {"crash_null_handle",                "consumer", 0, "Device.Prop", "unix:///tmp/x", 0, "", 0, 1},
- {"crash_null_request",               "consumer", 0, "Device.Prop", "unix:///tmp/x", 0, "", 0, 2},
- {"crash_null_response",              "consumer", 0, "Device.Prop", "unix:///tmp/x", 0, "", 0, 3},
- {"crash_null_connection",            "consumer", 0, "Device.Prop", "unix:///tmp/x", 0, "", 0, 4},
+ /* ---- aborted the original, fixed ---- */
+ {"reject_overflow_ip_len_129",        "consumer", 0, "Device.Prop", "tcp://", 123, ":10001", 0, 0},
+ {"reject_overflow_ip_len_130",        "consumer", 0, "Device.Prop", "tcp://", 124, ":10001", 0, 0},
+ {"reject_overflow_ip_len_400",        "consumer", 0, "Device.Prop", "tcp://", 394, ":10001", 0, 0},
+ {"reject_overflow_ip_len_1000",       "consumer", 0, "Device.Prop", "tcp://", 994, ":10001", 0, 0},
+ {"reject_overread_conf_empty",        "consumer", 0, "Device.Prop", "", 0, "", 0, 0},
+ {"reject_overread_conf_len_1",        "consumer", 0, "Device.Prop", "a", 0, "", 0, 0},
+ {"reject_overread_conf_len_3",        "consumer", 0, "Device.Prop", "tcp", 0, "", 0, 0},
+ {"reject_overread_conf_len_5",        "consumer", 0, "Device.Prop", "tcp:/", 0, "", 0, 0},
+ {"reject_missing_conf_null_string",   "consumer", 0, "Device.Prop", "unix", 0, "", 2, 0},
+ {"reject_missing_param_null_string",  "consumer", 0, "Device.Prop", "unix", 0, "", 1, 0},
+ {"reject_empty_request_null_strings", "consumer", 0, "Device.Prop", "unix", 0, "", 3, 0},
+ {"reject_null_handle",                "consumer", 0, "Device.Prop", "unix:///tmp/x", 0, "", 0, 1},
+ {"reject_null_request",               "consumer", 0, "Device.Prop", "unix:///tmp/x", 0, "", 0, 2},
+ {"reject_null_response",              "consumer", 0, "Device.Prop", "unix:///tmp/x", 0, "", 0, 3},
+ {"reject_null_connection",            "consumer", 0, "Device.Prop", "unix:///tmp/x", 0, "", 0, 4},
  {NULL, "", 0, "", "", 0, "", 0, 0}
 };

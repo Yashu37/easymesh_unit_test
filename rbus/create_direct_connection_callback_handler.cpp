@@ -1,5 +1,5 @@
 /*
- * HANDLER: _create_direct_connection_callback_handler (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: _create_direct_connection_callback_handler (fixes 1-6 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from rbus (develop @ 1cd3abd) src/rbus/rbus.c:2760 (made extern "C"). Local arrays: ip[128] (the host part of consumerToBrokerConf, copied with
  * rtString_Copy(ip, conf, p - conf)) and daemonAddress[RBUS_DAEMON_CONF_LENGTH = 256] (snprintf, bounded). Scaffolding: RBUSLOG_* as no-ops, struct _rbusHandle / elementNode =
@@ -62,12 +62,32 @@ extern "C" void _create_direct_connection_callback_handler (rbusHandle_t handle,
     char daemonAddress[RBUS_DAEMON_CONF_LENGTH] = "";
 
 
+    /* start fix 1 */
+    if (response == NULL) {
+        return;
+    }
+    /* end fix 1 */
+    /* start fix 2 */
+    if ((handle == NULL) || (request == NULL)) {
+        rbusMessage_Init(response);
+        rbusMessage_SetInt32(*response, RBUSCORE_ERROR_INVALID_PARAM);
+        return;
+    }
+    /* end fix 2 */
+
     rbusMessage_GetString(request, &consumerName);
     rbusMessage_GetInt32(request, &consumerPID);
     rbusMessage_GetString(request, &paramName);
     rbusMessage_GetString(request, &consumerToBrokerConf);
 
     rbusMessage_Init(response);
+
+    /* start fix 3 */
+    if ((consumerName == NULL) || (paramName == NULL) || (consumerToBrokerConf == NULL)) {
+        rbusMessage_SetInt32(*response, RBUSCORE_ERROR_INVALID_PARAM);
+        return;
+    }
+    /* end fix 3 */
 
     el = retrieveInstanceElementEx(handle, handleInfo->elementRoot, paramName, true);
 
@@ -80,6 +100,13 @@ extern "C" void _create_direct_connection_callback_handler (rbusHandle_t handle,
         else
         {
             char ip[128];
+            /* start fix 4 */
+            if (strnlen(consumerToBrokerConf, 6) < 6)
+            {
+                rbusMessage_SetInt32(*response, RBUSCORE_ERROR_INVALID_PARAM);
+                return;
+            }
+            /* end fix 4 */
             // the length of 6 for "tcp://"
             char const* p = strrchr(consumerToBrokerConf + 6, ':');
             if (!p)
@@ -87,6 +114,12 @@ extern "C" void _create_direct_connection_callback_handler (rbusHandle_t handle,
                 RBUSLOG_WARN("invalid address string:%s", consumerToBrokerConf);
                 ret = RBUSCORE_ERROR_INVALID_PARAM;
             }
+            /* start fix 5 */
+            else if ((size_t)(p - consumerToBrokerConf) >= sizeof(ip))
+            {
+                ret = RBUSCORE_ERROR_INVALID_PARAM;
+            }
+            /* end fix 5 */
             else
             {
                 rtString_Copy(ip, consumerToBrokerConf, (p - consumerToBrokerConf));
@@ -120,6 +153,12 @@ extern "C" void _create_direct_connection_callback_handler (rbusHandle_t handle,
         RBUSLOG_WARN("invalid parameter name :%s", paramName);
     }
 
+    /* start fix 6 */
+    if ((RBUSCORE_SUCCESS == ret) && (handleInfo->m_connection == NULL))
+    {
+        ret = RBUSCORE_ERROR_INVALID_PARAM;
+    }
+    /* end fix 6 */
     rbusMessage_SetInt32(*response, ret);
     if (RBUSCORE_SUCCESS == ret)
     {
