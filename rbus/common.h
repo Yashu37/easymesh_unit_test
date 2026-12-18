@@ -439,4 +439,24 @@ extern std::vector<rbusHandle_t> rclose_list;
 extern int rclose_unreg_rc, rclose_broker_rc;
 extern "C" void run_all_tests_rbus_close(void);
 
+
+/* ---- rbusTable_registerRow (src/rbus/rbus.c) ---- */
+typedef struct {
+	const char *test_name;
+	int         tlen;        /* table name length (0: "Device.Tbl."), else "Device." + 'x' padding + "." of exactly this length */
+	int         table;       /* the table exists */
+	long long   pre;         /* >= 0: a row with this instance number is already registered */
+	unsigned    inst;        /* instNum */
+	int         alias;       /* 0 NULL, 1 "ali", 2 empty, 3 300 characters */
+	int         htype;       /* 0 regular, 1 direct handle type */
+	int         nulls;       /* 0 none, 1 NULL handle, 2 NULL tableName */
+	int         twice;       /* call twice with the same arguments */
+} rtreg_case_t;
+
+extern rtreg_case_t rtreg_suite[];
+extern "C" rbusError_t rbusTable_registerRow(rbusHandle_t handle, char const* tableName, uint32_t instNum, char const* aliasName);
+extern std::vector<std::string> rtreg_calls;
+extern std::vector<std::pair<std::string, elementNode*> > rtreg_map;
+extern "C" void run_all_tests_rbusTable_registerRow(void);
+
 #endif

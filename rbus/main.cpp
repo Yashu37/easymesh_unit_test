@@ -57,7 +57,10 @@ int main(void)
 //	run_all_tests_rbus_open();
 
 	// src: rbus_close (rbus src/rbus/rbus.c)
-	run_all_tests_rbus_close();
+//	run_all_tests_rbus_close();
+
+	// src: rbusTable_registerRow (rbus src/rbus/rbus.c)
+	run_all_tests_rbusTable_registerRow();
 
 	return 0;
 }
