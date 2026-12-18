@@ -534,4 +534,30 @@ extern int reh_unsub_rc, reh_haslist;
 extern "C" void reh_handler(rbusHandle_t handle, rbusEventRawData_t const* eventData, rbusEventSubscription_t* subscription);
 extern "C" void run_all_tests_subscribe_rawdata_handler(void);
 
+
+/* ---- rbusEvent_SubscribeRawData (src/rbus/rbus.c) ---- */
+typedef struct {
+	const char *test_name;
+	int         evlen;       /* event name length (0: "Device.Ev"), else exactly this many characters */
+	int         sub_rc;      /* rbusEvent_SubscribeWithRetries result */
+	int         nosub;       /* the (successful) subscribe leaves no subscription in eventSubs */
+	int         priv;        /* a private (direct) connection exists for the event */
+	int         haslist;     /* a "rawdata.<event>" listener exists */
+	int         rem_rc;      /* rbusMessage_RemoveListener result */
+	int         add_rc;      /* rbusMessage_AddListener / AddPrivateListener result */
+	int         timeout;
+	int         htype;       /* 0 regular, 1 direct handle type */
+	int         nulls;       /* 0 none, 1 NULL handle, 2 NULL eventName, 3 NULL handler, 4 NULL eventSubs */
+} rsrd_case_t;
+typedef struct { std::string text; } rsrd_call_t;
+
+extern rsrd_case_t rsrd_suite[];
+extern "C" rbusError_t rbusEvent_SubscribeRawData(rbusHandle_t handle, char const* eventName, rbusEventHandler_t handler, void* userData, int timeout);
+extern std::vector<std::string> rsrd_calls;
+extern int rsrd_sub_rc, rsrd_nosub, rsrd_priv, rsrd_haslist, rsrd_rem_rc, rsrd_add_rc;
+extern void *rsrd_last_sub;
+extern void (*rsrd_hook)(void *si, void *sub, void *name);
+extern "C" void rsrd_user_handler(rbusHandle_t handle, rbusEvent_t const* event, rbusEventSubscription_t* subscription);
+extern "C" void run_all_tests_rbusEvent_SubscribeRawData(void);
+
 #endif
