@@ -508,4 +508,30 @@ extern int reu_core_rc, reu_priv, reu_haslist;
 extern void (*reu_after_payload)(struct _rbusMessage*);
 extern "C" void run_all_tests_rbus_event_unsubscribe(void);
 
+
+/* ---- _subscribe_rawdata_handler (src/rbus/rbus.c) ---- */
+/* rbusMessage_t, copied from src/rbus/rbus_message.h:42 */
+#ifndef RBUS_MESSAGE_H
+typedef struct { char const* topic; uint8_t const* data; int length; } rbusMessage_t;
+#endif
+typedef struct {
+	const char *test_name;
+	int         evlen;       /* event name length (0: "Device.Ev"), else exactly this many characters */
+	int         insub;       /* a matching raw-data subscription is in handle->eventSubs */
+	int         dirty;       /* ... and it is marked dirty */
+	int         unsub_rc;    /* _rbus_event_unsubscribe result (0, 5 = DESTINATION_NOT_FOUND) */
+	int         haslist;     /* rbusMessage_HasListener("rawdata.<event>") after the unsubscribe */
+	int         handler;     /* subscription handler set */
+	int         len;         /* msg->length */
+	int         match_other; /* another, non matching subscription (other interval) is also in the vector */
+	int         nulls;       /* 0 none, 1 NULL userData, 2 NULL msg, 3 NULL handle, 4 NULL eventSubs, 5 NULL subscription eventName */
+} reh_case_t;
+
+extern reh_case_t reh_suite[];
+extern "C" void _subscribe_rawdata_handler(rbusHandle_t handle, rbusMessage_t* msg, void * userData);
+extern std::vector<std::string> reh_calls;
+extern int reh_unsub_rc, reh_haslist;
+extern "C" void reh_handler(rbusHandle_t handle, rbusEventRawData_t const* eventData, rbusEventSubscription_t* subscription);
+extern "C" void run_all_tests_subscribe_rawdata_handler(void);
+
 #endif
