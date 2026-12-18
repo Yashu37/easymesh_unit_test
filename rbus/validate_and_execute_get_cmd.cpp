@@ -107,17 +107,19 @@ void validate_and_execute_get_cmd (int argc, char *argv[])
     }
     /* FIX 1 end */
     for (index = 0, i = 2; index < numOfInputParams; index++, i++)
-        pInputParam[index] = argv[i];
-
-    if(numOfInputParams == 1)
     {
-        /* FIX 2 start: a NULL or empty name is rejected before strlen(name) - 1 is used as an index */
-        if(pInputParam[0] == NULL || pInputParam[0][0] == '\0')
+        /* FIX 2 start: every name is checked, a NULL or empty one is rejected before any get API or strlen(name) - 1 is used */
+        if (argv[i] == NULL || argv[i][0] == '\0')
         {
             RBUSCLI_LOG ("Invalid arguments. Please see the help\r\n");
             return;
         }
         /* FIX 2 end */
+        pInputParam[index] = argv[i];
+    }
+
+    if(numOfInputParams == 1)
+    {
         if(pInputParam[0][strlen(pInputParam[0])-1] == '.' || strchr(pInputParam[0], '*'))
 	{
 	    isWildCard = true;

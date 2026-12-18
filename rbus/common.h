@@ -185,6 +185,8 @@ typedef struct {
 	int         getext_rc;
 	int         nvals;
 	int         last;
+	int         bad_at;     /* 0 = none; else argv index (2..argc-1) replaced by bad_str */
+	const char *bad_str;    /* NULL = a NULL pointer */
 } vgc_case_t;
 
 extern vgc_case_t validate_and_execute_get_cmd_suite[];

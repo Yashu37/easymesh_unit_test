@@ -58,6 +58,7 @@ static void test_vgc(const vgc_case_t *t)
 	argv_[0] = add_str(&off, "rbuscli");
 	if (t->argc > 1) argv_[1] = add_str(&off, t->cmd);
 	for (int i = 2; i < t->argc; i++) argv_[i] = t->elem ? add_str(&off, t->elem) : NULL;
+	if (t->bad_at) argv_[t->bad_at] = t->bad_str ? add_str(&off, t->bad_str) : NULL;   /* one bad name among several */
 	__asan_poison_memory_region(slab + off, slab_sz - off);      /* the tail of the slab */
 
 	vgc_open_ok = t->open_ok; vgc_get_rc = t->get_rc; vgc_getext_rc = t->getext_rc; vgc_getext_nvals = t->nvals;
@@ -106,6 +107,8 @@ static int check(const vgc_case_t *t)
 			snprintf(why, sizeof(why), "library got count %d (> 25)", vgc_getext_cnt); return 0;
 		}
 		return 1;
+	} else if (t->bad_at) {         /* any NULL / empty name among several: rejected, no library call */
+		snprintf(want, sizeof(want), INVALID);
 	} else if (nparams == 1 && (!t->elem || !*t->elem)) {
 		snprintf(want, sizeof(want), INVALID);
 	} else {

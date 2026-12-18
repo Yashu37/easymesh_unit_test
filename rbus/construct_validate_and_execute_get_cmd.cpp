@@ -14,6 +14,7 @@
  * pInputParam (the library may get at most 25, or none).
  * IMPORTANT array overflow: the copy loop is bounded only by argc - 2, so 26 or more names write past the 25 entry stack array.
  * IMPORTANT string underflow: for an empty single name strlen is 0 and the handler reads pInputParam[0][-1], the byte BEFORE the string.
+ * Several names with ANY empty / NULL one (bad_at / bad_str) -> "Invalid arguments" and NO library call (the original passes the bad name on to rbus_getExt()).
  * Rows with last = 1 break the original (crash): they run LAST and UNFORKED.
  */
 #include "common.h"
@@ -55,5 +56,11 @@ vgc_case_t validate_and_execute_get_cmd_suite[] = {
 	{ "crash_empty_name_g", 3, "-g", "", 1, 0, 0, 0, 1 },
 	{ "crash_null_name", 3, "getvalues", NULL, 1, 0, 0, 0, 1 },
 	{ "crash_null_name_g", 3, "-g", NULL, 1, 0, 0, 0, 1 },
+	{ "multi_bad_empty_first", 4, "getvalues", "Device.X", 1, 0, 0, 2, 0, 2, "" },
+	{ "multi_bad_empty_last", 4, "getvalues", "Device.X", 1, 0, 0, 2, 0, 3, "" },
+	{ "multi_bad_empty_middle", 5, "getvalues", "Device.X", 1, 0, 0, 3, 0, 3, "" },
+	{ "multi_bad_null_first", 4, "getvalues", "Device.X", 1, 0, 0, 2, 0, 2, NULL },
+	{ "multi_bad_null_last", 4, "getvalues", "Device.X", 1, 0, 0, 2, 0, 3, NULL },
+	{ "multi_bad_empty_25th", 27, "getvalues", "Device.X", 1, 0, 0, 1, 0, 26, "" },
 	{ NULL }
 };
