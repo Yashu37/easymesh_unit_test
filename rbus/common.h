@@ -259,7 +259,12 @@ extern "C" void run_all_tests_rbusCloseDirect_SubRemove(void);
 
 /* ---- unregisterTableRow (src/rbus/rbus.c) ---- */
 /* the part of elementNode (src/rbus/rbus_element.h) the function touches */
-typedef struct _elementNode { char *fullName; struct _elementNode *parent; } elementNode;
+typedef struct _elementNode {
+	char *name; char *fullName;
+	struct _elementNode *parent, *child, *nextSibling;
+	rbusElementType_t type; rbusElementCallbackTable_t cbTable;
+	pthread_mutex_t elmMutex;
+} elementNode;
 typedef struct {
 	const char *test_name;
 	int         tlen;        /* length of the table instance fullName */
@@ -275,5 +280,30 @@ extern "C" void unregisterTableRow(rbusHandle_t handle, elementNode* rowInstElem
 extern std::vector<utr_call_t> utr_calls;
 extern int utr_pub_rc;
 extern "C" void run_all_tests_unregisterTableRow(void);
+
+
+/* ---- _get_recursive_partialpath_handler (src/rbus/rbus.c) ---- */
+typedef struct { int kind; int pad; } gpp_child_t;   /* kind: 0 none, 1 property getHandler ok, 2 property getHandler fails, 3 property without handler, 4 object with one property below it, 5 row template {i} with a property below it; pad = extra characters in the registered name */
+typedef struct {
+	const char *test_name;
+	int         ntype;       /* 0 object, 1 table with getHandler, 2 table with tableSyncHandler, 3 NULL node, 4 plain table */
+	int         npad;        /* extra characters in the node registered name */
+	int         qpad;        /* -1 query NULL, else the query is "Device.T." + qpad characters + "." */
+	int         tbl_props;   /* properties the table getHandler adds after the partial path one */
+	int         tbl_rc;      /* table getHandler result */
+	gpp_child_t ch[3];
+	int         kind;        /* 0 normal; 1 NULL pCount */
+} gpp_case_t;
+typedef struct { char op; std::string name; std::string comp; } gpp_call_t;
+
+extern gpp_case_t gpp_suite[];
+extern "C" void _get_recursive_partialpath_handler(elementNode* node, char const* query, rbusHandle_t handle, const char* pRequestingComp, rbusProperty_t properties, int *pCount, int level);
+extern std::vector<gpp_call_t> gpp_calls;
+extern int gpp_tbl_props, gpp_tbl_rc;
+extern "C" rbusError_t gpp_table_get(rbusHandle_t h, rbusProperty_t p, rbusGetHandlerOptions_t *o);
+extern "C" rbusError_t gpp_prop_ok(rbusHandle_t h, rbusProperty_t p, rbusGetHandlerOptions_t *o);
+extern "C" rbusError_t gpp_prop_fail(rbusHandle_t h, rbusProperty_t p, rbusGetHandlerOptions_t *o);
+extern "C" rbusError_t gpp_sync(rbusHandle_t h, char const *tableName);
+extern "C" void run_all_tests_get_recursive_partialpath_handler(void);
 
 #endif
