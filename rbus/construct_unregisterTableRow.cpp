@@ -34,12 +34,12 @@ utr_case_t unregisterTableRow_suite[] = {
  {"ok_row_len_1000_full_in_event",    10, 1000, 1, 0, 0},
  {"ok_long_table_long_row_no_subs",   1000, 1000, 0, 0, 0},
  /* ---- aborted the original, fixed ---- */
- {"crash_null_row",                   10, 12, 1, 0, 1},
- {"crash_null_row_no_subs",           10, 12, 0, 0, 1},
- {"crash_null_handle",                10, 12, 1, 0, 2},
- {"crash_null_handle_long_names",     300, 300, 1, 0, 2},
- {"crash_row_fullname_null",          10, 12, 1, 0, 3},
- {"crash_row_parent_null",            10, 12, 1, 0, 4},
- {"crash_row_parent_null_no_subs",    10, 12, 0, 0, 4},
+ {"reject_null_row",                   10, 12, 1, 0, 1},
+ {"reject_null_row_no_subs",           10, 12, 0, 0, 1},
+ {"reject_null_handle",                10, 12, 1, 0, 2},
+ {"reject_null_handle_long_names",     300, 300, 1, 0, 2},
+ {"reject_row_fullname_null",          10, 12, 1, 0, 3},
+ {"reject_row_parent_null",            10, 12, 1, 0, 4},
+ {"reject_row_parent_null_no_subs",    10, 12, 0, 0, 4},
  {NULL, 0, 0, 0, 0, 0}
 };

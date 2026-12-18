@@ -1,5 +1,5 @@
 /*
- * HANDLER: unregisterTableRow (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: unregisterTableRow (fixes 1-2 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from rbus (develop @ 1cd3abd) src/rbus/rbus.c:1305 (made non-static / extern "C" to be callable). Local array: tableName[RBUS_MAX_NAME_LENGTH = 256], written
  * only by snprintf (bounded). Scaffolding: RBUSLOG_* as no-ops, HANDLE_SUBS_MUTEX_LOCK / UNLOCK copied from rbus_handle.h, struct _rbusHandle / elementNode reduced to the
@@ -72,6 +72,16 @@ static rbusError_t harness_Publish(rbusHandle_t handle, rbusEvent_t* event)
 extern "C" void unregisterTableRow (rbusHandle_t handle, elementNode* rowInstElem)
 {
     struct _rbusHandle* handleInfo = (struct _rbusHandle*)handle;
+    /* start fix 1 */
+    if ((handle == NULL) || (rowInstElem == NULL)) {
+        return;
+    }
+    /* end fix 1 */
+    /* start fix 2 */   /* a row without a name or without its table cannot be unregistered: nothing is done, the row is not half removed */
+    if ((rowInstElem->fullName == NULL) || (rowInstElem->parent == NULL)) {
+        return;
+    }
+    /* end fix 2 */
     char* rowInstName = strdup(rowInstElem->fullName); /*must dup because we are deleting the instance*/
     elementNode* tableInstElem = rowInstElem->parent;
 
