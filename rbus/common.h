@@ -414,4 +414,29 @@ extern void *ropen_conn;
 extern int ropen_broker_rc, ropen_reg_rc, ropen_tmo_rc;
 extern "C" void run_all_tests_rbus_open(void);
 
+
+/* ---- rbus_close (src/rbus/rbus.c) ---- */
+typedef struct {
+	const char *test_name;
+	int         nsubs;       /* consumer subscriptions in eventSubs */
+	int         notfound;    /* bit mask: subscription i is reported DESTINATION_NOT_FOUND by the unsubscribe (stays in the vector until rbus_close removes it) */
+	int         msgcb;       /* messageCallbacks vector present */
+	int         subs;        /* provider side subscriptions object present */
+	int         root;        /* element tree present */
+	int         unreg_rc;    /* rbus_unregisterObj result */
+	int         broker_rc;   /* rbus_closeBrokerConnection result */
+	int         others;      /* other handles open */
+	int         marker;      /* /tmp/.rbus/<pid>_<id> exists */
+	int         compid;      /* componentId */
+	int         namepad;     /* componentName = "compA" + namepad 'n' */
+	int         nulls;       /* 0 none, 1 NULL handle, 2 handle that is not in the list */
+} rclose_case_t;
+
+extern rclose_case_t rclose_suite[];
+extern "C" rbusError_t rbus_close(rbusHandle_t handle);
+extern std::vector<std::string> rclose_calls;
+extern std::vector<rbusHandle_t> rclose_list;
+extern int rclose_unreg_rc, rclose_broker_rc;
+extern "C" void run_all_tests_rbus_close(void);
+
 #endif
