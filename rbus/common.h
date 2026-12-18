@@ -560,4 +560,31 @@ extern void (*rsrd_hook)(void *si, void *sub, void *name);
 extern "C" void rsrd_user_handler(rbusHandle_t handle, rbusEvent_t const* event, rbusEventSubscription_t* subscription);
 extern "C" void run_all_tests_rbusEvent_SubscribeRawData(void);
 
+
+/* ---- rbusEvent_SubscribeExRawData (src/rbus/rbus.c) ---- */
+typedef struct {
+	const char *test_name;
+	int         n;           /* numSubscriptions (array has max(n,1) entries, at most 3 are used) */
+	int         sub_rc[3];   /* rbusEvent_SubscribeWithRetries result per entry */
+	int         nosub;       /* bit mask: the successful subscribe leaves no wrapper in eventSubs */
+	int         priv;        /* bit mask: a private connection exists for the entry's event */
+	int         haslist;     /* bit mask: a "rawdata.<event>" listener exists */
+	int         rem_rc;      /* rbusMessage_RemoveListener result */
+	int         add_rc[3];   /* rbusMessage_AddListener / AddPrivateListener result per entry */
+	int         nohandler;   /* bit mask: entry has no handler */
+	int         evlen;       /* entry 0 event name length (0: "Device.Ev0") */
+	int         htype;       /* 0 regular, 1 direct handle type */
+	int         nulls;       /* 0 none, 1 NULL handle, 2 NULL subscription, 3 NULL eventName in entry 0 */
+	int         spec;        /* 0 full comparison, 1 the result must not be SUCCESS, 2 the earlier entries must be rolled back (unsubex call) */
+} rsx_case_t;
+
+extern rsx_case_t rsx_suite[];
+extern "C" rbusError_t rbusEvent_SubscribeExRawData(rbusHandle_t handle, rbusEventSubscription_t* subscription, int numSubscriptions, int timeout);
+extern std::vector<std::string> rsx_calls;
+extern int rsx_sub_rc[3], rsx_nosub, rsx_priv, rsx_haslist, rsx_rem_rc, rsx_add_rc[3], rsx_idx;
+extern void *rsx_last_sub;
+extern void (*rsx_hook)(void *si, void *sub, void *name);
+extern "C" void rsx_user_handler(rbusHandle_t handle, rbusEvent_t const* event, rbusEventSubscription_t* subscription);
+extern "C" void run_all_tests_rbusEvent_SubscribeExRawData(void);
+
 #endif

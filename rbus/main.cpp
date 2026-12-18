@@ -72,7 +72,10 @@ int main(void)
 //	run_all_tests_subscribe_rawdata_handler();
 
 	// src: rbusEvent_SubscribeRawData (rbus src/rbus/rbus.c)
-	run_all_tests_rbusEvent_SubscribeRawData();
+//	run_all_tests_rbusEvent_SubscribeRawData();
+
+	// src: rbusEvent_SubscribeExRawData (rbus src/rbus/rbus.c)
+	run_all_tests_rbusEvent_SubscribeExRawData();
 
 	return 0;
 }
