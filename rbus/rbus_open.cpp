@@ -79,6 +79,7 @@ static int harness_TimeoutValuesInit(rbusHandle_t h) { (void)h; ropen_calls.push
 #define rbus_close harness_rbus_close
 static rbusError_t harness_rbus_close(rbusHandle_t handle)
 {
+    if (handle == NULL) { ropen_calls.push_back("close:(null)"); return RBUS_ERROR_INVALID_INPUT; }   /* real: VERIFY_HANDLE(handle) */
     ropen_calls.push_back(std::string("close:") + handle->componentName);
     for (size_t i = 0; i < ropen_list.size(); i++) if (ropen_list[i] == handle) { ropen_list.erase(ropen_list.begin() + (long)i); break; }
     free(handle->componentName);
@@ -122,10 +123,12 @@ extern "C" rbusError_t rbus_open(rbusHandle_t* handle, char const* componentName
     {
         UnlockMutex();
         RBUSLOG_WARN("(%s): closing previously opened component with the same name", componentName);
-        rbus_close(tmpHandle);
+        ret = rbus_close(tmpHandle);
         /* start fix 1 */
         tmpHandle = NULL;   /* the closed handle is freed by rbus_close: the error exits below free tmpHandle again */
         /* end fix 1 */
+        if(ret != RBUS_ERROR_SUCCESS)
+            return ret;
         LockMutex();
     }
 
