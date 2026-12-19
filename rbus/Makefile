@@ -15,5 +15,20 @@ main: $(OBJ)
 %.o: %.cpp common.h
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
+# PR regression gtests on the real rbus tree (ASan build, own rtrouted): see gtest/run_gtest.sh
+gtest567:
+	./gtest/run_gtest.sh reopen
+
+gtest567_nofix:
+	NOFIX=1 ./gtest/run_gtest.sh reopen
+
+gtest568:
+	./gtest/run_gtest.sh wildcard
+
+gtest568_nofix:
+	NOFIX=1 ./gtest/run_gtest.sh wildcard
+
+.PHONY: gtest567 gtest567_nofix gtest568 gtest568_nofix
+
 clean:
 	rm -f $(OBJ) main
