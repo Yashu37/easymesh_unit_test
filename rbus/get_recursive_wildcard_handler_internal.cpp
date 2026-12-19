@@ -57,7 +57,7 @@ static elementNode* harness_retrieveInstanceElementEx(rbusHandle_t handle, eleme
 extern "C" rbusError_t _get_recursive_wildcard_handler_internal (rbusHandle_t handle, char const *parameterName, const char* pRequestingComp, rbusProperty_t properties, int *pCount, bool syncParents)
 {
     /* start fix 1 */
-    if ((handle == NULL) || (pCount == NULL)) {
+    if ((handle == NULL) || (pCount == NULL) || (parameterName == NULL)) {
         return RBUS_ERROR_INVALID_INPUT;
     }
     /* end fix 1 */

@@ -318,7 +318,7 @@ typedef struct {
 	const char *pre;         /* parameterName = pre + pad characters + post */
 	int         pad;
 	const char *post;
-	int         kind;        /* 0 normal; 1 NULL pCount; 2 NULL handle */
+	int         kind;        /* 0 normal; 1 NULL pCount; 2 NULL handle; 3 NULL parameterName */
 } wcd_case_t;
 
 extern wcd_case_t wcd_suite[];

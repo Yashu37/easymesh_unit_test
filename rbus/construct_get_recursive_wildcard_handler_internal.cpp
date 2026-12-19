@@ -20,7 +20,7 @@
 #include <string.h>
 #include "common.h"
 
-/* {name, pre, pad, post, kind}; parameterName = pre + pad 'x' + post */
+/* {name, pre, pad, post, kind}; parameterName = pre + pad 'x' + post; kind 0 normal, 1 NULL pCount, 2 NULL handle, 3 NULL parameterName */
 wcd_case_t wcd_suite[] = {
  {"ok_single_property",                 "Device.Prop", 0, "", 0},
  {"ok_single_no_handler",               "Device.NoH", 0, "", 0},
@@ -56,5 +56,6 @@ wcd_case_t wcd_suite[] = {
  {"reject_underflow_star_only",          "*", 0, "", 0},
  {"reject_null_pcount_single",           "Device.Prop", 0, "", 1},
  {"reject_null_handle",                  "Device.Prop", 0, "", 2},
+ {"reject_null_parameter_name",            "", 0, "", 3},
  {NULL, "", 0, "", 0}
 };
