@@ -111,7 +111,10 @@ int main(void)
 //	run_all_tests_rbusSubscriptions_loadCache();
 
 	// src: rbusSubscriptions_saveCache (rbus src/rbus/rbus_subscriptions.c)
-	run_all_tests_rbusSubscriptions_saveCache();
+//	run_all_tests_rbusSubscriptions_saveCache();
+
+	// src: rbusValue_ToDebugString (rbus src/rbus/rbus_value.c)
+	run_all_tests_rbusValue_ToDebugString();
 
 	return 0;
 }

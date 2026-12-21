@@ -838,3 +838,15 @@ typedef struct {
 extern ss_case_t ss_suite[];
 extern "C" void rbusSubscriptions_saveCache(struct _rbusSubscriptions* subscriptions);
 extern "C" void run_all_tests_rbusSubscriptions_saveCache(void);
+
+
+/* ---- rbusValue_ToDebugString (src/rbus/rbus_value.c) ---- */
+typedef struct {
+	const char *test_name;
+	int         kind;     /* 0 "hello" string, 1 int32 -42, 2 boolean true, 3 uint64 max, 4 NONE, 5 type 99, 6 empty string, 7 5000 character string, 8 string "100%s%d%n", 9 char 'A',
+	                         10 int16 -1, 11 string 26 characters, 12 string set to NULL, 13 bytes 01 AB, 14 boolean false, 15 uint32 max, 16 int64 min, 17 value NULL */
+	int         buf;      /* 0 buf NULL, 1 exact fit (strlen + 1), 2 one byte short, 3 non-NULL buf with buflen 0, 4 buflen 1, 5 buffer larger than needed, 6 buflen 2^32 (256 byte buffer), 7 buflen 2^32 + 5 (256 byte buffer), 8 buflen 2^31 (256 byte buffer) */
+} dbg_case_t;
+extern dbg_case_t dbg_suite[];
+extern "C" char *harness_rbusValue_ToDebugString(rbusValue_t v, char *buf, size_t buflen);
+extern "C" void run_all_tests_rbusValue_ToDebugString(void);
