@@ -11,7 +11,7 @@
  * alias) written by the reference in the runner; the template tree is unchanged; no template -> NULL; a child without name is skipped (NULL / row as if it were not a match).
  * spec_* rows are wrong behaviour of the original that does not abort: a row fullName of 256 characters or more is cut in duplicateNode's fullName[256] (also for a row child).
  * No array overflow / underflow (name[32] holds at most 10 characters, snprintf is bounded).
- * Rows named crash_* abort the original (no row template: assert(false); a child without name: strcmp(NULL) in the template search): they run LAST and UNFORKED.
+ * Rows named reject_* (crash_* on the original: no row template: assert(false); a child without name: strcmp(NULL) in the template search) expect NULL for no template and a row for a nameless child.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -49,8 +49,8 @@ itr_case_t itr_suite[] = {
  {"spec_row_full_len_300_with_children","Device.T", 298, 0, 1, 2, 0, 1, 0, 0},
  {"spec_row_child_full_len_256",        "Device.T", 251, 0, 1, 3, 0, 1, 0, 0},
  /* ---- abort the original (run last, unforked) ---- */
- {"crash_no_row_template",              "Device.T", 0, 0, 0, 1, 0, 1, 0, 0},
- {"crash_no_row_template_with_children","Device.T", 0, 2, 0, 1, 2, 1, 2, 0},
- {"crash_child_without_name",           "Device.T", 0, 1, 1, 1, 0, 1, 0, 2},
+ {"reject_no_row_template",             "Device.T", 0, 0, 0, 1, 0, 1, 0, 0},
+ {"reject_no_row_template_with_children","Device.T", 0, 2, 0, 1, 2, 1, 2, 0},
+ {"reject_child_without_name",          "Device.T", 0, 1, 1, 1, 0, 1, 0, 2},
  {NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0}
 };

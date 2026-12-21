@@ -1,5 +1,5 @@
 /*
- * HANDLER: instantiateTableRow (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: instantiateTableRow (fixes 1-2 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-21) src/rbus/rbus_element.c:980 (made extern "C"), together with duplicateNode
  * (rbus_element.c:912, static there and here, renamed it_duplicateNode so it does not clash with the duplicateNode harness) that it calls to build the row.
@@ -100,7 +100,9 @@ extern "C" elementNode* instantiateTableRow(elementNode* tableNode, uint32_t ins
     rowTemplate = tableNode->child;
     while(rowTemplate)
     {
-        if(strcmp(rowTemplate->name, "{i}") == 0)
+        /* start fix 1 */
+        if(rowTemplate->name && strcmp(rowTemplate->name, "{i}") == 0)
+        /* end fix 1 */
             break;
         rowTemplate = rowTemplate->nextSibling;
     }
@@ -108,7 +110,9 @@ extern "C" elementNode* instantiateTableRow(elementNode* tableNode, uint32_t ins
     if(!rowTemplate)
     {
 	UNLOCK();
-        assert(false);
+        /* start fix 2 */
+        /* a table without a row template is an error return (NULL), not an abort */
+        /* end fix 2 */
         RBUSLOG_ERROR("ERROR: row template not found for table %s", tableNode->fullName);
         return NULL;
     }
