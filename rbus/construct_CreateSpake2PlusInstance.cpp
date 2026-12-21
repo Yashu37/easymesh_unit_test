@@ -13,6 +13,7 @@
  * arguments handed to spake2plus_* (ids with their lengths, group / hash / mac names, role, the psk, the decoded L and w0 bytes), the context freed exactly once when the second call
  * fails and never otherwise, NULL opts returns EINVAL. A value that does not fit a 256-byte buffer must NOT be silently cut: either the call is rejected or the full value reaches the
  * library; a string option that is not a string must not become the text "(null)".
+ * (fixed copy: the crash_* rows are renamed reject_*: NULL opts, a non-string or empty verify_L / verify_w0 and a non-string psk return EINVAL)
  * No array overflow in the six char[256] buffers: snprintf(variable, sizeof(variable), ...) is bounded. IMPORTANT: none. Rows named crash_* abort the original: they run LAST and
  * UNFORKED. Crash causes: opts NULL (rtMessage_GetString reads message->json), spake2_psk / verify_L / verify_w0 that are not strings (rtMessage_GetString returns RT_OK with a NULL pointer, then
  * strlen(NULL)), and an empty verify_L / verify_w0 (rtBase64_decode reads in[in_size - 2] with in_size 0, an index of 4294967294).
@@ -69,11 +70,11 @@ sp_case_t sp_suite[] = {
  {"spec_client_id_not_a_string_is_null_text",0, 1, 0, 0, {6,0,0,0,0,0}, 0, 0, 0},
  {"spec_group_name_not_a_string_is_null_text",0,1, 0, 0, {0,0,0,6,0,0}, 0, 0, 0},
  /* abort the original (run last, unforked) */
- {"crash_null_opts",                         0, 1, 0, 0, IDS0, 0, 0, 1},
- {"crash_client_psk_not_a_string",           0, 4, 0, 0, IDS0, 0, 0, 0},
- {"crash_server_L_not_a_string",             1, 0, 4, 1, IDS0, 0, 0, 0},
- {"crash_server_w0_not_a_string",           1, 0, 1, 4, IDS0, 0, 0, 0},
- {"crash_server_L_empty",                    1, 0, 3, 1, IDS0, 0, 0, 0},
- {"crash_server_w0_empty",                   1, 0, 1, 3, IDS0, 0, 0, 0},
+ {"reject_null_opts",                         0, 1, 0, 0, IDS0, 0, 0, 1},
+ {"reject_client_psk_not_a_string",           0, 4, 0, 0, IDS0, 0, 0, 0},
+ {"reject_server_L_not_a_string",             1, 0, 4, 1, IDS0, 0, 0, 0},
+ {"reject_server_w0_not_a_string",           1, 0, 1, 4, IDS0, 0, 0, 0},
+ {"reject_server_L_empty",                    1, 0, 3, 1, IDS0, 0, 0, 0},
+ {"reject_server_w0_empty",                   1, 0, 1, 3, IDS0, 0, 0, 0},
  {NULL, 0, 0, 0, 0, IDS0, 0, 0, 0}
 };
