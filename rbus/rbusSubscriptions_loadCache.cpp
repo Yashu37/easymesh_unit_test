@@ -1,5 +1,5 @@
 /*
- * HANDLER: rbusSubscriptions_loadCache (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: rbusSubscriptions_loadCache (fix 1 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-21) src/rbus/rbus_subscriptions.c:482 (static there, made extern "C"), together with the static
  * helpers it calls, also verbatim: rbusSubscriptions_openCache (:439), rbusSubscriptions_getListenerPid (:398), rbusSubscriptions_isProcessRunning (:414),
@@ -212,6 +212,10 @@ extern "C" void rbusSubscriptions_loadCache(rbusSubscriptions_t subscriptions)
         }
         memcpy(sub->listener, buff->data + buff->posRead, length);
         buff->posRead += length;
+        /* start fix 1 */
+        /* an empty listener string ("\0...") makes rbusSubscriptions_getListenerPid read listener[-1], one byte before the heap block: treat the cache as corrupted */
+        if(sub->listener[0] == '\0') goto remove_bad_file;
+        /* end fix 1 */
 
         //read eventName
         if(rbusBuffer_ReadUInt16(buff, &type) < 0) goto remove_bad_file;

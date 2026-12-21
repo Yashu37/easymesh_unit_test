@@ -13,6 +13,7 @@
  * right and it lies inside the file, a listener / eventName must be a non-empty string.
  * spec_* rows are wrong behaviour of the original that does not abort: the integer TLV check is `type != RBUS_INT32 && length != 4` (a TLV with ONE wrong of the two is accepted), and a
  * component name that makes the path 256 characters or more is cut by snprintf so another (missing) file is opened.
+ * (fixed copy: the crash_* rows are renamed reject_*; a listener whose first byte is NUL makes the cache corrupted: file removed, nothing loaded)
  * No array overflow / underflow in filePath[256] / filename[256] (snprintf is bounded). IMPORTANT: a listener whose first byte is NUL is an empty C string; rbusSubscriptions_getListenerPid then
  * starts at listener[strlen - 1] = listener[-1], one byte BEFORE the heap block, and walks backwards until it finds a '.' (buffer underflow). Rows named crash_* abort the original: they run
  * LAST and UNFORKED.
@@ -73,8 +74,8 @@ ls_case_t ls_suite[] = {
  {"spec_int_type_wrong_length_ok",          1, {R0,R0,R0}, 0, 10, 0, 0, 0, 0},
  {"spec_component_name_path_cut",           1, {R0,R0,R0}, 0, 0, 0, 0, 0, 240},
  /* ---- abort the original (run last, unforked) ---- */
- {"crash_listener_first_byte_nul",          1, {{3,12,57,1000,2000,1,321,0,0},R0,R0}, 0, 0, 0, 0, 0, 0},
- {"crash_listener_first_byte_nul_second",   2, {R0,{3,12,58,1,2,0,322,0,0},R0}, 0, 0, 0, 0, 0, 0},
- {"crash_listener_nul_then_text",             1, {{5,12,57,1000,2000,1,321,0,0},R0,R0}, 0, 0, 0, 0, 0, 0},
+ {"reject_listener_first_byte_nul",          1, {{3,12,57,1000,2000,1,321,0,0},R0,R0}, 0, 0, 0, 0, 0, 0},
+ {"reject_listener_first_byte_nul_second",   2, {R0,{3,12,58,1,2,0,322,0,0},R0}, 0, 0, 0, 0, 0, 0},
+ {"reject_listener_nul_then_text",             1, {{5,12,57,1000,2000,1,321,0,0},R0,R0}, 0, 0, 0, 0, 0, 0},
  {NULL, 0, {R0,R0,R0}, 0, 0, 0, 0, 0, 0}
 };
