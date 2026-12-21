@@ -9,7 +9,7 @@
  * Expected (CORRECT behaviour): the tree under the parent written by the reference in the runner (names, full names, types, callback tables, parent links, order).
  * spec_* rows are wrong behaviour of the original that does not abort: a fullName of 256 characters or more is cut in fullName[256] (also for a child), and a parent without
  * fullName gives the node the name "(null).<name>". No array overflow / underflow (snprintf is bounded).
- * Rows named crash_* abort the original (NULL sourceNode dereferenced at sourceNode->type, NULL parentNode at parentNode->fullName, NULL name in strdup): they run LAST and UNFORKED.
+ * Rows named reject_* (crash_* on the original: NULL sourceNode dereferenced at sourceNode->type, NULL parentNode at parentNode->fullName, NULL name in strdup) expect NULL and an unchanged tree.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,8 +46,8 @@ dn_case_t dn_suite[] = {
  {"spec_child_cut_in_chain_40",           "Device.A", 0, 3, "",  240, 1, 0},
  {"spec_parent_without_full_name",        "Device.A", 0, 0, "x",   0, 1, 4},
  /* ---- abort the original (run last, unforked) ---- */
- {"crash_null_source",                    "Device.A", 0, 0, "x",   0, 1, 1},
- {"crash_null_parent",                    "Device.A", 0, 0, "x",   0, 1, 2},
- {"crash_null_name",                      "Device.A", 0, 0, "x",   0, 1, 3},
+ {"reject_null_source",                   "Device.A", 0, 0, "x",   0, 1, 1},
+ {"reject_null_parent",                   "Device.A", 0, 0, "x",   0, 1, 2},
+ {"reject_null_name",                     "Device.A", 0, 0, "x",   0, 1, 3},
  {NULL, NULL, 0, 0, NULL, 0, 0, 0}
 };

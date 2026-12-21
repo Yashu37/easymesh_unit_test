@@ -1,5 +1,5 @@
 /*
- * HANDLER: duplicateNode (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: duplicateNode (fix 1 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-21) src/rbus/rbus_element.c:912 (static there, made extern "C" here).
  * Local array: fullName[RBUS_MAX_NAME_LENGTH = 256] ("<parent fullName>.<name>", snprintf, bounded).
@@ -16,6 +16,10 @@ extern "C" elementNode* duplicateNode(elementNode* sourceNode, elementNode* pare
     elementNode* node;
     elementNode* child;
     char fullName[RBUS_MAX_NAME_LENGTH];
+    /* start fix 1 */
+    if(sourceNode == NULL || parentNode == NULL || name == NULL)
+        return NULL;
+    /* end fix 1 */
     node = getEmptyElementNode();
 
     snprintf(fullName, RBUS_MAX_NAME_LENGTH, "%s.%s", parentNode->fullName, name);
