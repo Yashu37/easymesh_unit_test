@@ -126,7 +126,10 @@ int main(void)
 //	run_all_tests_rbusAsyncSubscribe_AddSubscription();
 
 	// src: CreateSpake2PlusInstance (rbus src/rtmessage/rtCipher.c)
-	run_all_tests_CreateSpake2PlusInstance();
+//	run_all_tests_CreateSpake2PlusInstance();
+
+	// src: rtConnection_SendInternal (rbus src/rtmessage/rtConnection.c)
+	run_all_tests_rtConnection_SendInternal();
 
 	return 0;
 }

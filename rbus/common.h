@@ -952,3 +952,29 @@ typedef struct { std::string client, server, auth, group, evp, mac; size_t clen,
 extern int sp_init_calls, sp_load_calls, sp_pwd_calls, sp_free_calls, sp_rc_init, sp_rc_second;
 extern sp_init_rec_t sp_init_rec;
 extern std::string sp_load_L, sp_load_w0, sp_pwd;
+
+
+/* ---- rtConnection_SendInternal (src/rtmessage/rtConnection.c) ---- */
+#include <sys/socket.h>
+#include <rtConnection.h>
+/* prefix of struct _rtConnection (rtConnection.c:96): SendInternal reads only fd, send_buffer and send_buffer_in_use; the runner allocates this prefix at exact size */
+struct _rtConnection
+{
+  int                     fd;
+  struct sockaddr_storage local_endpoint;
+  struct sockaddr_storage remote_endpoint;
+  uint8_t*                send_buffer;
+  int                     send_buffer_in_use;
+};
+typedef struct {
+	const char *test_name;
+	int  scn;          /* scenario, see the runner */
+	int  topic;        /* 0 "Device.Topic", 1 NULL, 2 255 characters, 3 256, 4 300, 5 empty */
+	int  reply;        /* same codes as topic */
+	int  payload;      /* payload length: 0, 1, 10, 8192, 60000 */
+	unsigned flags;
+	unsigned seq;
+} si_case_t;
+extern si_case_t si_suite[];
+extern "C" rtError rtConnection_SendInternal(rtConnection con, uint8_t const* buff, uint32_t n, char const* topic, char const* reply_topic, int flags, uint32_t sequence_number, uint64_t T1, uint64_t T2, uint64_t T3);
+extern "C" void run_all_tests_rtConnection_SendInternal(void);
