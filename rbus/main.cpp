@@ -93,7 +93,10 @@ int main(void)
 //	run_all_tests_instantiateTableRow();
 
 	// src: rbusHandle_FetchTimeoutFromFile (rbus src/rbus/rbus_handle.c)
-	run_all_tests_rbusHandle_FetchTimeoutFromFile();
+//	run_all_tests_rbusHandle_FetchTimeoutFromFile();
+
+	// src: rbusHandle_FetchGetTimeout (rbus src/rbus/rbus_handle.c)
+	run_all_tests_rbusHandle_FetchGetTimeout();
 
 	return 0;
 }

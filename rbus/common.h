@@ -241,7 +241,7 @@ extern "C" void run_all_tests_rbusOpenDirect_SubAdd(void);
 /* ---- rbusCloseDirect_SubRemove (src/rbus/rbus.c) ---- */
 /* the part of struct _rbusHandle (src/rbus/rbus_handle.h:106) the function touches */
 struct _elementNode;
-struct _rbusHandle { void *m_connection; void *m_connectionParent; void *subscriptions; pthread_mutex_t handle_subsMutex; struct _elementNode *elementRoot; char *componentName; int32_t componentId; rtVector eventSubs; rtVector messageCallbacks; pthread_mutex_t handle_eventSubsMutex; int m_handleType; };
+struct _rbusHandle { void *m_connection; void *m_connectionParent; void *subscriptions; pthread_mutex_t handle_subsMutex; struct _elementNode *elementRoot; char *componentName; int32_t componentId; rtVector eventSubs; rtVector messageCallbacks; pthread_mutex_t handle_eventSubsMutex; int m_handleType; rbusTimeoutValues_t timeoutValues; };
 typedef struct {
 	const char *test_name;
 	rod_entry_t e[3];        /* same entry kinds as rbusOpenDirect_SubAdd */
@@ -722,3 +722,19 @@ typedef struct {
 extern ftf_case_t ftf_suite[];
 extern "C" uint32_t rbusHandle_FetchTimeoutFromFile(const char* fileName, uint32_t defaultTimeout);
 extern "C" void run_all_tests_rbusHandle_FetchTimeoutFromFile(void);
+
+
+/* ---- rbusHandle_FetchGetTimeout (src/rbus/rbus_handle.c) ---- */
+typedef struct {
+	const char *test_name;
+	int         proglen;       /* length of __progname (>= 0), or -1: use "main" */
+	uint32_t    def;           /* handle->timeoutValues.getTimeout */
+	int         nulls;         /* 0 none, 1 NULL handle */
+	uint32_t    ret;           /* value the file-read stand-in returns */
+} fgt_case_t;
+
+extern fgt_case_t fgt_suite[];
+extern "C" uint32_t rbusHandle_FetchGetTimeout(rbusHandle_t handle);
+extern "C" char *__progname;
+extern std::vector<std::string> fgt_calls;
+extern "C" void run_all_tests_rbusHandle_FetchGetTimeout(void);
