@@ -13,7 +13,7 @@
  * and the one replicate call. spec_* rows are wrong behaviour of the original, they stay failing: fullName of a node (or of a row template) of 256 characters or more is cut in
  * buff[256]; registering a table replaces the children already below it (a property registered earlier under "{i}", or the previous row template), and a name without any token
  * ("", "..") changes the root node itself (type / handlers) and returns it.
- * No array overflow / underflow: buff[256] is written by snprintf. Rows named crash_* abort the original (a NULL name is passed to strdup): they run LAST and UNFORKED.
+ * No array overflow / underflow: buff[256] is written by snprintf. Rows named reject_* aborted the original (a NULL name is passed to strdup); they pass with fix 1.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -65,7 +65,7 @@ rie_case_t rie_suite[] = {
  {"spec_empty_name_changes_root",        NULL, 0, NULL, 0, "", 0, PR, 0, 1},
  {"spec_table_empty_name_changes_root",  "Device.A", PR, NULL, 0, "", 0, TB, 0, 1},
  {"spec_dots_only_changes_root",         "Device.A", PR, NULL, 0, "..", 0, PR, 0, 1},
- /* ---- abort the original (run last, unforked) ---- */
- {"crash_null_name",                     NULL, 0, NULL, 0, NULL, 0, PR, 3, 0},
+ /* ---- aborted the original, fixed ---- */
+ {"reject_null_name",                     NULL, 0, NULL, 0, NULL, 0, PR, 3, 0},
  {NULL, NULL, 0, NULL, 0, NULL, 0, 0, 0, 0}
 };

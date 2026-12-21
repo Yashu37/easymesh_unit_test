@@ -1,5 +1,5 @@
 /*
- * HANDLER: insertElement (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: insertElement (fix 1 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from rbus (develop @ 1cd3abd) src/rbus/rbus_element.c:224 (made extern "C"). Local array: buff[RBUS_MAX_NAME_LENGTH = 256] (full names of the created nodes, snprintf, bounded).
  * Scaffolding: RBUSLOG_* as no-ops, ERROR_CHECK / LOCK / UNLOCK and the mutex globals as in rbus_element.c (static here), elementNode = the real layout in common.h, and the forward
@@ -53,7 +53,9 @@ extern "C" elementNode* insertElement(elementNode* root, rbusDataElement_t* elem
        mutex_init = 1;
     }
 
-    if(currentNode == NULL || elem == NULL)
+    /* start fix 1 */
+    if(currentNode == NULL || elem == NULL || elem->name == NULL)
+    /* end fix 1 */
     {
         return NULL;
     }
