@@ -879,3 +879,26 @@ extern dnst_case_t dnst_suite[];
 extern "C" rtList* harness_retrier_items(void);
 extern "C" int rbusAsyncSubscribeRetrier_DetermineNextSendTime(rtTime_t* nextSendTime);
 extern "C" void run_all_tests_rbusAsyncSubscribeRetrier_DetermineNextSendTime(void);
+
+
+/* ---- AsyncSubscribeRetrier_threadFunc (src/rbus/rbus_asyncsubscribe.c) ---- */
+typedef struct tf_retrier_t
+{
+    rtList items;
+    pthread_cond_t condItemAdded;
+    pthread_cond_t condItemDone;
+    pthread_mutex_t mutexQueue;
+    int isRunning;
+    int stopping;
+    int stopWhenIdle;
+    pthread_t threadId;
+} tf_retrier_t;
+typedef struct {
+	const char *test_name;
+	int         scn;   /* scenario number, see the runner */
+} tf_case_t;
+extern tf_case_t tf_suite[];
+extern "C" tf_retrier_t* harness_tf_retrier(void);
+extern "C" void* AsyncSubscribeRetrier_threadFunc(void* data);
+extern "C" int tf_sends, tf_send_mode, tf_sent_locked;
+extern "C" void run_all_tests_AsyncSubscribeRetrier_threadFunc(void);
