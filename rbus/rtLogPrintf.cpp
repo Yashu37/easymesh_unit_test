@@ -1,5 +1,5 @@
 /*
- * HANDLER: rtLogPrintf (ORIGINAL)
+ * HANDLER: rtLogPrintf (FIXED copy: NULL format, see fix 1)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-21) src/rtmessage/rtLog.c:248 (renamed lp_rtLogPrintf so it does not interpose the library's own
  * logger), together with the file statics it reads (sLogHandler, sLevel, sOption: as in the default build, ENABLE_RDKLOGGER OFF), rtTrimPath (rtLog.c:196) and rtThreadGetCurrentId
@@ -52,6 +52,11 @@ extern "C" void rtLogPrintf(rtLogLevel level, const char* mod, const char* file,
   const char* path = rtTrimPath(file);
 
   rtThreadId threadId = rtThreadGetCurrentId();
+
+  /* start fix 1 */
+  if (!format)
+    format = "";   /* a NULL format went straight to vsnprintf (SEGV): log an empty message instead */
+  /* end fix 1 */
 
   va_list args;
 

@@ -7,6 +7,7 @@
  * Each row (lp_case_t: scn, level, modk, filek, fmtk, msglen, slevel): message lengths 0, 1, 1021, 1022, 1023, 1024, 1025, 2000, 5000 and 100000 characters, "%2000d", three arguments
  * (3 x 340 characters), a NULL "%s" argument, a NULL format, an invalid wide character ("%ls"), NULL / empty / 300 character module, NULL / dirless / "dir/" file names, levels
  * DEBUG..FATAL and out of range, both the handler path and the printed path.
+ * (fixed copy: the crash_ rows are renamed reject_ - a NULL format logs an empty message)
  * Expected (CORRECT behaviour): the message reaches the handler / the line complete up to 1022 characters; a longer one is cut to 1020 characters + "..."; level
  * filtering and the file name trimming as above; a NULL mod / file / "%s" argument must not crash; a NULL format must not crash; nothing is written outside buff.
  * IMPORTANT: none - the vsnprintf size (1023) and the final buff[1023] / buff[1020..1022] writes stay inside buff[1024]. crash_* rows abort the original (run last, unforked):
@@ -59,7 +60,7 @@ lp_case_t lp_suite[] = {
  {"spec_handler_1023_chars_cut_silently", 1, RT_LOG_INFO, 0, 0, 0, 1023,   2},
  {"spec_printed_1023_chars_cut_silently", 2, RT_LOG_WARN, 0, 0, 0, 1023,   2},
  /* abort the original (run last, unforked) */
- {"crash_null_format_handler",           1, RT_LOG_INFO,  0, 0, 1, 0,      2},
- {"crash_null_format_printed",           2, RT_LOG_WARN,  0, 0, 1, 0,      2},
+ {"reject_null_format_handler",           1, RT_LOG_INFO,  0, 0, 1, 0,      2},
+ {"reject_null_format_printed",           2, RT_LOG_WARN,  0, 0, 1, 0,      2},
  {NULL, 0, 0, 0, 0, 0, 0, 0}
 };
