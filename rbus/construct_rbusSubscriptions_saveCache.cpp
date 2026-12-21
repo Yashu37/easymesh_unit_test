@@ -12,6 +12,7 @@
  * spec_* rows are wrong behaviour of the original that does not abort: a NULL list item stops the loop after the file was truncated (all subscriptions lost), an empty or 300
  * character listener / eventName is written although loadCache rejects it (and then drops every record behind it), a component name that makes the path 256 characters or more is cut by
  * snprintf so another file is written.
+ * (fixed copy: the crash_* rows are renamed reject_*: NULL subscriptions returns; a subscription without listener or eventName is left out of the cache, the others are written)
  * No array overflow / underflow in filePath[256] (snprintf is bounded). Rows named crash_* abort the original (NULL listener or eventName: strlen(NULL); NULL subscriptions): they run LAST
  * and UNFORKED.
  */
@@ -56,9 +57,9 @@ ss_case_t ss_suite[] = {
  {"spec_event_empty_written",           2, {{0,4,57,1,2,1,321,0,0},S0,S0}, 0, 0, 0},
  {"spec_component_name_path_cut",       1, {S0,S0,S0}, 0, 0, 240},
  /* ---- abort the original (run last, unforked) ---- */
- {"crash_null_subscriptions",           1, {S0,S0,S0}, 0, 1, 0},
- {"crash_null_listener",                1, {{1,0,57,1,2,1,321,0,0},S0,S0}, 0, 0, 0},
- {"crash_null_event_name",              1, {{0,1,57,1,2,1,321,0,0},S0,S0}, 0, 0, 0},
- {"crash_null_listener_second",         2, {S0,{1,0,58,1,2,1,322,0,0},S0}, 0, 0, 0},
+ {"reject_null_subscriptions",           1, {S0,S0,S0}, 0, 1, 0},
+ {"reject_null_listener",                1, {{1,0,57,1,2,1,321,0,0},S0,S0}, 0, 0, 0},
+ {"reject_null_event_name",              1, {{0,1,57,1,2,1,321,0,0},S0,S0}, 0, 0, 0},
+ {"reject_null_listener_second",         2, {S0,{1,0,58,1,2,1,322,0,0},S0}, 0, 0, 0},
  {NULL, 0, {S0,S0,S0}, 0, 0, 0}
 };

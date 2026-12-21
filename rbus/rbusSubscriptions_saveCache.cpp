@@ -1,5 +1,5 @@
 /*
- * HANDLER: rbusSubscriptions_saveCache (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: rbusSubscriptions_saveCache (fixes 1-2 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-21) src/rbus/rbus_subscriptions.c:672 (static there, made extern "C"), together with the static
  * helper rbusSubscriptions_openCache (:439), also verbatim.
@@ -76,6 +76,10 @@ extern "C" void rbusSubscriptions_saveCache(rbusSubscriptions_t subscriptions)
     rbusSubscription_t* sub;
     char filePath[256];
 
+    /* start fix 1 */
+    if(!subscriptions) return;
+    /* end fix 1 */
+
     snprintf(filePath, 256, CACHE_FILE_PATH_FORMAT, subscriptions->tmpDir, subscriptions->componentName);
 
     RBUSLOG_DEBUG("saving Cache %s", filePath);
@@ -110,6 +114,14 @@ extern "C" void rbusSubscriptions_saveCache(rbusSubscriptions_t subscriptions)
             fclose(file);
             return;
         }
+        /* start fix 2 */
+        if(!sub->listener || !sub->eventName)
+        {
+            /* strlen(NULL): leave this subscription out of the cache and go on with the next one */
+            rtListItem_GetNext(item, &item);
+            continue;
+        }
+        /* end fix 2 */
         rbusBuffer_WriteStringTLV(buff, sub->listener, strlen(sub->listener)+1);
         rbusBuffer_WriteStringTLV(buff, sub->eventName, strlen(sub->eventName)+1);
         rbusBuffer_WriteInt32TLV(buff, sub->componentId);
