@@ -132,7 +132,10 @@ int main(void)
 //	run_all_tests_rtConnection_SendInternal();
 
 	// src: _rtConnection_ReadAndDropBytes (rbus src/rtmessage/rtConnection.c)
-	run_all_tests_rtConnection_ReadAndDropBytes();
+//	run_all_tests_rtConnection_ReadAndDropBytes();
+
+	// src: rtLogPrintf (rbus src/rtmessage/rtLog.c)
+	run_all_tests_rtLogPrintf();
 
 	return 0;
 }

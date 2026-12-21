@@ -991,3 +991,22 @@ typedef struct {
 extern rd_case_t rd_suite[];
 extern "C" rtError _rtConnection_ReadAndDropBytes(int fd, unsigned int bytes_to_read);
 extern "C" void run_all_tests_rtConnection_ReadAndDropBytes(void);
+
+
+/* ---- rtLogPrintf (src/rtmessage/rtLog.c) ---- */
+#include <rtLog.h>
+typedef struct {
+	const char *test_name;
+	int scn;       /* 1 log handler installed (message captured), 2 no handler: line printed to stdout (captured through a temp file) */
+	int level;     /* rtLogLevel passed (or an out-of-range value) */
+	int modk;      /* module: 0 "mod", 1 NULL, 2 300 characters */
+	int filek;     /* file: 0 "/a/b/file.c", 1 NULL, 2 "nodir.c", 3 "dir/" (nothing after the last slash) */
+	int fmtk;      /* 0 "%s" with a text of msglen characters, 1 NULL format, 2 "%d" with 42, 3 "%2000d", 4 "x%lsy" with an invalid wide character, 5 "%s" with a NULL argument, 6 "" , 7 "%s%s%s" with three texts of msglen/3 */
+	int msglen;    /* length of the formatted text */
+	int slevel;    /* sLevel (only for the printed path); default RT_LOG_WARN */
+} lp_case_t;
+extern lp_case_t lp_suite[];
+extern "C" void lp_rtLogPrintf(rtLogLevel level, const char* mod, const char* file, int line, const char* format, ...);
+extern "C" void lp_set_handler(rtLogHandler h);
+extern "C" void lp_set_level(rtLogLevel l);
+extern "C" void run_all_tests_rtLogPrintf(void);
