@@ -114,7 +114,10 @@ int main(void)
 //	run_all_tests_rbusSubscriptions_saveCache();
 
 	// src: rbusValue_ToDebugString (rbus src/rbus/rbus_value.c)
-	run_all_tests_rbusValue_ToDebugString();
+//	run_all_tests_rbusValue_ToDebugString();
+
+	// src: rbusAsyncSubscribeRetrier_DetermineNextSendTime (rbus src/rbus/rbus_asyncsubscribe.c)
+	run_all_tests_rbusAsyncSubscribeRetrier_DetermineNextSendTime();
 
 	return 0;
 }

@@ -850,3 +850,32 @@ typedef struct {
 extern dbg_case_t dbg_suite[];
 extern "C" char *harness_rbusValue_ToDebugString(rbusValue_t v, char *buf, size_t buflen);
 extern "C" void run_all_tests_rbusValue_ToDebugString(void);
+
+
+/* ---- rbusAsyncSubscribeRetrier_DetermineNextSendTime (src/rbus/rbus_asyncsubscribe.c) ---- */
+#include <rtTime.h>
+typedef struct AsyncSubscription_t
+{
+    void* handle;
+    void* subscription;
+    void* payload;
+    int nextWaitTime;
+    rtTime_t startTime;
+    rtTime_t nextRetryTime;
+    int inFlight;
+    int cancelled;
+} AsyncSubscription_t;
+typedef struct {
+	int  kind;     /* 0 time = base + off_ms, 1 tv_sec = INT64_MAX, 2 tv_sec = INT64_MIN, 3 NULL list item, 6 epoch (0, 0), 7 year 9999 (tv_sec 253402300799) */
+	long off_ms;   /* kind 0: milliseconds relative to "now" */
+} dnst_item_t;
+typedef struct {
+	const char *test_name;
+	int         nitems;
+	dnst_item_t   item[3];
+	int         null_out;   /* 1: nextSendTime pointer is NULL */
+} dnst_case_t;
+extern dnst_case_t dnst_suite[];
+extern "C" rtList* harness_retrier_items(void);
+extern "C" int rbusAsyncSubscribeRetrier_DetermineNextSendTime(rtTime_t* nextSendTime);
+extern "C" void run_all_tests_rbusAsyncSubscribeRetrier_DetermineNextSendTime(void);
