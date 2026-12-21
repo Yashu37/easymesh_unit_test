@@ -102,7 +102,10 @@ int main(void)
 //	run_all_tests_rbusHandle_FetchSetTimeout();
 
 	// src: rbusHandle_FetchGetMultiTimeout (rbus src/rbus/rbus_handle.c)
-	run_all_tests_rbusHandle_FetchGetMultiTimeout();
+//	run_all_tests_rbusHandle_FetchGetMultiTimeout();
+
+	// src: rbusHandle_FetchSetMultiTimeout (rbus src/rbus/rbus_handle.c)
+	run_all_tests_rbusHandle_FetchSetMultiTimeout();
 
 	return 0;
 }

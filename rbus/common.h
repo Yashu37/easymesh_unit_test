@@ -770,3 +770,19 @@ extern "C" uint32_t rbusHandle_FetchGetMultiTimeout(rbusHandle_t handle);
 extern "C" char *__progname;
 extern std::vector<std::string> fgm_calls;
 extern "C" void run_all_tests_rbusHandle_FetchGetMultiTimeout(void);
+
+
+/* ---- rbusHandle_FetchSetMultiTimeout (src/rbus/rbus_handle.c) ---- */
+typedef struct {
+	const char *test_name;
+	int         proglen;       /* length of __progname (>= 0), or -1: use "main" */
+	uint32_t    def;           /* handle->timeoutValues.setMultiTimeout */
+	int         nulls;         /* 0 none, 1 NULL handle */
+	uint32_t    ret;           /* value the file-read stand-in returns */
+} fsm_case_t;
+
+extern fsm_case_t fsm_suite[];
+extern "C" uint32_t rbusHandle_FetchSetMultiTimeout(rbusHandle_t handle);
+extern "C" char *__progname;
+extern std::vector<std::string> fsm_calls;
+extern "C" void run_all_tests_rbusHandle_FetchSetMultiTimeout(void);
