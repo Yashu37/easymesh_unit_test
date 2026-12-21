@@ -707,3 +707,18 @@ typedef struct {
 extern itr_case_t itr_suite[];
 extern "C" elementNode* instantiateTableRow(elementNode* tableNode, uint32_t instNum, char const* alias);
 extern "C" void run_all_tests_instantiateTableRow(void);
+
+
+/* ---- rbusHandle_FetchTimeoutFromFile (src/rbus/rbus_handle.c) ---- */
+typedef struct {
+	const char *test_name;
+	const char *content;       /* file content (mode 0) */
+	int         clen;          /* content length, -1: strlen(content) */
+	int         mode;          /* 0 file with content, 1 missing file, 2 directory, 3 NULL fileName, 4 unreadable file (chmod 000), 5 path of 5000 characters */
+	uint32_t    def;           /* default timeout passed in */
+	uint32_t    want;          /* the CORRECT result */
+} ftf_case_t;
+
+extern ftf_case_t ftf_suite[];
+extern "C" uint32_t rbusHandle_FetchTimeoutFromFile(const char* fileName, uint32_t defaultTimeout);
+extern "C" void run_all_tests_rbusHandle_FetchTimeoutFromFile(void);

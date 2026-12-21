@@ -90,7 +90,10 @@ int main(void)
 //	run_all_tests_duplicateNode();
 
 	// src: instantiateTableRow (rbus src/rbus/rbus_element.c)
-	run_all_tests_instantiateTableRow();
+//	run_all_tests_instantiateTableRow();
+
+	// src: rbusHandle_FetchTimeoutFromFile (rbus src/rbus/rbus_handle.c)
+	run_all_tests_rbusHandle_FetchTimeoutFromFile();
 
 	return 0;
 }
