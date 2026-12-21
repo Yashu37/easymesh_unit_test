@@ -738,3 +738,19 @@ extern "C" uint32_t rbusHandle_FetchGetTimeout(rbusHandle_t handle);
 extern "C" char *__progname;
 extern std::vector<std::string> fgt_calls;
 extern "C" void run_all_tests_rbusHandle_FetchGetTimeout(void);
+
+
+/* ---- rbusHandle_FetchSetTimeout (src/rbus/rbus_handle.c) ---- */
+typedef struct {
+	const char *test_name;
+	int         proglen;       /* length of __progname (>= 0), or -1: use "main" */
+	uint32_t    def;           /* handle->timeoutValues.setTimeout */
+	int         nulls;         /* 0 none, 1 NULL handle */
+	uint32_t    ret;           /* value the file-read stand-in returns */
+} fst_case_t;
+
+extern fst_case_t fst_suite[];
+extern "C" uint32_t rbusHandle_FetchSetTimeout(rbusHandle_t handle);
+extern "C" char *__progname;
+extern std::vector<std::string> fst_calls;
+extern "C" void run_all_tests_rbusHandle_FetchSetTimeout(void);
