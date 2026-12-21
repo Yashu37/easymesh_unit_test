@@ -925,3 +925,30 @@ extern "C" ad_retrier_t* harness_ad_retrier(void);
 extern "C" int ad_starts, ad_wakes;
 extern "C" void harness_rbusAsyncSubscribe_AddSubscription(rbusEventSubscription_t* subscription, struct _rbusMessage* payload);
 extern "C" void run_all_tests_rbusAsyncSubscribe_AddSubscription(void);
+
+
+/* ---- CreateSpake2PlusInstance (src/rtmessage/rtCipher.c) ---- */
+#include <rtMessage.h>
+#include <rtError.h>
+#define SP_GROUP_DEF   "prime256v1"     /* SPAKE2PLUS_GROUP_P256_SEARCH_NAME  (spake2plus.h is not installed: harness values) */
+#define SP_HASH_DEF    "sha256"         /* SPAKE2PLUS_HASH_SHA256_SEARCH_NAME */
+#define SP_HMAC_DEF    "hmac"           /* SPAKE2PLUS_HMAC_SEARCH_NAME */
+typedef struct {
+	const char *test_name;
+	int  role;        /* 0 spake2_is_server absent (client), 1 true (server), 2 false, 3 not a bool (number) */
+	int  psk;         /* 0 absent, 1 "secret", 3 empty string, 4 not a string (number) */
+	int  L;           /* 0 absent, 1 valid base64 (4 bytes), 2 invalid length (3 chars), 3 empty string, 4 not a string, 5 invalid characters "!!!!", 6 valid base64 of 48 bytes */
+	int  w0;          /* same codes as L */
+	int  id[6];       /* client_id, server_id, auth_data, group_name, evpmd_name, macfunc_name: 0 absent, 1 "val", 2 255 chars, 3 256 chars, 4 300 chars, 5 empty, 6 not a string (number) */
+	int  rc_init;     /* spake2plus_init result (0 = ok) */
+	int  rc_second;   /* spake2plus_load_L_w0 / spake2plus_pwd_init result (0 = ok) */
+	int  null_opts;   /* 1: opts is NULL */
+} sp_case_t;
+typedef struct { int client_server; } SPAKE2PLUS;   /* stand-in for spake2plus.h (not installed) */
+extern sp_case_t sp_suite[];
+extern "C" rtError CreateSpake2PlusInstance(rtMessage const opts, SPAKE2PLUS** spake2_ctx);
+extern "C" void run_all_tests_CreateSpake2PlusInstance(void);
+typedef struct { std::string client, server, auth, group, evp, mac; size_t clen, slen, alen; int cs; } sp_init_rec_t;
+extern int sp_init_calls, sp_load_calls, sp_pwd_calls, sp_free_calls, sp_rc_init, sp_rc_second;
+extern sp_init_rec_t sp_init_rec;
+extern std::string sp_load_L, sp_load_w0, sp_pwd;

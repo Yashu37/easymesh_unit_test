@@ -123,7 +123,10 @@ int main(void)
 //	run_all_tests_AsyncSubscribeRetrier_threadFunc();
 
 	// src: rbusAsyncSubscribe_AddSubscription (rbus src/rbus/rbus_asyncsubscribe.c)
-	run_all_tests_rbusAsyncSubscribe_AddSubscription();
+//	run_all_tests_rbusAsyncSubscribe_AddSubscription();
+
+	// src: CreateSpake2PlusInstance (rbus src/rtmessage/rtCipher.c)
+	run_all_tests_CreateSpake2PlusInstance();
 
 	return 0;
 }
