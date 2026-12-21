@@ -6,6 +6,7 @@
  * fd_set that is never used afterwards.
  * Each row (rd_case_t: scenario, fd mode, N, A): a socketpair whose peer wrote A bytes, bytes_to_read N in {0, 1, 511, 512, 513, 1024, 100000, UINT_MAX}, A below / equal / above N; blocking with the
  * peer's write side shut down, non-blocking with the peer open, a signal interrupting the first recv; the fd itself, a closed fd, -1, -100, and the socket dup'd to fd 1023, 1024 and 1100.
+ * (fixed copy: the crash_ rows are renamed reject_ - the unused fd_set is gone, fd 1024 / 1100 work and fd -100 gets EBADF)
  * Expected (CORRECT behaviour): exactly min(N, A) bytes are consumed and the rest stay in the socket in order; RT_OK when A >= N, ENOTCONN when A < N and the peer is closed, EAGAIN when
  * A < N and the socket is non-blocking and open, EBADF for an invalid fd; N == 0 never touches the fd; any valid descriptor number works, whatever its value.
  * IMPORTANT (stack array overflow / underflow): fd_set read_fds is 128 bytes (FD_SETSIZE 1024 bits): FD_SET(fd, ...) with fd >= 1024 writes past the end of the stack array and with fd <= -65 writes
@@ -46,8 +47,8 @@ rd_case_t rd_suite[] = {
  {"ok_eintr_then_data",                          3, 0, 1000,   1000},
  {"ok_eintr_then_more_than_chunk",               3, 0, 1500,   1500},
  /* abort the original (run last, unforked) */
- {"crash_fd_1024",                               1, 5, 10,     100},
- {"crash_fd_1100",                               1, 6, 10,     100},
- {"crash_fd_minus_100",                          1, 4, 10,     10},
+ {"reject_fd_1024",                               1, 5, 10,     100},
+ {"reject_fd_1100",                               1, 6, 10,     100},
+ {"reject_fd_minus_100",                          1, 4, 10,     10},
  {NULL, 0, 0, 0, 0}
 };

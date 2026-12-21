@@ -1,5 +1,5 @@
 /*
- * HANDLER: _rtConnection_ReadAndDropBytes (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: _rtConnection_ReadAndDropBytes (FIXED copy: the unused fd_set is removed, see fix 1)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-21) src/rtmessage/rtConnection.c:1545 (static there, made extern "C").
  * Local arrays: uint8_t buff[512] (recv target, at most 512 bytes per call) and fd_set read_fds (FD_ZERO + FD_SET(fd, &read_fds), never used afterwards).
@@ -28,9 +28,10 @@ _rtConnection_ReadAndDropBytes(int fd, unsigned int bytes_to_read)
 
   while (0 < bytes_to_read)
   {
-    fd_set read_fds;
-    FD_ZERO(&read_fds);
-    FD_SET(fd, &read_fds);
+    /* start fix 1 */
+    /* removed: fd_set read_fds / FD_ZERO / FD_SET(fd, &read_fds). The set was never used (recv() is called directly) and FD_SET on a descriptor >= FD_SETSIZE (1024) or < 0 writes outside the
+       128 byte stack array. A negative or closed fd now simply gets EBADF from recv(). */
+    /* end fix 1 */
 
     ssize_t n = recv(fd, buff, (sizeof(buff) > bytes_to_read ? bytes_to_read : sizeof(buff)), MSG_NOSIGNAL);
     if (n == 0)
