@@ -81,10 +81,13 @@ int main(void)
 //	run_all_tests_rbusEvent_UnsubscribeEx();
 
 	// src: rbusEvent_PublishRawData (rbus src/rbus/rbus.c)
-	run_all_tests_rbusEvent_PublishRawData();
+//	run_all_tests_rbusEvent_PublishRawData();
 
 	// src: insertElement (rbus src/rbus/rbus_element.c)
 //	run_all_tests_insertElement();
+
+	// src: duplicateNode (rbus src/rbus/rbus_element.c)
+	run_all_tests_duplicateNode();
 
 	return 0;
 }

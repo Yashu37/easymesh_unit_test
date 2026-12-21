@@ -671,3 +671,20 @@ extern std::vector<std::string> rie_calls;
 extern "C" void run_all_tests_insertElement(void);
 
 #endif
+
+
+/* ---- duplicateNode (src/rbus/rbus_element.c) ---- */
+typedef struct {
+	const char *test_name;
+	const char *parent_full;   /* fullName of the parent node */
+	int         nsib;          /* existing children of the parent */
+	int         shape;         /* source tree: 0 leaf, 1 chain of 3, 2 two levels, 3 chain of 40, 4 five siblings, 5 mixed */
+	const char *top_name;      /* name passed to duplicateNode (ignored when gen > 0) */
+	int         gen;           /* > 0: name is chosen so that the new top fullName has this length */
+	int         type;          /* source node type */
+	int         nulls;         /* 0 none, 1 NULL source, 2 NULL parent, 3 NULL name, 4 parent fullName NULL */
+} dn_case_t;
+
+extern dn_case_t dn_suite[];
+extern "C" elementNode* duplicateNode(elementNode* sourceNode, elementNode* parentNode, char const* name);
+extern "C" void run_all_tests_duplicateNode(void);
