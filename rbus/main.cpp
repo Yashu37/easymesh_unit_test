@@ -87,7 +87,10 @@ int main(void)
 //	run_all_tests_insertElement();
 
 	// src: duplicateNode (rbus src/rbus/rbus_element.c)
-	run_all_tests_duplicateNode();
+//	run_all_tests_duplicateNode();
+
+	// src: instantiateTableRow (rbus src/rbus/rbus_element.c)
+	run_all_tests_instantiateTableRow();
 
 	return 0;
 }

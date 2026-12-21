@@ -688,3 +688,22 @@ typedef struct {
 extern dn_case_t dn_suite[];
 extern "C" elementNode* duplicateNode(elementNode* sourceNode, elementNode* parentNode, char const* name);
 extern "C" void run_all_tests_duplicateNode(void);
+
+
+/* ---- instantiateTableRow (src/rbus/rbus_element.c) ---- */
+typedef struct {
+	const char *test_name;
+	const char *table_full;    /* fullName of the table node (ignored when gen > 0) */
+	int         gen;           /* > 0: the table fullName has this length */
+	int         npre;          /* children of the table before the row template */
+	int         has_tpl;       /* 0: no "{i}" child, 1: row template present */
+	int         shape;         /* row template tree: 0 leaf, 1 chain of 3, 2 two levels, 3 five siblings */
+	int         nrows;         /* rows already instantiated after the template */
+	unsigned    inst;          /* instance number */
+	int         alias_kind;    /* 0 NULL, 1 "", 2 "alias", 3 100 characters */
+	int         nulls;         /* 0 none, 1 NULL tableNode, 2 a child of the table without name (before the template) */
+} itr_case_t;
+
+extern itr_case_t itr_suite[];
+extern "C" elementNode* instantiateTableRow(elementNode* tableNode, uint32_t instNum, char const* alias);
+extern "C" void run_all_tests_instantiateTableRow(void);
