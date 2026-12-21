@@ -978,3 +978,16 @@ typedef struct {
 extern si_case_t si_suite[];
 extern "C" rtError rtConnection_SendInternal(rtConnection con, uint8_t const* buff, uint32_t n, char const* topic, char const* reply_topic, int flags, uint32_t sequence_number, uint64_t T1, uint64_t T2, uint64_t T3);
 extern "C" void run_all_tests_rtConnection_SendInternal(void);
+
+
+/* ---- _rtConnection_ReadAndDropBytes (src/rtmessage/rtConnection.c) ---- */
+typedef struct {
+	const char *test_name;
+	int          scn;      /* 1 blocking, peer wrote A bytes and shut down its write side; 2 non-blocking, peer left open; 3 blocking, signal (EINTR) interrupts the first recv, data arrives later */
+	int          fdmode;   /* 0 the socket fd itself, 1 a closed fd (EBADF), 2 dup'd to fd 1023, 3 fd -1, 4 fd -100, 5 dup'd to fd 1024, 6 dup'd to fd 1100 */
+	unsigned int N;        /* bytes_to_read */
+	unsigned int A;        /* bytes the peer wrote */
+} rd_case_t;
+extern rd_case_t rd_suite[];
+extern "C" rtError _rtConnection_ReadAndDropBytes(int fd, unsigned int bytes_to_read);
+extern "C" void run_all_tests_rtConnection_ReadAndDropBytes(void);
