@@ -8,6 +8,7 @@
  * 9999, in every order; a time whose tv_sec makes localtime() fail; a NULL queue item; a NULL nextSendTime pointer.
  * Expected (CORRECT behaviour): returns 1 iff the earliest item is due (<= now); nextSendTime is the earliest item time when it is before now + 61 s, otherwise now + 61 s (within
  * the time the call took); an item that cannot be formatted (localtime fails) or a NULL item does not stop the function; a NULL nextSendTime returns 0.
+ * (fixed copy: the crash_* rows are renamed reject_*: rtTime_ToString prints "??:??:??.uuuuuu" when localtime fails, a NULL queue item is skipped, a NULL nextSendTime returns 0)
  * No array overflow in tbuff[200]: "%.2d:%.2d:%.2d.%.6ld" is at most 3 * 11 + 3 + 21 characters. IMPORTANT: none. Rows named crash_* abort the original: they run LAST and
  * UNFORKED. Crash cause: localtime() returns NULL for a tv_sec whose year does not fit an int and rtTime_ToString (called on every item for the log) dereferences it unchecked.
  */
@@ -45,13 +46,13 @@ dnst_case_t dnst_suite[] = {
  {"ok_item_year_9999_with_due_item",      2, {{7,0},{0,-1000},N}, 0},
  {"ok_item_epoch_and_future",             2, {{0,30000},{6,0},N}, 0},
  /* abort the original (run last, unforked) */
- {"crash_item_time_localtime_fails",      1, {{1,0},N,N}, 0},
- {"crash_item_time_min_localtime_fails",  1, {{2,0},N,N}, 0},
- {"crash_second_item_localtime_fails",    2, {{0,1000},{1,0},N}, 0},
- {"crash_null_list_item",                 1, {{3,0},N,N}, 0},
- {"crash_null_list_item_then_due_item",   2, {{3,0},{0,-1000},N}, 0},
- {"crash_due_item_then_null_item",        2, {{0,-1000},{3,0},N}, 0},
- {"crash_null_next_send_time",            1, {{0,1000},N,N}, 1},
- {"crash_null_next_send_time_empty_queue",0, {N,N,N}, 1},
+ {"reject_item_time_localtime_fails",      1, {{1,0},N,N}, 0},
+ {"reject_item_time_min_localtime_fails",  1, {{2,0},N,N}, 0},
+ {"reject_second_item_localtime_fails",    2, {{0,1000},{1,0},N}, 0},
+ {"reject_null_list_item",                 1, {{3,0},N,N}, 0},
+ {"reject_null_list_item_then_due_item",   2, {{3,0},{0,-1000},N}, 0},
+ {"reject_due_item_then_null_item",        2, {{0,-1000},{3,0},N}, 0},
+ {"reject_null_next_send_time",            1, {{0,1000},N,N}, 1},
+ {"reject_null_next_send_time_empty_queue",0, {N,N,N}, 1},
  {NULL, 0, {N,N,N}, 0}
 };

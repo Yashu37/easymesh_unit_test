@@ -1,5 +1,5 @@
 /*
- * HANDLER: rbusAsyncSubscribeRetrier_DetermineNextSendTime (ORIGINAL, crash reproducer: no fix applied)
+ * HANDLER: rbusAsyncSubscribeRetrier_DetermineNextSendTime (fixes 1-3 applied, start fix N / end fix N markers)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-21) src/rbus/rbus_asyncsubscribe.c:137 (static there, made extern "C").
  * Local array: char tbuff[200], filled by rtTime_ToString(&time, tbuff) in the RBUSLOG_DEBUG / RBUSLOG_INFO calls.
@@ -48,6 +48,15 @@ extern "C" const char* rtTime_ToString(const rtTime_t* tm, char* buffer)
     /*localtime may not be thread safe*/
     struct tm* lt = localtime(&tm->tv_sec);
 
+    /* start fix 1 */
+    if(!lt)
+    {
+        /* tv_sec out of the range localtime can convert: do not dereference NULL */
+        snprintf(buffer, 40, "??:??:??.%.6ld", tm->tv_nsec / 1000);
+        return buffer;
+    }
+    /* end fix 1 */
+
     sprintf(buffer, "%.2d:%.2d:%.2d.%.6ld",
         lt->tm_hour, lt->tm_min, lt->tm_sec, tm->tv_nsec / 1000);
 
@@ -60,6 +69,11 @@ extern "C" int rbusAsyncSubscribeRetrier_DetermineNextSendTime(rtTime_t* nextSen
     rtTime_t now;
     rtListItem li;
     char tbuff[200];
+
+    /* start fix 3 */
+    if(!nextSendTime)
+        return 0;
+    /* end fix 3 */
 
     //find the earliest nextRetryTime using nextSendTime to compare and store
     rtTime_Now(&now);
@@ -78,6 +92,13 @@ extern "C" int rbusAsyncSubscribeRetrier_DetermineNextSendTime(rtTime_t* nextSen
     {
         AsyncSubscription_t* item;
         rtListItem_GetData(li, (void**)&item);
+        /* start fix 2 */
+        if(!item)
+        {
+            rtListItem_GetNext(li, &li);
+            continue;
+        }
+        /* end fix 2 */
         RBUSLOG_INFO("item=%s", rtTime_ToString(&item->nextRetryTime, tbuff));
 
         if(rtTime_Compare(&item->nextRetryTime, nextSendTime) < 0)
