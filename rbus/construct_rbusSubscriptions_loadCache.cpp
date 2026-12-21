@@ -6,7 +6,7 @@
  * interval, duration, autoPublish, subscriptionId, rawData, hasFilter (each int32) and the filter when hasFilter. A record whose listener process is gone, or whose
  * /tmp/.rbus/<pid>_<componentId> file is missing, is dropped (the cache is saved again after the loop); every other record is appended to subscriptions->subList. A missing file does nothing; an
  * empty or malformed file is removed (records parsed before the bad one stay loaded).
- * Inputs crossed: 1 .. 3 records (listener kinds live / dead / no pid / live without /tmp/.rbus file / multi-dot, event names 1 and 255 characters, filter or none, int extremes), file modes
+ * Inputs crossed: 1 .. 3 records (listener kinds live / dead / no pid / live without /tmp/.rbus file / multi-dot, event names 1, 254 and 255 characters (a TLV of 256 bytes = strlen 255 + NUL is rejected), filter or none, int extremes), file modes
  * (missing, empty, directory, group- and world-writable, symlink, garbage), every TLV corrupted in turn (types, lengths 0 / 256 / beyond the file, trailing bytes, truncation by 1 .. 20 bytes),
  * NULL subscriptions / tmpDir / componentName, a component name that makes the path 256 characters or more, a listener whose first byte is NUL.
  * Expected (CORRECT behaviour): the loaded list, the file and the number of saves written by the strict reference parser in the runner: a TLV is accepted only when its type AND length are
@@ -33,7 +33,8 @@ ls_case_t ls_suite[] = {
  {"ok_raw_data_record",                     1, {{0,12,57,1000,2000,1,321,1,0},R0,R0}, 0, 0, 0, 0, 0, 0},
  {"ok_auto_publish_off",                    1, {{0,12,57,1000,2000,0,321,0,0},R0,R0}, 0, 0, 0, 0, 0, 0},
  {"ok_event_len_1",                         1, {{0,1,57,1000,2000,1,321,0,0},R0,R0}, 0, 0, 0, 0, 0, 0},
- {"ok_event_len_255",                       1, {{0,255,57,1000,2000,1,321,0,0},R0,R0}, 0, 0, 0, 0, 0, 0},
+ {"ok_event_len_254",                       1, {{0,254,57,1000,2000,1,321,0,0},R0,R0}, 0, 0, 0, 0, 0, 0},
+ {"ok_event_len_255_rejected",              1, {{0,255,57,1000,2000,1,321,0,0},R0,R0}, 0, 0, 0, 0, 0, 0},
  {"ok_negative_values",                     1, {{0,12,57,-1,-1,1,321,0,0},R0,R0}, 0, 0, 0, 0, 0, 0},
  {"ok_int_extremes",                        1, {{0,12,2147483647,-2147483647,2147483647,1,-1,0,0},R0,R0}, 0, 0, 0, 0, 0, 0},
  {"ok_listener_multi_dot",                  1, {{6,12,57,1000,2000,1,321,0,0},R0,R0}, 0, 0, 0, 0, 0, 0},

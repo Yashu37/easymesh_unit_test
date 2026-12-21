@@ -819,3 +819,22 @@ extern ls_case_t ls_suite[];
 extern int lc_saves;
 extern "C" void rbusSubscriptions_loadCache(struct _rbusSubscriptions* subscriptions);
 extern "C" void run_all_tests_rbusSubscriptions_loadCache(void);
+
+
+/* ---- rbusSubscriptions_saveCache (src/rbus/rbus_subscriptions.c) ---- */
+typedef struct {
+	int lk;        /* listener: 0 "inbox.1234", 1 NULL, 2 empty string, 3 254 characters, 4 300 characters, 5 the list item itself holds a NULL subscription */
+	int ek;        /* eventName: 0 "Device.Ev", 1 NULL, 2 254 characters, 3 300 characters, 4 empty string */
+	int cid, interval, duration, autoPublish, sid, raw, filter;
+} ss_sub_t;
+typedef struct {
+	const char *test_name;
+	int         nsub;
+	ss_sub_t    sub[3];
+	int         pre;       /* file before: 0 none, 1 regular 0600 with 500 old bytes, 2 regular 0660, 3 directory, 4 symlink to a 0600 file, 5 regular 0666 */
+	int         nulls;     /* 0 none, 1 NULL subscriptions, 2 NULL tmpDir, 3 NULL componentName */
+	int         complen;   /* > 0: component name of this length */
+} ss_case_t;
+extern ss_case_t ss_suite[];
+extern "C" void rbusSubscriptions_saveCache(struct _rbusSubscriptions* subscriptions);
+extern "C" void run_all_tests_rbusSubscriptions_saveCache(void);

@@ -108,7 +108,10 @@ int main(void)
 //	run_all_tests_rbusHandle_FetchSetMultiTimeout();
 
 	// src: rbusSubscriptions_loadCache (rbus src/rbus/rbus_subscriptions.c)
-	run_all_tests_rbusSubscriptions_loadCache();
+//	run_all_tests_rbusSubscriptions_loadCache();
+
+	// src: rbusSubscriptions_saveCache (rbus src/rbus/rbus_subscriptions.c)
+	run_all_tests_rbusSubscriptions_saveCache();
 
 	return 0;
 }
