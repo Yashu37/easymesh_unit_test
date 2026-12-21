@@ -28,7 +28,13 @@ gtest568:
 gtest568_nofix:
 	NOFIX=1 ./gtest/run_gtest.sh wildcard
 
-.PHONY: gtest567 gtest567_nofix gtest568 gtest568_nofix
+gtest569:
+	./gtest/run_gtest.sh rownames
+
+gtest569_nofix:
+	NOFIX=1 ./gtest/run_gtest.sh rownames
+
+.PHONY: gtest569 gtest569_nofix gtest567 gtest567_nofix gtest568 gtest568_nofix
 
 clean:
 	rm -f $(OBJ) main

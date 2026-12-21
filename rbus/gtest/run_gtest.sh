@@ -2,6 +2,7 @@
 # Runs the PR regression gtests against the real rbus tree (AddressSanitizer build + a private rtrouted).
 #   ./run_gtest.sh reopen     PR 567 (rbus_open reopen double free)     branch RDKBDEV-3734
 #   ./run_gtest.sh wildcard   PR 568 (get_recursive_wildcard_handler)   branch RDKBDEV-3735
+#   ./run_gtest.sh rownames   PR 569 (rbusTable_getRowNames NULL args) branch RDKBDEV-3737
 #   NOFIX=1 ./run_gtest.sh <name>   same test against the code WITHOUT the fix (shows the ASan report)
 # The sources come from the fork checkout ~/Desktop/em2/rbus (fetched from origin), built in /tmp/rbus_gtest_<name>.
 set -e
@@ -12,7 +13,8 @@ RT=$HOME/Desktop/RBUS_Workspace/rbus
 case "$WHAT" in
   reopen)   BRANCH=RDKBDEV-3734; TEST=rbusOpenReopenTest.cpp;         EXTRA=/tmp/rtrouted.reopen_test_hold ;;
   wildcard) BRANCH=RDKBDEV-3735; TEST=rbusGetRecursiveWildcardTest.cpp; EXTRA= ;;
-  *) echo "usage: $0 reopen|wildcard"; exit 1 ;;
+  rownames) BRANCH=RDKBDEV-3737; TEST=rbusGetRowNamesNegTest.cpp;      EXTRA= ;;
+  *) echo "usage: $0 reopen|wildcard|rownames"; exit 1 ;;
 esac
 W=/tmp/rbus_gtest_$WHAT
 git -C "$EM2" fetch -q origin "$BRANCH"
@@ -26,6 +28,8 @@ if [ -n "$NOFIX" ]; then
 s=open('src/rbus/rbus.c').read(); a='        ret = rbus_close(tmpHandle);\n        tmpHandle = NULL;\n'
 assert s.count(a)==1; open('src/rbus/rbus.c','w').write(s.replace(a,'        ret = rbus_close(tmpHandle);\n'))
 PY
+  elif [ "$WHAT" = rownames ]; then
+    sed -i '/^    VERIFY_NULL(tableName);$/d; /^    VERIFY_NULL(rowNames);$/d' src/rbus/rbus.c
   else
     FIRST=$(git log --format=%H --grep='Fix Stack Buffer Underflow' -1)
     git show "$FIRST^:src/rbus/rbus.c" > src/rbus/rbus.c
