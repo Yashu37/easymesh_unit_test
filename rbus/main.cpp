@@ -99,7 +99,10 @@ int main(void)
 //	run_all_tests_rbusHandle_FetchGetTimeout();
 
 	// src: rbusHandle_FetchSetTimeout (rbus src/rbus/rbus_handle.c)
-	run_all_tests_rbusHandle_FetchSetTimeout();
+//	run_all_tests_rbusHandle_FetchSetTimeout();
+
+	// src: rbusHandle_FetchGetMultiTimeout (rbus src/rbus/rbus_handle.c)
+	run_all_tests_rbusHandle_FetchGetMultiTimeout();
 
 	return 0;
 }
