@@ -786,3 +786,36 @@ extern "C" uint32_t rbusHandle_FetchSetMultiTimeout(rbusHandle_t handle);
 extern "C" char *__progname;
 extern std::vector<std::string> fsm_calls;
 extern "C" void run_all_tests_rbusHandle_FetchSetMultiTimeout(void);
+
+
+/* ---- rbusSubscriptions_loadCache (src/rbus/rbus_subscriptions.c) ---- */
+struct _rbusSubscriptions
+{
+    rbusHandle_t handle;
+    elementNode* root;
+    char* componentName;
+    char* tmpDir;
+    rtList subList;
+};
+typedef struct {
+	int lk;        /* listener: 0 "inbox.<pid>" of a live process, 1 dead process, 2 no pid in the name, 3 first byte NUL (empty C string), 4 live process whose /tmp/.rbus file is missing, 5 NUL byte then "inbox.<pid>" (first byte NUL, string continues), 6 "a.b.c.<pid>" live */
+	int elen;      /* event name length (without NUL) */
+	int cid, interval, duration, autoPublish, sid, raw, hasFilter;
+} ls_rec_t;
+typedef struct {
+	const char *test_name;
+	int         nrec;
+	ls_rec_t    rec[3];
+	int         fmode;     /* 0 regular 0600 file, 1 missing, 2 empty, 3 directory, 4 group-writable 0660, 5 symlink to a good file, 6 64 bytes of garbage, 7 world-writable 0666 */
+	int         corrupt;   /* patch applied to record `cidx`: 1 listener type, 2 listener len 0, 3 listener len 256, 4 listener len 60000, 5 event len 0, 6 event len 256, 7 event type, 8 first int type+len wrong,
+	                          9 first int len wrong only, 10 first int type wrong only, 11 3 trailing garbage bytes, 12 1 trailing garbage byte */
+	int         cidx;      /* record corrupted */
+	int         trunc;     /* bytes removed from the end of the file */
+	int         nulls;     /* 0 none, 1 NULL subscriptions, 2 NULL tmpDir, 3 NULL componentName */
+	int         complen;   /* > 0: component name of this length */
+} ls_case_t;
+
+extern ls_case_t ls_suite[];
+extern int lc_saves;
+extern "C" void rbusSubscriptions_loadCache(struct _rbusSubscriptions* subscriptions);
+extern "C" void run_all_tests_rbusSubscriptions_loadCache(void);
