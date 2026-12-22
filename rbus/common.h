@@ -1023,3 +1023,19 @@ typedef struct {
 extern su_case_t su_suite[];
 extern "C" rtError su_rtMessage_SetUInt64(rtMessage message, const char* name, uint64_t value);
 extern "C" void run_all_tests_rtMessage_SetUInt64(void);
+
+
+/* ---- rtSocketStorage_FromString (src/rtmessage/rtSocket.c) ---- */
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+typedef struct {
+	const char *test_name;
+	const char *addr;     /* address string (NULL allowed); ignored when gen != 0 */
+	int gen;              /* 0 use addr; 1 "tcp://" + host of genlen 'h' + ":1883"; 2 "unix://" + path of genlen 'p'; 3 "tcp://" + host of genlen '1' + ":1883" */
+	int genlen;
+	int null_ss;          /* pass a NULL sockaddr_storage */
+} fs_case_t;
+extern fs_case_t fs_suite[];
+extern "C" rtError fs_rtSocketStorage_FromString(struct sockaddr_storage* ss, char const* addr);
+extern "C" void run_all_tests_rtSocketStorage_FromString(void);
