@@ -1133,3 +1133,26 @@ extern int mn_level_calls, mn_last_level, mn_help_calls;
 extern "C" void mn_rtLog_SetLevel(rtLogLevel level);
 extern "C" void mn_main_options(int argc, char* argv[], mn_out_t* out);
 extern "C" void run_all_tests_main_rtrouted(void);
+
+
+/* ---- rtConnection_ConnectAndRegister (src/rtmessage/rtConnection.c) ---- */
+typedef struct {
+	const char *test_name;
+	int kind;      /* remote: 1 unix listener, 2 inet 127.0.0.1 listener, 3 unix path nobody listens on, 4 inet port nobody listens on, 5 family AF_UNSPEC (never set), 6 unix listener with a 99 char path */
+	int first;     /* 1: first connection (con->fd == -1), 0: reconnect (con->fd is an open connected socket) */
+	int rt;        /* reconnect_time argument: 0 newer than con->reconnect_time, 1 older, 2 NULL, 3 equal */
+	int inprog;    /* 1: con->reconnect_in_progress is already 1 (another thread); a helper clears it after 300 ms */
+	int nlisten;   /* number of listeners in use, spread over the table */
+	int nullexpr;  /* in-use listener with a NULL expression (index into the used ones), -1 none */
+	int retries;   /* con->max_retries */
+	int scn;       /* 0 normal, 1 NULL connection, 2 socket() fails with EMFILE (reconnect path) */
+} cr_case_t;
+extern cr_case_t cr_suite[];
+extern int cr_sent_count;
+extern char cr_sent_expr[256][64];
+extern int cr_sent_id[256];
+extern int cr_sent_add[256];
+extern char cr_sent_topic[256][64];
+struct _cr_conn;
+extern "C" rtError cr_rtConnection_ConnectAndRegister(struct _cr_conn* con, rtTime_t* reconnect_time);
+extern "C" void run_all_tests_rtConnection_ConnectAndRegister(void);

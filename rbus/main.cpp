@@ -156,7 +156,10 @@ int main(void)
 //	run_all_tests_rtRouted_RegisterNewClient();
 
 	// src: main (rbus src/rtmessage/rtrouted.c, option parsing)
-	run_all_tests_main_rtrouted();
+//	run_all_tests_main_rtrouted();
+
+	// src: rtConnection_ConnectAndRegister (rbus src/rtmessage/rtConnection.c)
+	run_all_tests_rtConnection_ConnectAndRegister();
 
 	return 0;
 }
