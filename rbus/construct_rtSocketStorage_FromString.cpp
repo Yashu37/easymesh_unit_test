@@ -7,6 +7,7 @@
  * Each row (fs_case_t: addr, generated host / path length, NULL ss): unix paths of 0, 1, 107, 108 and 5000 characters; tcp hosts: dotted quads (valid, boundary, invalid octets, too few / many,
  * leading zeros, empty), IPv6 forms, the interface "lo" and an unknown one, hosts of 126, 127, 128, 129 and 5000 characters, names that start with a digit, ports 0, 1, 65535, 65536, 70000, empty,
  * non-numeric and negative; schemes: none, "tcp:/", "TCP://", empty, only "tcp://"; and (last) a NULL address / NULL storage.
+ * (fixed copy: the crash_ rows are renamed reject_ - a NULL address / storage returns RT_ERROR_INVALID_ARG)
  * Expected (CORRECT behaviour, independent reference in the runner): a well formed address fills exactly the right family, port (network order), and address and returns RT_OK; a malformed one
  * (unknown scheme, no port separator, host of 128 or more characters, an invalid numeric host, an invalid port) returns RT_ERROR_INVALID_ARG (or the lookup error for an unknown interface) and
  * is never reported as success while the storage is left unfilled; NULL arguments return RT_ERROR_INVALID_ARG.
@@ -78,8 +79,8 @@ fs_case_t fs_suite[] = {
  {"spec_port_empty_is_0",            "tcp://10.0.0.1:",             0, 0, 0},
  {"spec_port_negative_wraps",        "tcp://10.0.0.1:-1",           0, 0, 0},
  /* abort the original (run last, unforked) */
- {"crash_null_addr",                 NULL, 0, 0, 0},
- {"crash_null_ss_unix",              "unix:///tmp/x",               0, 0, 1},
- {"crash_null_ss_tcp",               "tcp://127.0.0.1:1883",        0, 0, 1},
+ {"reject_null_addr",                 NULL, 0, 0, 0},
+ {"reject_null_ss_unix",              "unix:///tmp/x",               0, 0, 1},
+ {"reject_null_ss_tcp",               "tcp://127.0.0.1:1883",        0, 0, 1},
  {NULL, NULL, 0, 0, 0}
 };

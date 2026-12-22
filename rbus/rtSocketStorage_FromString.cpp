@@ -1,5 +1,5 @@
 /*
- * HANDLER: rtSocketStorage_FromString (ORIGINAL)
+ * HANDLER: rtSocketStorage_FromString (FIXED copy: NULL ss / addr, see fix 1)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-22) src/rtmessage/rtSocket.c: rtSocketStorage_FromString (:163), with the helpers it calls,
  * rtSocket_IsNumeric (:36), rtSocket_InterfaceNameToAddress (:56) and rtSocketStorage_ParsePort (:94), also verbatim. All four are renamed fs_* so they do not interpose the library's own
@@ -99,6 +99,11 @@ rtSocketStorage_FromString(struct sockaddr_storage* ss, char const* addr)
   struct sockaddr_in* v4;
   struct sockaddr_in6* v6;
   size_t ipLength;
+
+  /* start fix 1 */
+  if (!ss || !addr)
+    return RT_ERROR_INVALID_ARG;   /* addr went to strncmp and ss was written without a check */
+  /* end fix 1 */
 
   memset(ip, 0, sizeof(ip));
 
