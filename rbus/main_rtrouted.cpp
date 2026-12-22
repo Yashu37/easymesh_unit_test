@@ -1,5 +1,5 @@
 /*
- * HANDLER: main of rtrouted (ORIGINAL, option parsing part)
+ * HANDLER: main of rtrouted (FIXED copy: -s bounded to RTMSG_MAX_LISTENING_SOCKETS, see fix 1)
  *
  * main() of src/rtmessage/rtrouted.c (CURRENT upstream rbus develop, fetched 2026-12-22) never returns until the router is stopped (daemon(), bind, select loop), so the part of it that works on
  * the arrays - the getopt_long loop that fills char const* socket_name[RTMSG_MAX_LISTENING_SOCKETS] (5 entries) and the loop that moves the first "unix" name to socket_name[0] - is copied
@@ -74,7 +74,12 @@ mn_main_options(int argc, char* argv[], mn_out_t* out)
         config_file = optarg;
         break;
       case 's':
-        socket_name[num_listeners++] = optarg;
+        /* start fix 1 */
+        if (num_listeners < RTMSG_MAX_LISTENING_SOCKETS)
+          socket_name[num_listeners++] = optarg;
+        else
+          rtLog_Warn("too many -s options, ignoring %s (maximum %d)", optarg, RTMSG_MAX_LISTENING_SOCKETS);
+        /* end fix 1 */
         break;
       case 'd':
         use_no_delay = 0;

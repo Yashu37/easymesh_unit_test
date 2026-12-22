@@ -8,6 +8,7 @@
  * permutation of non-options, "--" ends options, unknown option ignored, missing argument ignored).
  * Rows: defaults; every option short and long; options in several forms; 1..5 -s names; where the unix name ends up (first, middle, last, two unix names, "unix" itself, "uni" is not unix,
  * the empty string); log levels incl. an unknown one; repeated options (last wins); unknown option; missing argument; non-option words; "--".
+ * (fixed copy: the crash_ rows are renamed reject_ - the 6th and later -s are ignored with a warning)
  * Expected (CORRECT behaviour): at most RTMSG_MAX_LISTENING_SOCKETS (5) names are stored; extra -s options are ignored.
  * IMPORTANT: crash_six_listener_sockets / crash_eight_listener_sockets / crash_many_listener_sockets: every -s does socket_name[num_listeners++] = optarg with no bound, so the 6th -s writes
  * past the 5 entry local array (stack-buffer-overflow, WRITE) and the unix search loop then also reads past it.
@@ -65,8 +66,8 @@ mn_case_t mn_suite[] = {
  {"ok_foreground_unique_prefix",           "--fore",                                     0, "",                     1, 1, DEFCFG, -1, 0, 0},
  {"ok_everything_together",                "-f|-d|-r|-l|debug|-c|/c.conf|-s|tcp://a:1|--socket=unix://u", 2, "unix://u|tcp://a:1", 1, 0, "/c.conf", 0, 1, 0},
  /* abort the original (run last, unforked) */
- {"crash_six_listener_sockets",            "-s|t1|-s|t2|-s|t3|-s|t4|-s|t5|-s|t6",        5, "t1|t2|t3|t4|t5",       0, 1, DEFCFG, -1, 0, 0},
- {"crash_six_listener_sockets_unix_last",  "-s|t1|-s|t2|-s|t3|-s|t4|-s|t5|-s|unix://u",  5, "t1|t2|t3|t4|t5",       0, 1, DEFCFG, -1, 0, 0},
- {"crash_eight_listener_sockets",          "-s|t1|-s|t2|-s|t3|-s|t4|-s|t5|-s|t6|-s|t7|-s|t8", 5, "t1|t2|t3|t4|t5",  0, 1, DEFCFG, -1, 0, 0},
+ {"reject_six_listener_sockets",            "-s|t1|-s|t2|-s|t3|-s|t4|-s|t5|-s|t6",        5, "t1|t2|t3|t4|t5",       0, 1, DEFCFG, -1, 0, 0},
+ {"reject_six_listener_sockets_unix_last",  "-s|t1|-s|t2|-s|t3|-s|t4|-s|t5|-s|unix://u",  5, "t1|t2|t3|t4|t5",       0, 1, DEFCFG, -1, 0, 0},
+ {"reject_eight_listener_sockets",          "-s|t1|-s|t2|-s|t3|-s|t4|-s|t5|-s|t6|-s|t7|-s|t8", 5, "t1|t2|t3|t4|t5",  0, 1, DEFCFG, -1, 0, 0},
  {NULL, NULL, 0, NULL, 0, 0, NULL, 0, 0, 0}
 };
