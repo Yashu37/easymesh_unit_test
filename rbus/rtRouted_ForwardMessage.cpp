@@ -1,5 +1,5 @@
 /*
- * HANDLER: rtRouted_ForwardMessage (ORIGINAL)
+ * HANDLER: rtRouted_ForwardMessage (FIXED copy: NULL arguments fix 1, unterminated topic arrays fix 2)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-22) src/rtmessage/rtrouted.c: rtRouted_ForwardMessage (static there, made extern "C" and renamed
  * fm_rtRouted_ForwardMessage; the WITH_SPAKE2 block is kept verbatim but is compiled out exactly as in this build). It uses the real rtMessageHeader_Init / _Encode, rtString_Copy, rtLog_*, sendmsg and
@@ -34,6 +34,11 @@ fm_rtRouted_ForwardMessage(rtConnectedClient* sender, rtMessageHeader* hdr, uint
 {
   ssize_t bytes_sent;
 
+  /* start fix 1 */
+  if (!hdr || !subscription || !subscription->client || !subscription->client->send_buffer)
+    return RT_ERROR;   /* hdr, subscription, its client and the client send buffer are dereferenced below */
+  /* end fix 1 */
+
   (void) sender;
 
   if(1 == g_enable_traffic_monitor)
@@ -49,8 +54,13 @@ fm_rtRouted_ForwardMessage(rtConnectedClient* sender, rtMessageHeader* hdr, uint
   new_header.topic_length = hdr->topic_length;
   new_header.reply_topic_length = hdr->reply_topic_length;
   new_header.flags = hdr->flags;
-  rtString_Copy(new_header.topic, hdr->topic, RTMSG_HEADER_MAX_TOPIC_LENGTH);
-  rtString_Copy(new_header.reply_topic, hdr->reply_topic, RTMSG_HEADER_MAX_TOPIC_LENGTH);
+  /* start fix 2 */
+  /* rtString_Copy (snprintf "%s") reads the source until a NUL: an unterminated topic / reply_topic array was read past its end */
+  strncpy(new_header.topic, hdr->topic, RTMSG_HEADER_MAX_TOPIC_LENGTH - 1);
+  new_header.topic[RTMSG_HEADER_MAX_TOPIC_LENGTH - 1] = '\0';
+  strncpy(new_header.reply_topic, hdr->reply_topic, RTMSG_HEADER_MAX_TOPIC_LENGTH - 1);
+  new_header.reply_topic[RTMSG_HEADER_MAX_TOPIC_LENGTH - 1] = '\0';
+  /* end fix 2 */
 
 #ifdef MSG_ROUNDTRIP_TIME
   new_header.T1 = hdr->T1;

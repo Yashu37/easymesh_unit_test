@@ -9,6 +9,7 @@
  * Rows: payload lengths 0, 1, 100, 4000, 8000; topics empty / 255 chars / 256 non-NUL bytes (copy truncated to 255, no overrun); flag combinations; subscription ids 0 and 0xFFFFFFFF; a NULL sender (unused unless
  * the traffic monitor is on); the traffic monitor on (stand-in called once); two forwards in a row; a closed fd and fd -1 (EBADF), a closed peer (RT_FAIL + client info call), a full non-blocking socket (RT_FAIL);
  * then (spec) hdr->payload_length different from n, a partial sendmsg on a non-blocking socket, and last the crash_* rows.
+ * (fixed copy: the crash_ rows are renamed reject_ - NULL arguments return RT_ERROR, an unterminated reply topic is cut at 255 characters)
  * Expected (CORRECT behaviour, independent oracle in the runner): header fields as passed and control_data = subscription id; a header that announces payload_length bytes is followed by exactly that many bytes;
  * a short sendmsg is an error; invalid arguments return an error without sending anything.
  * IMPORTANT: crash_reply_topic_array_not_terminated is a string over-read (hdr->reply_topic is a char[256] without a NUL; in the row the padding and T1..T5 behind it hold non-zero bytes like an uninitialised header, so rtString_Copy runs on to the end of the object).
@@ -57,10 +58,10 @@ fm_case_t fm_suite[] = {
  {"spec_partial_send_reported_as_ok",       11, 0, 0, 60000, -1, RB,     5u},
  {"spec_partial_send_reported_as_ok_20k",   11, 0, 0, 20000, -1, RB,     5u},
  /* abort the original (run last, unforked) */
- {"crash_reply_topic_array_not_terminated", 12, 0, 3, 20,  -1, RB,       5u},
- {"crash_null_subscription",                2, 0, 0, 16,   -1, RB,       5u},
- {"crash_null_subscription_client",         3, 0, 0, 16,   -1, RB,       5u},
- {"crash_null_send_buffer",                 4, 0, 0, 16,   -1, RB,       5u},
- {"crash_null_header",                      5, 0, 0, 16,   -1, RB,       5u},
+ {"reject_reply_topic_array_not_terminated", 12, 0, 3, 20,  -1, RB,       5u},
+ {"reject_null_subscription",                2, 0, 0, 16,   -1, RB,       5u},
+ {"reject_null_subscription_client",         3, 0, 0, 16,   -1, RB,       5u},
+ {"reject_null_send_buffer",                 4, 0, 0, 16,   -1, RB,       5u},
+ {"reject_null_header",                      5, 0, 0, 16,   -1, RB,       5u},
  {NULL, 0, 0, 0, 0, 0, 0, 0}
 };
