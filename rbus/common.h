@@ -1010,3 +1010,16 @@ extern "C" void lp_rtLogPrintf(rtLogLevel level, const char* mod, const char* fi
 extern "C" void lp_set_handler(rtLogHandler h);
 extern "C" void lp_set_level(rtLogLevel l);
 extern "C" void run_all_tests_rtLogPrintf(void);
+
+
+/* ---- rtMessage_SetUInt64 (src/rtmessage/rtMessage.c) ---- */
+typedef struct {
+	const char *test_name;
+	int scn;              /* 1 set + read back, 2 NULL message, 3 NULL name, 4 set the same name twice, 5 set two names, 6 message that already holds other fields, 7 serialized JSON */
+	int namek;            /* 0 "value", 1 empty, 2 10000 characters, 3 name with a quote and a backslash, 4 name with UTF-8, 5 "a.b" */
+	unsigned long long v; /* value */
+	unsigned long long v2;/* second value (scn 4 / 5) */
+} su_case_t;
+extern su_case_t su_suite[];
+extern "C" rtError su_rtMessage_SetUInt64(rtMessage message, const char* name, uint64_t value);
+extern "C" void run_all_tests_rtMessage_SetUInt64(void);

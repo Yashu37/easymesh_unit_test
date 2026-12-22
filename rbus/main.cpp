@@ -135,7 +135,10 @@ int main(void)
 //	run_all_tests_rtConnection_ReadAndDropBytes();
 
 	// src: rtLogPrintf (rbus src/rtmessage/rtLog.c)
-	run_all_tests_rtLogPrintf();
+//	run_all_tests_rtLogPrintf();
+
+	// src: rtMessage_SetUInt64 (rbus src/rtmessage/rtMessage.c)
+	run_all_tests_rtMessage_SetUInt64();
 
 	return 0;
 }
