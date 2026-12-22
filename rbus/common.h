@@ -1069,3 +1069,23 @@ extern sl_case_t sl_suite[];
 extern long long sl_clock_ms;   /* fake clock used by the handler's rtTime_Now */
 extern "C" bool sl_rtRouted_ShouldLimitLog(char const* pTopicExpression);
 extern "C" void run_all_tests_rtRouted_ShouldLimitLog(void);
+
+
+/* ---- rtRouted_ForwardMessage (src/rtmessage/rtrouted.c) ---- */
+typedef struct {
+	const char *test_name;
+	int scn;         /* 1 normal, 2 NULL subscription, 3 NULL subscription->client, 4 NULL client->send_buffer, 5 NULL hdr, 6 NULL buff with n>0, 7 NULL sender, 8 closed fd, 9 peer closed, 10 non-blocking full buffer,
+	                    11 non-blocking 2 KB send buffer (partial send), 12 reply topic not terminated and T1..T5 all non-zero, 13 fd -1, 14 traffic monitor enabled, 15 two forwards, 16 n negative */
+	int topick;      /* hdr->topic: 0 "Device.Topic", 1 empty, 2 255 chars, 3 256 non-NUL bytes */
+	int rtopick;     /* hdr->reply_topic: 0 "Reply.Topic", 1 empty, 2 255 chars, 3 256 non-NUL bytes */
+	int n;           /* bytes passed to the function */
+	int plen;        /* hdr->payload_length (-1: same as n) */
+	unsigned flags;  /* hdr->flags */
+	unsigned sub;    /* subscription->id */
+} fm_case_t;
+extern fm_case_t fm_suite[];
+extern int fm_g_enable_traffic_monitor;
+extern int fm_monitor_calls;
+extern int fm_printinfo_calls;
+extern "C" rtError fm_rtRouted_ForwardMessage(rtConnectedClient* sender, rtMessageHeader* hdr, uint8_t const* buff, int n, rtSubscription* subscription);
+extern "C" void run_all_tests_rtRouted_ForwardMessage(void);
