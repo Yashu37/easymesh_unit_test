@@ -1,5 +1,5 @@
 /*
- * HANDLER: rtRouted_ShouldLimitLog (ORIGINAL)
+ * HANDLER: rtRouted_ShouldLimitLog (FIXED copy: NULL expression, see fix 1)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-22) src/rtmessage/rtrouted.c: rtRouted_ShouldLimitLog (static there, made extern "C" and renamed
  * sl_rtRouted_ShouldLimitLog). Arrays: function-static char storedTopicExp[RTMSG_MAX_EXPRESSION_LEN] (128), written by snprintf(storedTopicExp, RTMSG_MAX_EXPRESSION_LEN - 1, "%s", ...), and the
@@ -32,6 +32,11 @@ sl_rtRouted_ShouldLimitLog(char const* pTopicExpression)
   static char storedTopicExp[RTMSG_MAX_EXPRESSION_LEN] = "";
   static rtTime_t storedTime = {0};
   rtTime_t currentTime = {0};
+
+  /* start fix 1 */
+  if (!pTopicExpression)
+    return true;   /* nothing to compare or remember: do not suppress the log line (strncmp read the NULL pointer) */
+  /* end fix 1 */
 
   if (strncmp(storedTopicExp, pTopicExpression, RTMSG_MAX_EXPRESSION_LEN) == 0)
   {

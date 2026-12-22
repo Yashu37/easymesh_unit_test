@@ -7,6 +7,7 @@
  * state, except the first row, which is the very first call of the process (stored "" / time 0).
  * Rows: new expression, repeat within the window, 59999 / 60000 / 61000 ms, alternating expressions, the window restarting on a logged repeat, repeats that do not extend the window, "" (empty),
  * expressions of 126, 127, 128 and 300 characters (the 127+ ones repeated), a clock that goes backwards, a gap of 24.8 days (int overflow of rtTime_Elapsed), and (last) a NULL expression.
+ * (fixed copy: the crash_ rows are renamed reject_ - a NULL expression returns true, i.e. the line is logged, and changes nothing)
  * Expected (CORRECT behaviour, independent model in the runner): identical expressions are suppressed for 60 s whatever their length; the model keeps the whole expression and the logged time.
  * IMPORTANT: none - storedTopicExp[128] is written by snprintf with size 127 (bounded) and compared with strncmp(.., 128). crash_* rows abort the original (run last, unforked): a NULL expression goes
  * straight to strncmp. spec_* rows are wrong behaviour that does not abort: (1) the stored copy is cut to 126 characters (snprintf size LEN - 1 leaves room for 126), so an expression of 127 or more
@@ -52,7 +53,7 @@ sl_case_t sl_suite[] = {
  {"spec_expression_300_chars_other_tail_never_limited", 0, 2, {{L300b,0},{L300b,10}}},
  {"spec_gap_over_24_days_overflows_elapsed", 0, 2, {{A,0},{A,2200000000LL}}},
  /* abort the original (run last, unforked) */
- {"crash_null_expression",                  0, 1, {{NUL,0}}},
- {"crash_null_expression_after_valid",      0, 2, {{A,0},{NUL,10}}},
+ {"reject_null_expression",                  0, 1, {{NUL,0}}},
+ {"reject_null_expression_after_valid",      0, 2, {{A,0},{NUL,10}}},
  {NULL, 0, 0, {{0,0}}}
 };
