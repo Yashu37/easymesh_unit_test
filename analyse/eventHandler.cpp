@@ -65,10 +65,14 @@ bus_error_t eventHandler(char *eventName, bus_event_sub_action_t action, int32_t
             eventName, *autoPublish);
 
     /* ---------- start fix 2: a name without a session index left idx = -1 and the handler went on as session -1 (created it and reported success) -> reject it ---------- */
-    if (sscanf(eventName, "Device.WiFi.X_RDK_CSI.%d.data", &idx) != 1) {
+    /* ---------- start fix 4: the assignment count alone accepted "X_RDK_CSI.-1.data", "X_RDK_CSI.1", "X_RDK_CSI.1.other" (all return 1): require the whole ".data" suffix, no trailing characters and a positive index ---------- */
+    int consumed = 0;
+    if ((sscanf(eventName, "Device.WiFi.X_RDK_CSI.%d.data%n", &idx, &consumed) != 1) ||
+        (eventName[consumed] != '\0') || (idx <= 0)) {
         wifi_util_error_print(WIFI_APPS, "%s:%d invalid event name %s\n", __func__, __LINE__, eventName);
         return bus_error_invalid_input;
     }
+    /* ---------- end fix 4 */
     /* ---------- end fix 2 */
     int csi_session = idx;
     csi_session_t *csi_data = (csi_session_t *)get_csi_session_from_session_num(idx);

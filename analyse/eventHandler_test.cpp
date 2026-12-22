@@ -29,7 +29,7 @@ static int check(const mev_case_t *tc, int ret)
     if (strncmp(tc->name, pre, strlen(pre)) == 0) {
         const char *q = tc->name + strlen(pre); char *e;
         long v = strtol(q, &e, 10);
-        if (e != q && strncmp(e, ".data", 5) == 0) { has_idx = 1; idx = (int)v; }
+        if (e != q && strcmp(e, ".data") == 0 && v > 0) { has_idx = 1; idx = (int)v; }   /* the whole name must be prefix + positive index + ".data" */
     }
     int sub = -1; for (int i = 0; i < MEV_MAXS; i++) if (tc->s[i].present && tc->s[i].num == idx) sub = tc->s[i].subscribed;
     if (!has_idx) { eret = -1; }

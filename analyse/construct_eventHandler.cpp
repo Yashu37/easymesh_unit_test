@@ -6,7 +6,7 @@
  * Expected (CORRECT behaviour, independent model in the runner): *autoPublish is always cleared; a well-formed name selects its session; subscribe with an interval outside 100..30000 or on an
  * already subscribed session fails (bus_error_general, only the "Failed" log line, no interval/subscription call); a valid subscribe sets the interval then enables the subscription and succeeds
  * (a session that does not exist yet is created by the subscription, but the interval limits still apply); unsubscribe disables the subscription and succeeds; a name that does not contain a
- * session index changes nothing and is not reported as success.
+ * session index (or has a non-positive index, or anything before / after the ".data" suffix) changes nothing and is not reported as success (bus_error_invalid_input).
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,7 +44,7 @@ mev_case_t mev_suite[] = {
     { "unsub_bad_interval_ignored",  N7, 1, -77,   0, {S7, NO, NO} },
     { "sub_unknown_session_ok",      "Device.WiFi.X_RDK_CSI.9.data", 0, 500, 0, {S7, NO, NO} },
     { "sub_unknown_empty_queue",     "Device.WiFi.X_RDK_CSI.1.data", 0, 500, 0, {NO, NO, NO} },
-    { "sub_session_zero",            "Device.WiFi.X_RDK_CSI.0.data", 0, 500, 0, {NO, NO, NO} },
+    { "sub_session_zero_rejected",   "Device.WiFi.X_RDK_CSI.0.data", 0, 500, 0, {NO, NO, NO} },
     { "sub_session_large",           "Device.WiFi.X_RDK_CSI.2147483647.data", 0, 500, 0, {NO, NO, NO} },
     { "sub_unknown_interval_low",    "Device.WiFi.X_RDK_CSI.9.data", 0, 5, 0, {S7, NO, NO} },
     { "sub_unknown_interval_high",   "Device.WiFi.X_RDK_CSI.9.data", 0, 99999, 0, {S7, NO, NO} },
@@ -54,6 +54,18 @@ mev_case_t mev_suite[] = {
     { "name_index_missing",          "Device.WiFi.X_RDK_CSI..data", 0, 500, 0, {S7, NO, NO} },
     { "name_index_not_numeric",      "Device.WiFi.X_RDK_CSI.abc.data", 0, 500, 0, {S7, NO, NO} },
     { "unsub_malformed_name",        "foo",  1, 500, 0, {S7, NO, NO} },
+    /* PR 1766 review: malformed names that still gave an assignment count of 1 */
+    { "name_negative_index",         "Device.WiFi.X_RDK_CSI.-1.data", 0, 500, 0, {NO, NO, NO} },
+    { "name_negative_index_unsub",   "Device.WiFi.X_RDK_CSI.-1.data", 1, 500, 0, {NO, NO, NO} },
+    { "name_no_data_suffix",         "Device.WiFi.X_RDK_CSI.1",       0, 500, 0, {NO, NO, NO} },
+    { "name_other_suffix",           "Device.WiFi.X_RDK_CSI.1.other", 0, 500, 0, {NO, NO, NO} },
+    { "name_partial_suffix",         "Device.WiFi.X_RDK_CSI.1.dat",   0, 500, 0, {NO, NO, NO} },
+    { "name_trailing_after_data",    "Device.WiFi.X_RDK_CSI.1.data.x", 0, 500, 0, {NO, NO, NO} },
+    { "name_trailing_after_data_existing", "Device.WiFi.X_RDK_CSI.7.dataX", 0, 500, 0, {S7, NO, NO} },
+    { "name_trailing_unsub",         "Device.WiFi.X_RDK_CSI.7.data.", 1, 500, 0, {S7, NO, NO} },
+    { "name_index_zero_unsub",       "Device.WiFi.X_RDK_CSI.0.data",  1, 500, 0, {NO, NO, NO} },
+    { "name_index_minus_zero",       "Device.WiFi.X_RDK_CSI.-0.data", 0, 500, 0, {NO, NO, NO} },
+    { "name_only_prefix",            "Device.WiFi.X_RDK_CSI.",        0, 500, 0, {NO, NO, NO} },
     /* inputs that crashed the original */
     { "rej_event_name_null",          NULL,   0, 500, 0, {S7, NO, NO} },
     { "rej_auto_publish_null",          N7,     0, 500, 1, {S7, NO, NO} },
