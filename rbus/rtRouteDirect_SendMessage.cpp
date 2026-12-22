@@ -1,5 +1,5 @@
 /*
- * HANDLER: rtRouteDirect_SendMessage (ORIGINAL)
+ * HANDLER: rtRouteDirect_SendMessage (FIXED copy: unterminated clientTopic, see fix 1)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-22) src/rtmessage/rtrouteBase.c: rtRouteDirect_SendMessage (renamed rs_rtRouteDirect_SendMessage so it
  * does not interpose the library's copy). Arrays: static uint8_t buffer[RTMSG_CLIENT_READ_BUFFER_SIZE] (8192, the encoded header is written into it) and struct iovec send_vec[2]
@@ -26,7 +26,11 @@ rs_rtRouteDirect_SendMessage(const rtPrivateClientInfo* pClient, uint8_t const* 
     rtMessageHeader new_header;
     ssize_t bytes_sent;
 
-    if (pClient && pInBuff && (inLength > 0))
+    if (pClient && pInBuff && (inLength > 0)
+        /* start fix 1 */
+        && (memchr(pClient->clientTopic, '\0', sizeof(pClient->clientTopic)) != NULL)   /* rtString_Copy / strlen read clientTopic until a NUL: an unterminated array was read past its end */
+        /* end fix 1 */
+       )
     {
         rtMessageHeader_Init(&new_header);
         new_header.sequence_number = 1;

@@ -7,6 +7,7 @@
  * Each row (rs_case_t: scenario, topic kind, length, rawData, subscriptionId, clientID): payload lengths 1, 100, 8192, 8193, 60000, 0, -1, -100; topics "Device.Topic", empty, 255 characters,
  * "t" and a 256 byte array without a NUL; rawData both ways with subscription ids 0, 1 and 0xFFFFFFFF, client ids 0 and -1; a NULL client, a NULL buffer, a closed descriptor, fd -1, a peer that
  * closed (EPIPE), two sends in a row, a non-blocking socket whose send buffer is already full (EAGAIN), and a non-blocking socket with a 2 KB send buffer that takes only part of a 60000 / 20000 byte message.
+ * (fixed copy: the crash_ row is renamed reject_ - an unterminated topic array returns RT_ERROR)
  * Expected (CORRECT behaviour): the peer reads exactly one message: header (marker, sequence 1, flags RawBinary, control data, topic, empty reply topic, payload length) followed by the inLength
  * payload bytes, byte for byte; RT_OK only when the whole message went out; a bad argument returns RT_ERROR; EBADF -> the errno error; other failures RT_FAIL; the clientTopic array is
  * only read up to its end (a topic array without a terminating NUL must be rejected, not read past).
@@ -48,6 +49,6 @@ rs_case_t rs_suite[] = {
  {"spec_partial_send_reported_as_ok",    8, 0, 60000,  1, 1u,          1},
  {"spec_partial_send_reported_as_ok_20k", 8, 0, 20000,  1, 1u,          1},
  /* abort the original (run last, unforked) */
- {"crash_topic_array_not_terminated",    1, 3, 10,     1, 1u,          1},
+ {"reject_topic_array_not_terminated",    1, 3, 10,     1, 1u,          1},
  {NULL, 0, 0, 0, 0, 0, 0}
 };
