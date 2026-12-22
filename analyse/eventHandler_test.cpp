@@ -7,6 +7,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
+#include <ctype.h>
+#include <limits.h>
 #include <sanitizer/asan_interface.h>
 #include "mev.h"
 
@@ -28,8 +31,9 @@ static int check(const mev_case_t *tc, int ret)
     char ekind = 'S'; const char *pre = "Device.WiFi.X_RDK_CSI.";
     if (strncmp(tc->name, pre, strlen(pre)) == 0) {
         const char *q = tc->name + strlen(pre); char *e;
-        long v = strtol(q, &e, 10);
-        if (e != q && strcmp(e, ".data") == 0 && v > 0) { has_idx = 1; idx = (int)v; }   /* the whole name must be prefix + positive index + ".data" */
+        errno = 0;
+        long v = isdigit((unsigned char)*q) ? strtol(q, &e, 10) : 0;
+        if (isdigit((unsigned char)*q) && errno != ERANGE && v >= 1 && v <= INT_MAX && strcmp(e, ".data") == 0) { has_idx = 1; idx = (int)v; }   /* the whole name must be prefix + digits 1..INT_MAX + ".data" */
     }
     int sub = -1; for (int i = 0; i < MEV_MAXS; i++) if (tc->s[i].present && tc->s[i].num == idx) sub = tc->s[i].subscribed;
     if (!has_idx) { eret = -1; }

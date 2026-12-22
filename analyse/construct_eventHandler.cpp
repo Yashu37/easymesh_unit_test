@@ -66,6 +66,17 @@ mev_case_t mev_suite[] = {
     { "name_index_zero_unsub",       "Device.WiFi.X_RDK_CSI.0.data",  1, 500, 0, {NO, NO, NO} },
     { "name_index_minus_zero",       "Device.WiFi.X_RDK_CSI.-0.data", 0, 500, 0, {NO, NO, NO} },
     { "name_only_prefix",            "Device.WiFi.X_RDK_CSI.",        0, 500, 0, {NO, NO, NO} },
+    /* PR 1766 review 2: %d overflow wrapped an out-of-range index onto another session; sign / blank before the digits */
+    { "name_index_wraps_to_1",       "Device.WiFi.X_RDK_CSI.4294967297.data", 0, 500, 0, {S7, NO, NO} },
+    { "name_index_wraps_to_7",       "Device.WiFi.X_RDK_CSI.4294967303.data", 0, 500, 0, {S7, NO, NO} },
+    { "name_index_wraps_to_7_unsub", "Device.WiFi.X_RDK_CSI.4294967303.data", 1, 500, 0, {S7, NO, NO} },
+    { "name_index_int_max_plus_1",   "Device.WiFi.X_RDK_CSI.2147483648.data", 0, 500, 0, {NO, NO, NO} },
+    { "name_index_20_digits",        "Device.WiFi.X_RDK_CSI.99999999999999999999.data", 0, 500, 0, {NO, NO, NO} },
+    { "name_index_plus_sign",        "Device.WiFi.X_RDK_CSI.+7.data", 0, 500, 0, {S7, NO, NO} },
+    { "name_index_leading_blank",    "Device.WiFi.X_RDK_CSI. 7.data", 0, 500, 0, {S7, NO, NO} },
+    { "name_index_trailing_blank",   "Device.WiFi.X_RDK_CSI.7 .data", 0, 500, 0, {S7, NO, NO} },
+    { "name_index_leading_zeros_ok", "Device.WiFi.X_RDK_CSI.007.data", 0, 500, 0, {S7, NO, NO} },
+    { "name_index_int_max_ok",       "Device.WiFi.X_RDK_CSI.2147483647.data", 0, 500, 0, {NO, NO, NO} },
     /* inputs that crashed the original */
     { "rej_event_name_null",          NULL,   0, 500, 0, {S7, NO, NO} },
     { "rej_auto_publish_null",          N7,     0, 500, 1, {S7, NO, NO} },

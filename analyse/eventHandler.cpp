@@ -9,6 +9,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
+#include <ctype.h>
+#include <limits.h>
 #include <stdarg.h>
 #include <time.h>
 #include <sys/time.h>
@@ -65,13 +68,23 @@ bus_error_t eventHandler(char *eventName, bus_event_sub_action_t action, int32_t
             eventName, *autoPublish);
 
     /* ---------- start fix 2: a name without a session index left idx = -1 and the handler went on as session -1 (created it and reported success) -> reject it ---------- */
-    /* ---------- start fix 4: the assignment count alone accepted "X_RDK_CSI.-1.data", "X_RDK_CSI.1", "X_RDK_CSI.1.other" (all return 1): require the whole ".data" suffix, no trailing characters and a positive index ---------- */
-    int consumed = 0;
-    if ((sscanf(eventName, "Device.WiFi.X_RDK_CSI.%d.data%n", &idx, &consumed) != 1) ||
-        (eventName[consumed] != '\0') || (idx <= 0)) {
+    /* ---------- start fix 4: the assignment count alone accepted (and %d wraps an out-of-range index to another session: 4294967297 -> 1) "X_RDK_CSI.-1.data", "X_RDK_CSI.1", "X_RDK_CSI.1.other" (all return 1): require the whole ".data" suffix, no trailing characters and a positive index ---------- */
+    const char *csi_prefix = "Device.WiFi.X_RDK_CSI.";
+    size_t csi_prefix_len = strlen(csi_prefix);
+    char *idx_end = NULL;
+    long idx_val = 0;
+    bool valid_name = false;
+
+    if ((strncmp(eventName, csi_prefix, csi_prefix_len) == 0) && isdigit((unsigned char)eventName[csi_prefix_len])) {
+        errno = 0;
+        idx_val = strtol(eventName + csi_prefix_len, &idx_end, 10);
+        valid_name = (errno != ERANGE) && (idx_val >= 1) && (idx_val <= INT_MAX) && (strcmp(idx_end, ".data") == 0);
+    }
+    if (!valid_name) {
         wifi_util_error_print(WIFI_APPS, "%s:%d invalid event name %s\n", __func__, __LINE__, eventName);
         return bus_error_invalid_input;
     }
+    idx = (int)idx_val;
     /* ---------- end fix 4 */
     /* ---------- end fix 2 */
     int csi_session = idx;
