@@ -55,6 +55,9 @@ static int check(const mmi_case_t *tc, int ret)
     }
     if (tc->reg_rc) { if (mmi_close_calls != 1 || mmi_close_handle != &a->data.u.motion.handle) { printf("    bus handle opened by bus_open was not closed exactly once after the registration failed (close calls %d)\n", mmi_close_calls); ok = 0; } }
     else if (mmi_close_calls != 0) { printf("    bus_close called %d time(s) on a successful init\n", mmi_close_calls); ok = 0; }
+    if (tc->reg_rc && tc->close_rc == 0 && a->data.u.motion.handle != 0) { printf("    stale bus handle 0x%x left in the app after a successful close (a retry would reuse the freed handle)\n", a->data.u.motion.handle); ok = 0; }
+    if (tc->reg_rc && tc->close_rc != 0 && a->data.u.motion.handle != 0x77) { printf("    the handle was cleared although bus_close failed\n"); ok = 0; }
+    if (expect_ok && a->data.u.motion.handle != 0x77) { printf("    the opened handle was lost on a successful init\n"); ok = 0; }
     if (expect_ok) {
         if (a->data.u.motion.csi_app != (wifi_app_t *)mmi_csiapp_buf) { printf("    csi_app not stored\n"); ok = 0; }
         if (!a->data.u.motion.csi_fns.csi_start_fn || !a->data.u.motion.csi_fns.csi_stop_fn) { printf("    start/stop callbacks not stored\n"); ok = 0; }

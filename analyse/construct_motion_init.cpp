@@ -17,7 +17,7 @@ alignas(16) char mmi_ctrl_buf[sizeof(wifi_ctrl_t) + MMI_PAD];
 alignas(16) char mmi_csiapp_buf[sizeof(wifi_app_t) + MMI_PAD];
 int  mmi_qlive, mmi_qcreates, mmi_ctrl_null, mmi_csi_null, mmi_q_fail, mmi_appinit_ret, mmi_open_rc, mmi_reg_rc;
 int  mmi_appinit_calls; unsigned mmi_appinit_flag; void *mmi_appinit_app;
-int  mmi_close_calls; bus_handle_t *mmi_close_handle;
+int  mmi_close_rc, mmi_close_calls; bus_handle_t *mmi_close_handle;
 int  mmi_open_calls, mmi_reg_calls, mmi_reg_n, mmi_sig_calls, mmi_sig_num; void *mmi_sig_handler;
 char mmi_open_name[64];
 bus_data_element_t mmi_reg_snap[8];
@@ -36,12 +36,14 @@ mmi_case_t mmi_suite[] = {
     { "app_init_fails_flag_1",       0, 0, 0, 5, 0, 0, 1u, 0 },
     { "bus_open_fails",              0, 0, 0, 0, 1, 0, 0u, 0 },
     { "bus_open_fails_negative_rc",  0, 0, 0, 0, -1, 0, 0u, 0 },
-    { "bus_register_fails",          0, 0, 0, 0, 0, 1, 0u, 0 },
+    { "bus_register_fails",          0, 0, 0, 0, 0, 1, 0u, 0, 0 },
     { "bus_register_fails_flag_1",   0, 0, 0, 0, 0, 1, 1u, 0 },
+    { "bus_register_fails_close_fails", 0, 0, 0, 0, 0, 1, 0u, 0, 1 },
+    { "bus_register_fails_close_fails_negative", 0, 0, 0, 0, 0, -1, 0u, 0, -5 },
     /* inputs that crashed the original */
     { "rej_app_null",                 0, 0, 0, 0, 0, 0, 0u, 1 },
     { "rej_app_null_open_fails", 0, 0, 0, 0, 1, 0, 0u, 1 },
-    { NULL, 0, 0, 0, 0, 0, 0, 0u, 0 }
+    { NULL, 0, 0, 0, 0, 0, 0, 0u, 0, 0 }
 };
 
 void construct_motion_init_input(const mmi_case_t *tc)
@@ -51,5 +53,5 @@ void construct_motion_init_input(const mmi_case_t *tc)
     mmi_close_calls = 0; mmi_close_handle = NULL; mmi_open_calls = mmi_reg_calls = mmi_reg_n = mmi_sig_calls = mmi_sig_num = 0; mmi_sig_handler = NULL; mmi_open_name[0] = 0;
     memset(mmi_reg_snap, 0, sizeof(mmi_reg_snap));
     mmi_ctrl_null = tc->ctrl_null; mmi_csi_null = tc->csi_null; mmi_q_fail = tc->q_fail;
-    mmi_appinit_ret = tc->appinit_ret; mmi_open_rc = tc->open_rc; mmi_reg_rc = tc->reg_rc;
+    mmi_appinit_ret = tc->appinit_ret; mmi_open_rc = tc->open_rc; mmi_reg_rc = tc->reg_rc; mmi_close_rc = tc->close_rc;
 }

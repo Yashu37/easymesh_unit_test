@@ -33,9 +33,9 @@ static void queue_destroy(queue_t *q) { mmi_qlive--; free(q); }
 static wifi_ctrl_t *get_wifictrl_obj(void) { return mmi_ctrl_null ? NULL : (wifi_ctrl_t *)mmi_ctrl_buf; }
 static wifi_app_t *get_app_by_inst(wifi_apps_mgr_t *m, int inst) { (void)m; (void)inst; return mmi_csi_null ? NULL : (wifi_app_t *)mmi_csiapp_buf; }
 static int app_init(wifi_app_t *app, unsigned int f) { mmi_appinit_calls++; mmi_appinit_flag = f; mmi_appinit_app = app; return mmi_appinit_ret; }
-static int mmi_bus_open(bus_handle_t *h, const char *n) { mmi_open_calls++; snprintf(mmi_open_name, sizeof(mmi_open_name), "%s", n); return mmi_open_rc; }
+static int mmi_bus_open(bus_handle_t *h, const char *n) { mmi_open_calls++; snprintf(mmi_open_name, sizeof(mmi_open_name), "%s", n); if (mmi_open_rc == 0) *h = 0x77; /* opened handle (non-zero), as the Linux backend keeps it with is_bus_init */ return mmi_open_rc; }
 static int mmi_bus_reg(bus_handle_t *h, bus_data_element_t *e, uint32_t n) { mmi_reg_calls++; mmi_reg_n = n; memcpy(mmi_reg_snap, e, (n < 8 ? n : 8) * sizeof(bus_data_element_t)); return mmi_reg_rc; }
-static int mmi_bus_close(bus_handle_t *h) { mmi_close_calls++; mmi_close_handle = h; return 0; }
+static int mmi_bus_close(bus_handle_t *h) { mmi_close_calls++; mmi_close_handle = h; return mmi_close_rc; }   /* like the Linux backend: the handle is freed but its fields are left as they are */
 static bus_desc_t mmi_desc = { mmi_bus_open, mmi_bus_reg, mmi_bus_close };
 static bus_desc_t *get_bus_descriptor(void) { return &mmi_desc; }
 static int mmi_sigaction(int sig, const struct sigaction *a, struct sigaction *o) { mmi_sig_calls++; mmi_sig_num = sig; mmi_sig_handler = (void *)a->sa_handler; (void)o; return 0; }
@@ -167,7 +167,10 @@ int motion_init(wifi_app_t *app, unsigned int create_flag)
     if (rc != bus_error_success) {
         wifi_util_dbg_print(WIFI_APPS,"%s:%d bus_reg_data_element_fn failed\n", __func__, __LINE__);
         /* ---------- start fix 3: a failed element registration was only logged and motion_init still returned RETURN_OK; report it, close the bus handle opened above (PR review) and free both queues ---------- */
-        get_bus_descriptor()->bus_close_fn(&app->data.u.motion.handle);
+        if (get_bus_descriptor()->bus_close_fn(&app->data.u.motion.handle) == bus_error_success) {
+            /* the closed handle (and is_bus_init) must not stay behind: a later motion_init() retry would see a stale "already open" handle */
+            memset(&app->data.u.motion.handle, 0, sizeof(app->data.u.motion.handle));
+        }
         queue_destroy(app->data.u.motion.csi_session_queue);
         queue_destroy(app->data.u.motion.csi_data_queue);
         app->data.u.motion.csi_session_queue = NULL;
