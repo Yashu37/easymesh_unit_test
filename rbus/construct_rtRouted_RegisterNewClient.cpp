@@ -7,6 +7,7 @@
  * Rows: AF_INET 127.0.0.1 / 255.255.255.255 / 0.0.0.0 / 10.20.30.40 with ports 0, 80, 10001, 65535; AF_UNIX paths of 0, 1, 99, 100, 107 characters and an unterminated 108 byte sun_path and a storage that
  * is non-zero all the way (the address is cut at 107 characters and ident never overflows); fd 0, 5, 1023, INT_MAX and -1; several registrations in a row; AF_UNSPEC.
  * Each row passes the endpoint as an exact-size runner object with ROD_GUARD poison behind it; the runner reads the client back from gClients and compares every field with an independent model.
+ * (fixed copy: the crash_ row is renamed reject_ - a NULL endpoint registers nothing)
  * Expected (CORRECT behaviour): ident = "<peer address>:<port>/<fd>" where the address identifies the peer; clients are appended in order; a NULL endpoint is rejected without registering anything.
  * IMPORTANT: none found - remote_address[108] and ident[128] are written only through bounded calls (ToString with 108, snprintf with 128; the longest ident is 107 + ":65535/2147483647").
  * crash_* rows abort the original (run last, unforked): a NULL remote_endpoint is passed to memcpy.
@@ -45,6 +46,6 @@ rn_case_t rn_suite[] = {
  /* wrong behaviour that does not abort (stay failing) */
  {"spec_inet6_peer_has_empty_address",   3, 0, 0, 9000,  16,       1},
  /* abort the original (run last, unforked) */
- {"crash_null_remote_endpoint",          5, 0, 0, 0,     17,       1},
+ {"reject_null_remote_endpoint",          5, 0, 0, 0,     17,       1},
  {NULL, 0, 0, 0, 0, 0, 0}
 };
