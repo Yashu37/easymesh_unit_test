@@ -141,7 +141,10 @@ int main(void)
 //	run_all_tests_rtMessage_SetUInt64();
 
 	// src: rtSocketStorage_FromString (rbus src/rtmessage/rtSocket.c)
-	run_all_tests_rtSocketStorage_FromString();
+//	run_all_tests_rtSocketStorage_FromString();
+
+	// src: rtRouteDirect_SendMessage (rbus src/rtmessage/rtrouteBase.c)
+	run_all_tests_rtRouteDirect_SendMessage();
 
 	return 0;
 }

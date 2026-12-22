@@ -1039,3 +1039,19 @@ typedef struct {
 extern fs_case_t fs_suite[];
 extern "C" rtError fs_rtSocketStorage_FromString(struct sockaddr_storage* ss, char const* addr);
 extern "C" void run_all_tests_rtSocketStorage_FromString(void);
+
+
+/* ---- rtRouteDirect_SendMessage (src/rtmessage/rtrouteBase.c) ---- */
+#include <rtrouteBase.h>
+typedef struct {
+	const char *test_name;
+	int scn;          /* 1 normal blocking socket, 2 NULL client, 3 NULL buffer, 4 non-positive length, 5 closed descriptor, 6 peer closed (EPIPE), 7 fd -1, 8 non-blocking socket with a 2 KB send buffer (partial send), 9 two sends in a row, 10 non-blocking socket whose send buffer is already full */
+	int topick;       /* 0 "Device.Topic", 1 empty, 2 255 characters, 3 256 characters without a NUL (unterminated array), 4 "t" */
+	int len;          /* payload length (negative / 0 allowed) */
+	int raw;          /* rawData flag */
+	unsigned sub;     /* subscriptionId */
+	int cid;          /* clientID */
+} rs_case_t;
+extern rs_case_t rs_suite[];
+extern "C" rtError rs_rtRouteDirect_SendMessage(const rtPrivateClientInfo* pClient, uint8_t const* pInBuff, int inLength, uint32_t subscriptionId, bool rawData);
+extern "C" void run_all_tests_rtRouteDirect_SendMessage(void);
