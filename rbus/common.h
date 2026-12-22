@@ -1105,3 +1105,31 @@ extern rn_case_t rn_suite[];
 extern rtVector rn_gClients;
 extern "C" void rn_rtRouted_RegisterNewClient(int fd, struct sockaddr_storage* remote_endpoint);
 extern "C" void run_all_tests_rtRouted_RegisterNewClient(void);
+
+
+/* ---- main (src/rtmessage/rtrouted.c): command line option parsing and the socket_name[] array ---- */
+typedef struct {
+	const char *test_name;
+	const char *args;       /* '|' separated arguments after argv[0] ("" = none) */
+	int n;                  /* expected number of listener names (after the unix one was moved to the front) */
+	const char *names;      /* the expected names joined by '|' */
+	int fg;                 /* expected run_in_foreground */
+	int nodelay;            /* expected use_no_delay */
+	const char *cfg;        /* expected config_file */
+	int level;              /* expected last rtLog_SetLevel value, -1: not called, -2: called with the unchanged level */
+	int routes;             /* expected number of debug routes added by -r */
+	int help;               /* expected number of rtRouted_PrintHelp calls */
+} mn_case_t;
+typedef struct {
+	int num_listeners;
+	const char *names[8];
+	int run_in_foreground;
+	int use_no_delay;
+	const char *config_file;
+} mn_out_t;
+extern mn_case_t mn_suite[];
+extern rtVector mn_gRoutes;
+extern int mn_level_calls, mn_last_level, mn_help_calls;
+extern "C" void mn_rtLog_SetLevel(rtLogLevel level);
+extern "C" void mn_main_options(int argc, char* argv[], mn_out_t* out);
+extern "C" void run_all_tests_main_rtrouted(void);

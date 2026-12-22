@@ -153,7 +153,10 @@ int main(void)
 //	run_all_tests_rtRouted_ForwardMessage();
 
 	// src: rtRouted_RegisterNewClient (rbus src/rtmessage/rtrouted.c)
-	run_all_tests_rtRouted_RegisterNewClient();
+//	run_all_tests_rtRouted_RegisterNewClient();
+
+	// src: main (rbus src/rtmessage/rtrouted.c, option parsing)
+	run_all_tests_main_rtrouted();
 
 	return 0;
 }
