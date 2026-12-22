@@ -1089,3 +1089,19 @@ extern int fm_monitor_calls;
 extern int fm_printinfo_calls;
 extern "C" rtError fm_rtRouted_ForwardMessage(rtConnectedClient* sender, rtMessageHeader* hdr, uint8_t const* buff, int n, rtSubscription* subscription);
 extern "C" void run_all_tests_rtRouted_ForwardMessage(void);
+
+
+/* ---- rtRouted_RegisterNewClient (src/rtmessage/rtrouted.c) ---- */
+typedef struct {
+	const char *test_name;
+	int fam;       /* 1 AF_INET, 2 AF_UNIX, 3 AF_INET6, 4 AF_UNSPEC, 5 NULL remote endpoint, 6 AF_INET with every other byte of the storage 0x41 */
+	int plen;      /* AF_UNIX path length; -1: 108 non-NUL bytes (no terminator inside sun_path); -2: the whole storage after the family is non-NUL */
+	int ip;        /* AF_INET address: 0 127.0.0.1, 1 255.255.255.255, 2 0.0.0.0, 3 10.20.30.40 */
+	int port;      /* AF_INET port (host order) */
+	int fd;        /* descriptor number passed (only stored, never used) */
+	int count;     /* number of registrations */
+} rn_case_t;
+extern rn_case_t rn_suite[];
+extern rtVector rn_gClients;
+extern "C" void rn_rtRouted_RegisterNewClient(int fd, struct sockaddr_storage* remote_endpoint);
+extern "C" void run_all_tests_rtRouted_RegisterNewClient(void);

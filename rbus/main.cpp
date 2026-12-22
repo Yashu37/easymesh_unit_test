@@ -150,7 +150,10 @@ int main(void)
 //	run_all_tests_rtRouted_ShouldLimitLog();
 
 	// src: rtRouted_ForwardMessage (rbus src/rtmessage/rtrouted.c)
-	run_all_tests_rtRouted_ForwardMessage();
+//	run_all_tests_rtRouted_ForwardMessage();
+
+	// src: rtRouted_RegisterNewClient (rbus src/rtmessage/rtrouted.c)
+	run_all_tests_rtRouted_RegisterNewClient();
 
 	return 0;
 }
