@@ -19,7 +19,7 @@ typedef struct { bus_data_type_t type; bool access; int a, b, c; void *d; } mmi_
 typedef struct {
     const char *name; bus_element_type_t type; mmi_fn_t cb[6]; bus_speed_t speed; int zero_table; mmi_prop_t prop;
 } bus_data_element_t;
-typedef struct { int (*bus_open_fn)(bus_handle_t *, const char *); int (*bus_reg_data_element_fn)(bus_handle_t *, bus_data_element_t *, uint32_t); } bus_desc_t;
+typedef struct { int (*bus_open_fn)(bus_handle_t *, const char *); int (*bus_reg_data_element_fn)(bus_handle_t *, bus_data_element_t *, uint32_t); int (*bus_close_fn)(bus_handle_t *); } bus_desc_t;
 typedef struct { int dummy; } wifi_apps_mgr_t;
 typedef struct { wifi_apps_mgr_t apps_mgr; } wifi_ctrl_t;
 typedef struct {
@@ -51,6 +51,7 @@ extern char mmi_ctrl_buf[sizeof(wifi_ctrl_t) + MMI_PAD];
 extern char mmi_csiapp_buf[sizeof(wifi_app_t) + MMI_PAD];
 extern int  mmi_qlive, mmi_qcreates, mmi_ctrl_null, mmi_csi_null, mmi_q_fail, mmi_appinit_ret, mmi_open_rc, mmi_reg_rc;
 extern int  mmi_appinit_calls; extern unsigned mmi_appinit_flag; extern void *mmi_appinit_app;
+extern int  mmi_close_calls; extern bus_handle_t *mmi_close_handle;
 extern int  mmi_open_calls, mmi_reg_calls, mmi_reg_n, mmi_sig_calls, mmi_sig_num; extern void *mmi_sig_handler;
 extern char mmi_open_name[64];
 extern bus_data_element_t mmi_reg_snap[8];

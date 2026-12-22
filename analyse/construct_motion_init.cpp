@@ -17,6 +17,7 @@ alignas(16) char mmi_ctrl_buf[sizeof(wifi_ctrl_t) + MMI_PAD];
 alignas(16) char mmi_csiapp_buf[sizeof(wifi_app_t) + MMI_PAD];
 int  mmi_qlive, mmi_qcreates, mmi_ctrl_null, mmi_csi_null, mmi_q_fail, mmi_appinit_ret, mmi_open_rc, mmi_reg_rc;
 int  mmi_appinit_calls; unsigned mmi_appinit_flag; void *mmi_appinit_app;
+int  mmi_close_calls; bus_handle_t *mmi_close_handle;
 int  mmi_open_calls, mmi_reg_calls, mmi_reg_n, mmi_sig_calls, mmi_sig_num; void *mmi_sig_handler;
 char mmi_open_name[64];
 bus_data_element_t mmi_reg_snap[8];
@@ -47,7 +48,7 @@ void construct_motion_init_input(const mmi_case_t *tc)
 {
     memset(mmi_app_buf, 0, sizeof(mmi_app_buf)); memset(mmi_ctrl_buf, 0, sizeof(mmi_ctrl_buf)); memset(mmi_csiapp_buf, 0, sizeof(mmi_csiapp_buf));
     mmi_qlive = mmi_qcreates = 0; mmi_appinit_calls = 0; mmi_appinit_flag = 0; mmi_appinit_app = NULL;
-    mmi_open_calls = mmi_reg_calls = mmi_reg_n = mmi_sig_calls = mmi_sig_num = 0; mmi_sig_handler = NULL; mmi_open_name[0] = 0;
+    mmi_close_calls = 0; mmi_close_handle = NULL; mmi_open_calls = mmi_reg_calls = mmi_reg_n = mmi_sig_calls = mmi_sig_num = 0; mmi_sig_handler = NULL; mmi_open_name[0] = 0;
     memset(mmi_reg_snap, 0, sizeof(mmi_reg_snap));
     mmi_ctrl_null = tc->ctrl_null; mmi_csi_null = tc->csi_null; mmi_q_fail = tc->q_fail;
     mmi_appinit_ret = tc->appinit_ret; mmi_open_rc = tc->open_rc; mmi_reg_rc = tc->reg_rc;

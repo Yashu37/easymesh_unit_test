@@ -38,7 +38,7 @@ static int check(const mmi_case_t *tc, int ret)
     }
     if (tc->appinit_ret != 0) { if (mmi_open_calls != 0) { printf("    bus opened after app_init failed\n"); ok = 0; } return ok; }
     if (mmi_open_calls != 1 || strcmp(mmi_open_name, "WifiAppsMotion") != 0) { printf("    bus_open calls %d name '%s'\n", mmi_open_calls, mmi_open_name); ok = 0; }
-    if (tc->open_rc) { if (mmi_reg_calls != 0) { printf("    elements registered after bus_open failed\n"); ok = 0; } return ok; }
+    if (tc->open_rc) { if (mmi_reg_calls != 0) { printf("    elements registered after bus_open failed\n"); ok = 0; } if (mmi_close_calls != 0) { printf("    bus_close called although bus_open failed\n"); ok = 0; } return ok; }
     if (mmi_reg_calls != 1 || mmi_reg_n != 5) { printf("    register calls %d, elements %d (expected 1, 5)\n", mmi_reg_calls, mmi_reg_n); ok = 0; }
     else {
         const char *nm[5] = { "Device.WiFi.X_RDK_CSI.{i}.", "Device.WiFi.X_RDK_CSI.{i}.data", "Device.WiFi.X_RDK_CSI.{i}.ClientMaclist", "Device.WiFi.X_RDK_CSI.{i}.Enable", "Device.WiFi.X_RDK_CSI.{i}.NumberOfEntries" };
@@ -53,6 +53,8 @@ static int check(const mmi_case_t *tc, int ret)
         if (mmi_reg_snap[2].cb[1] != id[4] || mmi_reg_snap[3].cb[1] != id[4] || mmi_reg_snap[4].cb[1] != NULL) { printf("    setter handlers wrong\n"); ok = 0; }
         (void)slot;
     }
+    if (tc->reg_rc) { if (mmi_close_calls != 1 || mmi_close_handle != &a->data.u.motion.handle) { printf("    bus handle opened by bus_open was not closed exactly once after the registration failed (close calls %d)\n", mmi_close_calls); ok = 0; } }
+    else if (mmi_close_calls != 0) { printf("    bus_close called %d time(s) on a successful init\n", mmi_close_calls); ok = 0; }
     if (expect_ok) {
         if (a->data.u.motion.csi_app != (wifi_app_t *)mmi_csiapp_buf) { printf("    csi_app not stored\n"); ok = 0; }
         if (!a->data.u.motion.csi_fns.csi_start_fn || !a->data.u.motion.csi_fns.csi_stop_fn) { printf("    start/stop callbacks not stored\n"); ok = 0; }
