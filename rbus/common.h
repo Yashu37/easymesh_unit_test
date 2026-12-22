@@ -1055,3 +1055,17 @@ typedef struct {
 extern rs_case_t rs_suite[];
 extern "C" rtError rs_rtRouteDirect_SendMessage(const rtPrivateClientInfo* pClient, uint8_t const* pInBuff, int inLength, uint32_t subscriptionId, bool rawData);
 extern "C" void run_all_tests_rtRouteDirect_SendMessage(void);
+
+
+/* ---- rtRouted_ShouldLimitLog (src/rtmessage/rtrouted.c) ---- */
+typedef struct { int id; long long adv_ms; } sl_step_t;   /* expression id (0 "A", 1 "B", 2 "", 3 126 chars, 4 127 chars, 5 128 chars, 6 300 chars, 7 300 chars differing late, 9 NULL), clock advance before the call */
+typedef struct {
+	const char *test_name;
+	int no_reset;       /* 1: the first call of the process (nothing is primed before it) */
+	int nsteps;
+	sl_step_t st[8];
+} sl_case_t;
+extern sl_case_t sl_suite[];
+extern long long sl_clock_ms;   /* fake clock used by the handler's rtTime_Now */
+extern "C" bool sl_rtRouted_ShouldLimitLog(char const* pTopicExpression);
+extern "C" void run_all_tests_rtRouted_ShouldLimitLog(void);

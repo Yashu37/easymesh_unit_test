@@ -144,7 +144,10 @@ int main(void)
 //	run_all_tests_rtSocketStorage_FromString();
 
 	// src: rtRouteDirect_SendMessage (rbus src/rtmessage/rtrouteBase.c)
-	run_all_tests_rtRouteDirect_SendMessage();
+//	run_all_tests_rtRouteDirect_SendMessage();
+
+	// src: rtRouted_ShouldLimitLog (rbus src/rtmessage/rtrouted.c)
+	run_all_tests_rtRouted_ShouldLimitLog();
 
 	return 0;
 }
