@@ -10,6 +10,7 @@
  * NULL connection; socket() failing (EMFILE).
  * The runner builds the con as an exact-size heap object with ROD_GUARD poison behind it, opens real listening sockets, accepts what arrives, and checks fd state, peer, local endpoint, EOF on the old
  * connection, the subscribe messages (topic, add, expression, route id, order) and reconnect_in_progress against an independent model.
+ * (fixed copy: the crash_ rows are renamed reject_ - an unusable family returns EAFNOSUPPORT, an in-use listener without expression is skipped)
  * Expected (CORRECT behaviour): the result says whether a connection exists (RT_NO_CONNECTION when none could be made, also with max_retries 0); an unusable endpoint family or an in-use listener without
  * expression must not abort the process; a failed reconnect (socket() failing included) clears reconnect_in_progress so that waiting threads are released.
  * IMPORTANT: none found - remote_addr / local_addr are filled by ToString with sizeof (bounded) and tbuff1..3 by rtTime_ToString ("hh:mm:ss.uuuuuu", 15 chars) from valid times.
@@ -46,8 +47,8 @@ cr_case_t cr_suite[] = {
  {"spec_zero_retries_reports_success_unconnected", 3, 1, 0, 0, 0,  -1, 0, 0},
  {"spec_reconnect_socket_failure_leaves_in_progress_set", 1, 0, 0, 0, 0, -1, 3, 2},
  /* abort the original (run last, unforked) */
- {"crash_remote_endpoint_family_unset_first",     5, 1, 0, 0, 0,   -1, 3, 0},
- {"crash_remote_endpoint_family_unset_reconnect", 5, 0, 0, 0, 0,   -1, 3, 0},
- {"crash_in_use_listener_without_expression",     1, 0, 0, 0, 3,   1,  3, 0},
+ {"reject_remote_endpoint_family_unset_first",     5, 1, 0, 0, 0,   -1, 3, 0},
+ {"reject_remote_endpoint_family_unset_reconnect", 5, 0, 0, 0, 0,   -1, 3, 0},
+ {"reject_in_use_listener_without_expression",     1, 0, 0, 0, 3,   1,  3, 0},
  {NULL, 0, 0, 0, 0, 0, 0, 0, 0}
 };

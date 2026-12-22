@@ -1,5 +1,5 @@
 /*
- * HANDLER: rtConnection_ConnectAndRegister (ORIGINAL)
+ * HANDLER: rtConnection_ConnectAndRegister (FIXED copy: unusable endpoint family fix 1, in-use listener without expression fix 2)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-22) src/rtmessage/rtConnection.c: rtConnection_ConnectAndRegister (static there, made extern "C" and
  * renamed cr_rtConnection_ConnectAndRegister; the WITH_SPAKE2 block is kept verbatim but compiled out exactly as in this build). Local arrays: remote_addr[128], local_addr[128], tbuff1/2/3[100].
@@ -122,6 +122,16 @@ cr_rtConnection_ConnectAndRegister(struct _cr_conn* con, rtTime_t* reconnect_tim
     }
   }
 
+  /* start fix 1 */
+  if (con->remote_endpoint.ss_family != AF_INET && con->remote_endpoint.ss_family != AF_INET6 && con->remote_endpoint.ss_family != AF_UNIX)
+  {
+    /* rtSocketStorage_GetLength abort()s for any other family (e.g. an endpoint that was never filled in) */
+    if (!is_first_connect)
+      con->reconnect_in_progress = 0;
+    return rtErrorFromErrno(EAFNOSUPPORT);
+  }
+  /* end fix 1 */
+
   rtSocketStorage_GetLength(&con->remote_endpoint, &socket_length);
 
   if (con->fd != -1)
@@ -203,7 +213,9 @@ cr_rtConnection_ConnectAndRegister(struct _cr_conn* con, rtTime_t* reconnect_tim
 
     /* Copy under the lock; sending takes con->mutex itself. */
     pthread_mutex_lock(&con->mutex);
-    if (con->listeners[i].in_use)
+    /* start fix 2 */
+    if (con->listeners[i].in_use && con->listeners[i].expression)   /* strdup(NULL) crashed for an in-use listener without expression */
+    /* end fix 2 */
     {
       expression = strdup(con->listeners[i].expression);
       if (!expression)
