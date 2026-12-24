@@ -1,5 +1,5 @@
 /*
- * TEST CASES / CONSTRUCTOR: construct_logTreeTopic
+ * TEST CASES / CONSTRUCTOR: construct_logTreeTopic (fixed copy: the crash_ rows are renamed reject_)
  *
  * logTreeTopic(topic, depth) (rtRoutingTree.c, used by rtRoutingTree_LogTopicTree): logs one line per topic, "<fullName or root> <n routes>,<n routes2> [<route ptrs>] (<route2 ptrs>)", built with
  * appendLogMessage into the local char logLine[1024] (every append is cut so that the line never exceeds 1022 characters), then recurses into childList.
@@ -50,10 +50,10 @@ lt_case_t lt_suite[] = {
  {"ok_chain_depth_32",                         4,   0,   0,    0,32, 1},
  {"ok_chain_depth_100",                        4,   0,   0,    0,100,1},
  {"ok_child_without_full_name_prints_null",   10,   0,   0,    0, 0, 1},
- /* abort the original (run last, unforked) */
- {"crash_null_topic",                          6,   0,   0,    0, 0, 0},
- {"crash_null_route_entry_in_first_list",      7,   3,   0,    0, 0, 1},
- {"crash_null_route_entry_in_second_list",     8,   0,   3,    0, 0, 1},
- {"crash_null_child_entry",                    9,   0,   0,    0, 2, 1},
+ /* the original dereferences the NULL here (crash_null_topic, crash_null_route_entry_in_first_list, crash_null_route_entry_in_second_list, crash_null_child_entry); the fixed copy skips / prints (nil) */
+ {"reject_null_topic",                          6,   0,   0,    0, 0, 0},
+ {"reject_null_route_entry_in_first_list",      7,   3,   0,    0, 0, 1},
+ {"reject_null_route_entry_in_second_list",     8,   0,   3,    0, 0, 1},
+ {"reject_null_child_entry",                    9,   0,   0,    0, 2, 1},
  {NULL, 0, 0, 0, 0, 0, 0}
 };

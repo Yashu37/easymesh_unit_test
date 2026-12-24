@@ -1,5 +1,5 @@
 /*
- * HANDLER: logTreeTopic (ORIGINAL)
+ * HANDLER: logTreeTopic (FIXED copy: NULL topic / NULL list entries, see fixes 1 and 2)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-23) src/rtmessage/rtRoutingTree.c: appendLogMessage and logTreeTopic (both static there; here logTreeTopic is
  * extern "C" and renamed lt_logTreeTopic, appendLogMessage renamed lt_appendLogMessage). Local array: char logLine[1024] in every recursion level; appendLogMessage() adds with
@@ -45,6 +45,11 @@ extern "C" void logTreeTopic(rtTreeTopic* topic, int depth)
     size_t sz1 = 0, sz2 = 0;
     char logLine[1024] = {0};
 
+    /* start fix 1 */
+    if(!topic)
+        return;     /* a NULL topic (also a NULL entry of childList) is skipped instead of dereferenced */
+    /* end fix 1 */
+
     if(topic->routeList)
         rtList_GetSize(topic->routeList, &sz1);
     if(topic->routeList2)
@@ -57,7 +62,9 @@ extern "C" void logTreeTopic(rtTreeTopic* topic, int depth)
         while(routeItem)
         {
             rtListItem_GetData(routeItem, (void**)&route);
-            appendLogMessage(logLine, 1024, "%p", route->route);
+            /* start fix 2 */
+            appendLogMessage(logLine, 1024, "%p", route ? route->route : NULL);
+            /* end fix 2 */
             rtListItem_GetNext(routeItem, &routeItem);
             if(routeItem)
                 appendLogMessage(logLine, 1024, ",");
@@ -71,7 +78,9 @@ extern "C" void logTreeTopic(rtTreeTopic* topic, int depth)
         {
             rtListItem_GetData(routeItem, (void**)&route);
             rtListItem_GetNext(routeItem, &routeItem);
-            appendLogMessage(logLine, 1024, "%p", route->route);
+            /* start fix 2 */
+            appendLogMessage(logLine, 1024, "%p", route ? route->route : NULL);
+            /* end fix 2 */
             if(routeItem)
                 appendLogMessage(logLine, 1024, ",");
         }
