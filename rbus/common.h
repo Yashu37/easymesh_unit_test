@@ -1156,3 +1156,22 @@ extern char cr_sent_topic[256][64];
 struct _cr_conn;
 extern "C" rtError cr_rtConnection_ConnectAndRegister(struct _cr_conn* con, rtTime_t* reconnect_time);
 extern "C" void run_all_tests_rtConnection_ConnectAndRegister(void);
+
+
+/* ---- check_router (src/rtmessage/rtConnection.c) ---- */
+typedef struct {
+	const char *test_name;
+	int kind;     /* remote endpoint: 1 AF_INET 127.0.0.1:10001, 2 AF_INET 10.1.2.3:80, 3 AF_UNIX /tmp/rtrouted, 4 AF_UNIX path with shell metacharacters, 5 AF_INET6 ::1, 6 AF_UNIX 99 char path, 7 AF_UNSPEC */
+	int nullcon;  /* 1: con is NULL */
+	int lib;      /* 1 libsecure_wrapper.so can be opened, 0 dlopen fails */
+	int sym;      /* 1 v_secure_system found, 0 dlsym fails */
+	int ping_rc;  /* result of the stand-in v_secure_system */
+} ck_case_t;
+extern ck_case_t ck_suite[];
+struct _cr_conn;
+extern "C" void ck_check_router(struct _cr_conn* con);
+extern int ck_lib, ck_sym, ck_ping_rc;
+extern int ck_open_calls, ck_sym_calls, ck_close_calls, ck_ping_calls, ck_reconnect_calls;
+extern char ck_open_path[256], ck_cmd[512];
+extern void *ck_reconnect_time_ptr, *ck_reconnect_con;
+extern "C" void run_all_tests_check_router(void);

@@ -159,7 +159,10 @@ int main(void)
 //	run_all_tests_main_rtrouted();
 
 	// src: rtConnection_ConnectAndRegister (rbus src/rtmessage/rtConnection.c)
-	run_all_tests_rtConnection_ConnectAndRegister();
+//	run_all_tests_rtConnection_ConnectAndRegister();
+
+	// src: check_router (rbus src/rtmessage/rtConnection.c, WITH_SPAKE2 only)
+	run_all_tests_check_router();
 
 	return 0;
 }
