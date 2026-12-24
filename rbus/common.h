@@ -1194,3 +1194,18 @@ struct rtTreeTopic;
 extern "C" void lt_logTreeTopic(struct rtTreeTopic* topic, int depth);
 extern std::vector<std::string> lt_lines;
 extern "C" void run_all_tests_logTreeTopic(void);
+
+
+/* ---- rtRouted_TransactionTimingDetails (src/rtmessage/rtrouted.c, MSG_ROUNDTRIP_TIME) ---- */
+typedef struct {
+	const char *test_name;
+	int tset;      /* 1 typical, 2 all zero, 3 T5 < T1, 4 T5 == T1, 5 all UINT64_MAX, 6 T1 max T5 0, 7 nsec 999999999, 8 just before midnight */
+	int topic;     /* 0 text, 1 empty, 2 255 chars, 3 unterminated (rest of header text), 4 unterminated + whole header non-NUL */
+	int reply;     /* same codes for reply_topic */
+	int clock;     /* 0 normal, 1 uptime > wall clock, 2 uptime 0 */
+	int nullhdr;   /* 1: NULL header */
+} tt_case_t;
+extern tt_case_t tt_suite[];
+extern long long tt_now_sec, tt_uptime_sec;
+extern std::vector<std::string> tt_lines;
+extern "C" void run_all_tests_rtRouted_TransactionTimingDetails(void);
