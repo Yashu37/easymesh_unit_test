@@ -1,5 +1,5 @@
 /*
- * HANDLER: rtRouted_SendMessage (ORIGINAL)
+ * HANDLER: rtRouted_SendMessage (FIXED copy: NULL request_hdr, unterminated topic, destination without send_buffer, see fixes 1-3)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-23) src/rtmessage/rtrouted.c: rtRouted_SendMessage (static there, made extern "C" and renamed sm_rtRouted_SendMessage).
  * Local array: struct iovec send_vec[2] = {{client->send_buffer, request_hdr->header_length}, {buffer, size}} handed to sendmsg() (header_length is set by the real rtMessageHeader_Encode just before).
@@ -41,6 +41,15 @@ rtRouted_SendMessage(rtMessageHeader * request_hdr, rtMessage message, rtConnect
   rtListItem item;
   int found_dest = 0;
 
+  /* start fix 1 */
+  if(!request_hdr)
+    return RT_ERROR_INVALID_ARG;
+  /* end fix 1 */
+  /* start fix 2 */
+  if(memchr(request_hdr->topic, '\0', sizeof(request_hdr->topic)) == NULL)
+    return RT_ERROR_INVALID_ARG;   /* the topic is tokenised and logged with %s: it must end inside its array */
+  /* end fix 2 */
+
   rtMessage_ToByteArray(message, &buffer, &size);
   request_hdr->payload_length = size;
 
@@ -56,7 +65,9 @@ rtRouted_SendMessage(rtMessageHeader * request_hdr, rtMessage message, rtConnect
       rtListItem_GetData(item, (void**)&treeRoute);
       rtListItem_GetNext(item, &item);
       route = treeRoute->route;
-      if(route && route->subscription && route->subscription->client)
+      /* start fix 3 */
+      if(route && route->subscription && route->subscription->client && route->subscription->client->send_buffer)
+      /* end fix 3 */
       {
         rtLog_Debug("SendMessage topic=%s expression=%s", request_hdr->topic, route->expression);
         found_dest = 1;

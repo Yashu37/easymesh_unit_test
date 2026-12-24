@@ -1,5 +1,5 @@
 /*
- * TEST CASES / CONSTRUCTOR: construct_rtRouted_SendMessage
+ * TEST CASES / CONSTRUCTOR: construct_rtRouted_SendMessage (fixed copy: the crash_ rows are renamed reject_)
  *
  * rtRouted_SendMessage(request_hdr, message, skipClient) (rtrouted.c): serialises the rtMessage (rtMessage_ToByteArray), sets request_hdr->payload_length, looks the topic up in the routing tree
  * (rtRoutingTree_GetTopicRoutes) and for every route that has a subscription with a client (other than skipClient) sets request_hdr->control_data = subscription->id, encodes the header into
@@ -54,9 +54,9 @@ sm_case_t sm_suite[] = {
  {"ok_payload_text_7000",                      22, 7000, 0},
  /* wrong behaviour that does not abort (stay failing) */
  {"spec_short_sendmsg_is_reported_as_ok",      13,2000000, 0},
- /* abort the original (run last, unforked) */
- {"crash_null_request_header",                 30,    8, 0},
- {"crash_destination_without_send_buffer",     32,    8, 0},
- {"crash_unterminated_topic",                  33,    8, 0},
+ /* the original aborts here (crash_null_request_header, crash_destination_without_send_buffer, crash_unterminated_topic); the fixed copy rejects them */
+ {"reject_null_request_header",                 30,    8, 0},
+ {"reject_destination_without_send_buffer",     32,    8, 0},
+ {"reject_unterminated_topic",                  33,    8, 0},
  {NULL, 0, 0, 0}
 };
