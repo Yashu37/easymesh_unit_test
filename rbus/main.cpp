@@ -162,7 +162,10 @@ int main(void)
 //	run_all_tests_rtConnection_ConnectAndRegister();
 
 	// src: check_router (rbus src/rtmessage/rtConnection.c, WITH_SPAKE2 only)
-	run_all_tests_check_router();
+//	run_all_tests_check_router();
+
+	// src: logTreeTopic (rbus src/rtmessage/rtRoutingTree.c)
+	run_all_tests_logTreeTopic();
 
 	return 0;
 }

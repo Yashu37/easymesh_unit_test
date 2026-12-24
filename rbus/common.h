@@ -1175,3 +1175,22 @@ extern int ck_open_calls, ck_sym_calls, ck_close_calls, ck_ping_calls, ck_reconn
 extern char ck_open_path[256], ck_cmd[512];
 extern void *ck_reconnect_time_ptr, *ck_reconnect_con;
 extern "C" void run_all_tests_check_router(void);
+
+
+/* ---- logTreeTopic (src/rtmessage/rtRoutingTree.c) ---- */
+#include <string>
+#include <vector>
+typedef struct {
+	const char *test_name;
+	int kind;      /* 1 root, 2 topic with parent + fullName, 3 root with flat children, 4 chain, 6 NULL topic, 7/8 NULL route entry in routeList/routeList2, 9 NULL child entry, 10 parent set but fullName NULL */
+	int n1;        /* routes in routeList */
+	int n2;        /* routes in routeList2 */
+	int namelen;   /* fullName length (kind 2) */
+	int kids;      /* children (kind 3, 9) / chain depth (kind 4) */
+	int lists;     /* 1: the lists exist even when empty */
+} lt_case_t;
+extern lt_case_t lt_suite[];
+struct rtTreeTopic;
+extern "C" void lt_logTreeTopic(struct rtTreeTopic* topic, int depth);
+extern std::vector<std::string> lt_lines;
+extern "C" void run_all_tests_logTreeTopic(void);
