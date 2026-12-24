@@ -1,5 +1,5 @@
 /*
- * HANDLER: rtRouted_TransactionTimingDetails (ORIGINAL)
+ * HANDLER: rtRouted_TransactionTimingDetails (FIXED copy: topic / reply_topic printed bounded to their 256 bytes, see fixes 1 and 2)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-23) src/rtmessage/rtrouted.c: rtRouted_TransactionTimingDetails (static there, inside #if MSG_ROUNDTRIP_TIME; here
  * extern "C" and renamed tt_rtRouted_TransactionTimingDetails). Local array: char time_buff[64] (filled by the real rtTime_ToString, a sprintf of "hh:mm:ss.uuuuuu" with no length limit).
@@ -53,8 +53,12 @@ rtRouted_TransactionTimingDetails(const rtMessageHeader* header_details)
   timestamp.tv_sec = (time_t)(header_details->T1 / 1000000000LL) + boottime;
   timestamp.tv_nsec = (long)(header_details->T1 % 1000000000LL);
   rtTime_ToString(&timestamp, time_buff);
-  rtLog_Info("Consumer : %s", header_details->topic);
-  rtLog_Info("Provider : %s", header_details->reply_topic);
+  /* start fix 1 */
+  rtLog_Info("Consumer : %.*s", (int)sizeof(header_details->topic), header_details->topic);
+  /* end fix 1 */
+  /* start fix 2 */
+  rtLog_Info("Provider : %.*s", (int)sizeof(header_details->reply_topic), header_details->reply_topic);
+  /* end fix 2 */
   rtLog_Info("Time at which consumer sends the request to daemon     : %s", time_buff);
   memset(time_buff, 0, sizeof(time_buff));
 

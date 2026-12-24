@@ -1,5 +1,5 @@
 /*
- * TEST CASES / CONSTRUCTOR: construct_rtRouted_TransactionTimingDetails
+ * TEST CASES / CONSTRUCTOR: construct_rtRouted_TransactionTimingDetails (fixed copy: the crash_ rows are renamed reject_; the two spec_ rows now pass)
  *
  * rtRouted_TransactionTimingDetails(header) (rtrouted.c, #if MSG_ROUNDTRIP_TIME): logs the consumer (header->topic), the provider (header->reply_topic), the five timestamps T1..T5 converted from
  * nanoseconds since boot to a wall-clock "hh:mm:ss.uuuuuu" (rtTime_ToString into the local char time_buff[64], boot time = time(NULL) - uptime) and the total duration |T5 - T1| (negative sign when T5 < T1).
@@ -41,8 +41,8 @@ tt_case_t tt_suite[] = {
  /* unterminated topic: the %s runs on into reply_topic_length / reply_topic (inside the struct): wrong text, no abort */
  {"spec_unterminated_topic_prints_adjacent_fields",       1, 3, 0, 0, 0},
  {"spec_unterminated_topic_and_reply_topic",              1, 3, 3, 0, 0},
- /* abort the original (run last, unforked) */
- {"crash_unterminated_topic_whole_header_filled",         1, 4, 0, 0, 0},
- {"crash_unterminated_reply_topic_whole_header_filled",   1, 0, 4, 0, 0},
+ /* the original aborts here (crash_unterminated_topic_whole_header_filled, crash_unterminated_reply_topic_whole_header_filled); the fixed copy prints the bounded name */
+ {"reject_unterminated_topic_whole_header_filled",         1, 4, 0, 0, 0},
+ {"reject_unterminated_reply_topic_whole_header_filled",   1, 0, 4, 0, 0},
  {NULL, 0, 0, 0, 0, 0}
 };
