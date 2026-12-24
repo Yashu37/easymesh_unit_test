@@ -1209,3 +1209,15 @@ extern tt_case_t tt_suite[];
 extern long long tt_now_sec, tt_uptime_sec;
 extern std::vector<std::string> tt_lines;
 extern "C" void run_all_tests_rtRouted_TransactionTimingDetails(void);
+
+
+/* ---- rtRouted_SendMessage (src/rtmessage/rtrouted.c) ---- */
+typedef struct {
+	const char *test_name;
+	int kind;   /* scenario, see construct_rtRouted_SendMessage.cpp */
+	int a;      /* payload text length / token count / topic length */
+	int b;      /* spare */
+} sm_case_t;
+extern sm_case_t sm_suite[];
+extern int sm_print_calls;
+extern "C" void run_all_tests_rtRouted_SendMessage(void);

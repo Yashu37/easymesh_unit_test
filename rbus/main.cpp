@@ -168,7 +168,10 @@ int main(void)
 //	run_all_tests_logTreeTopic();
 
 	// src: rtRouted_TransactionTimingDetails (rbus src/rtmessage/rtrouted.c, MSG_ROUNDTRIP_TIME)
-	run_all_tests_rtRouted_TransactionTimingDetails();
+//	run_all_tests_rtRouted_TransactionTimingDetails();
+
+	// src: rtRouted_SendMessage (rbus src/rtmessage/rtrouted.c)
+	run_all_tests_rtRouted_SendMessage();
 
 	return 0;
 }
