@@ -1,5 +1,5 @@
 /*
- * HANDLER: main of rtsub (ORIGINAL)
+ * HANDLER: main of rtsub (FIXED copy: argc < 1 no longer reads argv[-1], see fix 1)
  *
  * main() of src/rtmessage/rtsub.c (CURRENT upstream rbus develop, fetched 2026-12-23) never returns until the router connection ends (rtConnection_Dispatch loop), so the part that handles the command line is
  * copied VERBATIM into ts_main_options(argc, argv): the local declarations, the getopt_long loop with its static struct option long_options[3] (and static int dump_payload), the "no subscription supplied" check and
@@ -76,7 +76,9 @@ extern "C" void ts_main_options(int argc, char* argv[])
     }
   }
 
-  if (argc == optind)
+  /* start fix 1 */
+  if (argc <= optind)
+  /* end fix 1 */
   {
     printf("no subscription supplied\n");
     exit(0);

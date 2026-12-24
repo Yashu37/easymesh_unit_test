@@ -1,5 +1,5 @@
 /*
- * TEST CASES / CONSTRUCTOR: construct_main_rtsub
+ * TEST CASES / CONSTRUCTOR: construct_main_rtsub (fixed copy: the crash_ row is renamed reject_)
  *
  * main() of rtsub.c, command-line part: getopt_long(argc, argv, "r:v", {router -> 'r' (argument), verbose -> 'v'}) fills `router` (default RTMSG_DEFAULT_ROUTER_LOCATION) and dump_payload; when
  * argc == optind there is no subscription ("no subscription supplied", exit(0)); otherwise argv[argc-1] (the last non-option argument, glibc moves the non-options to the end) is the subscription expression handed to
@@ -54,7 +54,7 @@ ts_case_t ts_suite[] = {
  {"ok_router_4000_chars_and_subscription",         "-r|~4000|sub", 0},
  {"ok_many_options_then_subscription",             "-v|-v|-v|-r|tcp://m|-v|--verbose|sub", 0},
  {"ok_argc_is_one_extra_arguments_ignored",        "-v|sub", 2},
- /* abort the original (run last, unforked) */
- {"crash_argc_zero_reads_argv_minus_one",          "", 1},
+ /* the original reads argv[-1] here (crash_argc_zero_reads_argv_minus_one); the fixed copy prints "no subscription supplied" and exits */
+ {"reject_argc_zero_does_not_read_argv_minus_one",          "", 1},
  {NULL, NULL, 0}
 };
