@@ -1,5 +1,5 @@
 /*
- * HANDLER: check_router (ORIGINAL)
+ * HANDLER: check_router (FIXED copy: a missing secure wrapper library no longer ends the process, a missing symbol releases the library handle)
  *
  * Copied verbatim from the CURRENT upstream rbus develop (rdkcentral/rbus, fetched 2026-12-22) src/rtmessage/rtConnection.c: check_router. In the library it is inside #ifdef WITH_SPAKE2 (this build is
  * without it, so the library does not contain it); here the body is compiled unconditionally under the name ck_check_router. Changes: the one C++ cast on the dlsym result, the parameter type
@@ -74,13 +74,18 @@ extern "C" void ck_check_router(struct _cr_conn* con)
     if (!handle)
     {
       fputs (dlerror(), stderr);
-      exit(1);
+      /* start fix 1 */
+      return;
+      /* end fix 1 */
     }
     fptr = (int (*)(const char *format, ...))dlsym(handle, "v_secure_system");
     error = dlerror();
     if (error != NULL)
     {
       printf( "!!! %s\n", error );
+      /* start fix 2 */
+      dlclose(handle);
+      /* end fix 2 */
       return;
     }
     x=(*fptr)("ping -c 1 %s > /dev/null",remote_addr);

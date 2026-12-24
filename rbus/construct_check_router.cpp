@@ -1,5 +1,5 @@
 /*
- * TEST CASES / CONSTRUCTOR: construct_check_router
+ * TEST CASES / CONSTRUCTOR: construct_check_router (fixed copy: crash_ row renamed reject_; the missing-symbol row now passes)
  *
  * check_router(con) (reader thread liveness check, compiled only with WITH_SPAKE2): renders con->remote_endpoint with rtSocketStorage_ToString into remote_addr[128], opens
  * /usr/lib/libsecure_wrapper.so, looks up v_secure_system and runs "ping -c 1 <remote_addr> > /dev/null"; if the ping fails it calls rtConnection_ConnectAndRegister(con, &con->reader_reconnect_time);
@@ -38,7 +38,7 @@ ck_case_t ck_suite[] = {
  {"spec_inet6_endpoint_pings_empty_address",    5, 0, 1, 1, 0},
  {"spec_unset_family_is_not_pinged",            7, 0, 1, 1, 0},
  {"spec_missing_symbol_leaks_library_handle",   1, 0, 1, 0, 0},
- /* abort / terminate the original (run last, unforked) */
- {"crash_library_missing_exits_process",        1, 0, 0, 1, 0},
+ /* the original ends the process here (crash_library_missing_exits_process); the fixed copy returns */
+ {"reject_library_missing_does_not_exit_process", 1, 0, 0, 1, 0},
  {NULL, 0, 0, 0, 0, 0}
 };
