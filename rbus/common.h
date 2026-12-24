@@ -1221,3 +1221,17 @@ typedef struct {
 extern sm_case_t sm_suite[];
 extern int sm_print_calls;
 extern "C" void run_all_tests_rtRouted_SendMessage(void);
+
+
+/* ---- main (src/rtmessage/rtsub.c, command line part) ---- */
+typedef struct {
+	const char *test_name;
+	const char *args;   /* arguments after the program name, '|' separated; "<empty>" = empty string, "~N" = N characters */
+	int argc_mode;      /* 0 real argc, 1 argc 0 with argv = {NULL}, 2 argc 1 with more arguments behind */
+} ts_case_t;
+extern ts_case_t ts_suite[];
+struct ts_exit_exc { int code; };
+extern std::string ts_router, ts_expr;
+extern int ts_dump, ts_expr_set, ts_level_calls, ts_exit_code;
+extern "C" void ts_main_options(int argc, char* argv[]);
+extern "C" void run_all_tests_main_rtsub(void);

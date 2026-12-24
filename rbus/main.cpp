@@ -171,7 +171,10 @@ int main(void)
 //	run_all_tests_rtRouted_TransactionTimingDetails();
 
 	// src: rtRouted_SendMessage (rbus src/rtmessage/rtrouted.c)
-	run_all_tests_rtRouted_SendMessage();
+//	run_all_tests_rtRouted_SendMessage();
+
+	// src: main (rbus src/rtmessage/rtsub.c, command line)
+	run_all_tests_main_rtsub();
 
 	return 0;
 }
